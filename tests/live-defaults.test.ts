@@ -247,6 +247,82 @@ describe('excludePaths', () => {
   });
 });
 
+describe('recordings.excludePaths: pages counted but not recorded', () => {
+  const domEvents = (bodies: Body[]) =>
+    bodies.filter((b) => b.url.endsWith('recap_dom')).flatMap((b) => (b.payload as unknown as { events: RrwebEvent[] }).events);
+
+  it('counts a page load on a listed page, with taps and events, and never starts the recorder', async () => {
+    const { events, bodies } = stubFetch();
+    const { record } = recorder();
+    at('/player/42');
+    Recap.init({ supabase, recordings: { record, excludePaths: ['/player'] } });
+    click();
+    Recap.track('workout_started');
+    await Recap.flush();
+    await Recap.flush();
+    expect(record).not.toHaveBeenCalled();
+    expect(Recap.status()).toEqual({ running: true, recording: false, reason: 'running' });
+    expect(events().map((e) => e.type)).toEqual(['screen', 'tap', 'custom']);
+    expect(domEvents(bodies)).toHaveLength(0);
+  });
+
+  it('in a single-page app, pauses on a listed page and starts again from a fresh snapshot when it leaves', async () => {
+    const { events, bodies } = stubFetch();
+    const { record, stop } = recorder();
+    Recap.init({ supabase, recordings: { record, excludePaths: [/^\/player\b/] } });
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(Recap.status().recording).toBe(true);
+
+    history.pushState({}, '', '/player');
+    click();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(Recap.status()).toEqual({ running: true, recording: false, reason: 'running' });
+
+    history.pushState({}, '', '/player/2'); // still a listed page: nothing restarts
+    expect(record).toHaveBeenCalledTimes(1);
+
+    history.pushState({}, '', '/dashboard');
+    expect(record).toHaveBeenCalledTimes(2);
+    expect(Recap.status().recording).toBe(true);
+    await Recap.flush();
+    await Recap.flush();
+
+    // Both visits to the page and the tap there are counted; the recording has two full snapshots.
+    expect(events().filter((e) => e.type === 'tap').map((e) => e.screen)).toEqual(['/player']);
+    expect(events().filter((e) => e.type === 'screen').map((e) => e.screen)).toEqual(['/', '/player', '/player/2', '/dashboard']);
+    expect(domEvents(bodies).filter((e) => e.type === 2)).toHaveLength(2);
+  });
+
+  it('drops events a stopped recorder sends late, after the page changed', async () => {
+    const { bodies } = stubFetch();
+    let firstEmit: ((e: RrwebEvent) => void) | null = null;
+    const record = vi.fn((opts: { emit: (e: RrwebEvent) => void }) => {
+      firstEmit ??= opts.emit;
+      opts.emit({ type: 2, timestamp: Date.now(), data: { node: {} } });
+      return () => undefined;
+    });
+    Recap.init({ supabase, recordings: { record, excludePaths: ['/player'] } });
+    history.pushState({}, '', '/player');
+    firstEmit!({ type: 3, timestamp: Date.now(), data: { source: 0, late: 'while paused' } });
+    history.pushState({}, '', '/');
+    firstEmit!({ type: 3, timestamp: Date.now(), data: { source: 0, late: 'after restart' } });
+    await Recap.flush();
+    await Recap.flush();
+    expect(domEvents(bodies).map((e) => e.type)).toEqual([2, 2]);
+  });
+
+  it('never starts again after the top-level excludePaths stopped recording for the page load', () => {
+    stubFetch();
+    const { record } = recorder();
+    Recap.init({ supabase, excludePaths: ['/account'], recordings: { record, excludePaths: ['/player'] } });
+    history.pushState({}, '', '/player');
+    history.pushState({}, '', '/account');
+    history.pushState({}, '', '/');
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(Recap.status().recording).toBe(false);
+  });
+});
+
 describe('page addresses in recordings', () => {
   async function metaHref(extra: Record<string, unknown>): Promise<unknown> {
     const { bodies } = stubFetch();

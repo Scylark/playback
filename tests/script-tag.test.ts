@@ -137,6 +137,8 @@ describe('live-site attributes', () => {
     expect(rec({ recordSample: 'lots' })).toBe(true);
     expect(rec({ recordCanvas: '4' })).toEqual({ canvas: 4 });
     expect(rec({ recordCanvas: 'false' })).toBe(true);
+    expect(rec({ recordExcludePaths: '/player, /workout ,' })).toEqual({ excludePaths: ['/player', '/workout'] });
+    expect(rec({ recordExcludePaths: ' , ' })).toBe(true);
     // The recording attributes only count with data-recordings="true".
     expect(readScriptConfig(tag('/recap.min.js', { recordSample: '0.5' })).recordings).toBeUndefined();
   });

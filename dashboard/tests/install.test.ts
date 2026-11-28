@@ -45,6 +45,12 @@ describe('install page helpers', () => {
     expect(scriptTag({ ...base, record: false, canvas: true }, 'u', 'k')).not.toMatch(/data-record/);
   });
 
+  it('lists pages to count but not record, only when recording', () => {
+    expect(scriptTag({ ...base, noRecord: 'player, /watch\n' }, 'u', 'k')).toContain('data-record-exclude-paths="/player,/watch"');
+    expect(scriptTag({ ...base, noRecord: ' ' }, 'u', 'k')).not.toContain('data-record-exclude-paths');
+    expect(scriptTag({ ...base, record: false, noRecord: '/player' }, 'u', 'k')).not.toContain('data-record-exclude-paths');
+  });
+
   it('escapes attribute values', () => {
     expect(scriptTag({ ...base, skip: '/a"b' }, 'u', 'k')).toContain('data-exclude-paths="/a&quot;b"');
   });

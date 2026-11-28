@@ -2,9 +2,9 @@
 
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
 export const RECAP_WEB = {
-  version: '1.3.1',
-  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.1/dist/recap.min.js',
-  integrity: 'sha384-k9EqAMrKM17GgIQendxcePn/V9NQwfnTUDRIXEM6seVdxCzKCe3tGn1II7GpPP8v',
+  version: '1.3.2',
+  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js',
+  integrity: 'sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86',
 };
 
 export const PLACEHOLDER_URL = 'https://YOUR-PROJECT.supabase.co';
@@ -19,6 +19,8 @@ export interface WebInstall {
   skip: string;
   record: boolean;
   canvas: boolean;
+  /** Path prefixes counted but not recorded (players, games, live dashboards), comma or newline separated. */
+  noRecord?: string;
   consent: boolean;
 }
 
@@ -84,6 +86,8 @@ export function scriptTag(o: WebInstall, url: string, key: string): string {
   if (skip) lines.push(`  data-exclude-paths="${attr(skip)}"`);
   if (o.record) lines.push(`  data-recordings="true"`);
   if (o.record && o.canvas) lines.push(`  data-record-canvas="true"`);
+  const unrecorded = o.record ? skipValue(o.noRecord ?? '') : '';
+  if (unrecorded) lines.push(`  data-record-exclude-paths="${attr(unrecorded)}"`);
   if (o.consent) lines.push(`  data-require-consent="true"`);
   return `${lines.join('\n')}></script>`;
 }
@@ -131,5 +135,6 @@ export function agentPrompt(kind: 'web' | 'app', appId: string, url: string, key
     ...common,
     ...(hosts ? [`Production hostnames: ${hosts}`] : ['Ask me for the production hostnames.']),
     'Ask me which pages or parts of pages show personal details, mark them with data-recap-private, and wire Recap.optOut() to a settings switch.',
+    "Ask me which pages stay open a long time and change every second (a video or workout player, a game, a live dashboard), and list them in data-record-exclude-paths so they're counted but not recorded.",
   ].join('\n');
 }

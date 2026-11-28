@@ -62,8 +62,8 @@ Or put this in the `<head>` of every page you want counted:
 
 ```html
 <script defer data-recap
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.1/dist/recap.min.js"
-  integrity="sha384-k9EqAMrKM17GgIQendxcePn/V9NQwfnTUDRIXEM6seVdxCzKCe3tGn1II7GpPP8v" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
+  integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
   data-supabase-url="https://YOUR-REF.supabase.co"
   data-supabase-key="sb_publishable_YOUR_KEY"
   data-app-id="my-site"
@@ -85,7 +85,9 @@ be counted or recorded.
 **Screen replays (optional):** add `data-recordings="true"` to record every visit, until recordings reach
 the limits on the Storage page (step 2). On a busy site, add `data-record-sample="0.2"` to record one
 visit in five. Recap loads its recorder (`recap-rrweb.min.js`, next to `recap.min.js`) only for recorded
-visits. Add `data-record-canvas="true"` if your pages draw charts on a canvas. In the dashboard's session
+visits. Add `data-record-canvas="true"` if your pages draw charts on a canvas. Pages left open a long time
+that change every second (a video or workout player, a game, a live dashboard) can be counted without being
+recorded: list them in `data-record-exclude-paths="/player,/watch"`. In the dashboard's session
 list, recorded visits are marked and listed first. Recordings also give heatmaps a page to draw on (see
 [heatmaps.md](heatmaps.md)); name key buttons with `data-ut-label` so heatmaps list them by name.
 

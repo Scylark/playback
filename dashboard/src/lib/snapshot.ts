@@ -53,12 +53,58 @@ function fixNode(node: SerializedNode, width: number, height: number): Serialize
   return out;
 }
 
+const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** A style attribute change: a string, or rrweb's per-property object (value, [value, priority] or false). */
+function fixStyleValue(style: unknown, width: number, height: number): unknown {
+  if (typeof style === 'string') return fixViewportUnits(style, width, height);
+  if (!obj(style)) return style;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(style)) {
+    out[k] =
+      typeof v === 'string'
+        ? fixViewportUnits(v, width, height)
+        : Array.isArray(v) && typeof v[0] === 'string'
+          ? [fixViewportUnits(v[0], width, height), ...v.slice(1)]
+          : v;
+  }
+  return out;
+}
+
+/** A change to the page (rrweb incremental event) with its window-height units fixed. */
+function fixChange(data: Record<string, unknown>, width: number, height: number): Record<string, unknown> {
+  const fix = (css: unknown) => (typeof css === 'string' ? fixViewportUnits(css, width, height) : css);
+  const list = (v: unknown, each: (item: Record<string, unknown>) => Record<string, unknown>) =>
+    Array.isArray(v) ? v.map((item) => (obj(item) ? each(item) : item)) : v;
+  switch (data.source) {
+    case 0: // DOM changes: added nodes, and changed attributes
+      return {
+        ...data,
+        adds: list(data.adds, (a) => (obj(a.node) ? { ...a, node: fixNode(a.node as SerializedNode, width, height) } : a)),
+        attributes: list(data.attributes, (a) =>
+          obj(a.attributes)
+            ? { ...a, attributes: { ...a.attributes, ...('style' in a.attributes ? { style: fixStyleValue(a.attributes.style, width, height) } : {}) } }
+            : a,
+        ),
+      };
+    case 8: // style sheet rules added
+      return { ...data, adds: list(data.adds, (a) => ({ ...a, rule: fix(a.rule) })) };
+    case 13: // one style property set
+      return obj(data.set) ? { ...data, set: { ...data.set, value: fix(data.set.value) } } : data;
+    case 15: // adopted style sheets
+      return { ...data, styles: list(data.styles, (st) => ({ ...st, rules: list(st.rules, (r) => ({ ...r, rule: fix(r.rule) })) })) };
+    default:
+      return data;
+  }
+}
+
 /**
- * The events to build a page from, ready for a tall frame: the meta event (window size) and the full
- * snapshot with its window-height units fixed, and no scroll offset.
+ * The events to build a page from, ready for a tall frame: the meta event (window size), the full
+ * snapshot with no scroll offset, and any changes after it, all with window-height units fixed.
  */
 export function tallPageEvents(events: DomEvent[], width: number, height: number): DomEvent[] {
   return events.map((e) => {
+    if (e.type === 3 && obj(e.data)) return { ...e, data: fixChange(e.data, width, height) };
     if (e.type !== 2) return e;
     const data = (e.data ?? {}) as { node?: SerializedNode; initialOffset?: unknown };
     if (!data.node) return e;

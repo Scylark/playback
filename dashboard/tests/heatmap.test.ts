@@ -14,6 +14,7 @@ import {
   toTap,
   targetsCsv,
   pickSnapshot,
+  settledChanges,
   topTargets,
   trustedRecordingSize,
   type Anchor,
@@ -316,5 +317,67 @@ describe('picking a visit\'s page from a recording chunk', () => {
     expect(pickSnapshot([meta(100, 390, 844), full(101)], 900, 5000, { width: 390, height: 844 })).toBe('miss');
     expect(pickSnapshot([full(6000)], 900, 5000, { width: 390, height: 844 })).toBe('miss');
     expect(pickSnapshot([meta(1000, 100000, 844), full(1001)], 900, 5000, { width: 390, height: 844 })).toBe('untrusted');
+  });
+});
+
+describe('showing the page once it has loaded', () => {
+  const change = (ts: number, source = 0) => ({ type: 3, timestamp: ts, data: { source, adds: [], removes: [], texts: [], attributes: [] } });
+  const action = (ts: number, type = 2) => ({ type: 3, timestamp: ts, data: { source: 2, type, id: 9, x: 1, y: 1 } });
+
+  it('applies the changes after the snapshot until the first tap', () => {
+    const after = [change(1200), { type: 3, timestamp: 1300, data: { source: 3, id: 1, x: 0, y: 400 } }, change(1500), action(2000), change(2100)];
+    const s = settledChanges(after, 1000, Infinity);
+    expect(s.changes.map((e) => e.timestamp)).toEqual([1200, 1500]); // not the scroll, nothing after the tap
+    expect(s.at).toBe(1500);
+  });
+
+  it('stops at the next page, on leaving the screen, and 10 seconds after loading', () => {
+    expect(settledChanges([change(1200), { type: 4, timestamp: 1300, data: {} }, change(1400)], 1000, Infinity).changes).toHaveLength(1);
+    expect(settledChanges([change(1200), change(1400)], 1000, 1300).changes).toHaveLength(1);
+    expect(settledChanges([change(1200), change(10_999), change(11_001)], 1000, Infinity).at).toBe(10_999);
+  });
+
+  it('keeps style and canvas changes, and skips the pointer, typing and anything malformed', () => {
+    const after = [change(1100, 8), change(1200, 9), change(1300, 1), change(1400, 5), null, 'x', { type: 3, timestamp: 'soon' }, { type: 3, timestamp: 1500 }];
+    expect(settledChanges(after, 1000, Infinity).changes.map((e) => e.timestamp)).toEqual([1100, 1200]);
+  });
+
+  it('shows the snapshot itself when nothing changed, and ignores events from before it', () => {
+    expect(settledChanges([change(900), action(1500)], 1000, Infinity)).toEqual({ changes: [], at: 1000 });
+  });
+
+  it('keeps the events after the snapshot in its chunk', () => {
+    const p = pickSnapshot([{ type: 4, timestamp: 1000, data: { width: 390, height: 844 } }, { type: 2, timestamp: 1001, data: { node: {} } }, change(1500)], 900, 5000, { width: 390, height: 844 });
+    expect(typeof p === 'object' && p.after.map((e) => e.timestamp)).toEqual([1500]);
+  });
+
+  it('fixes window-height units in the changes too', () => {
+    const events = [
+      {
+        type: 3,
+        timestamp: 5,
+        data: {
+          source: 0,
+          adds: [{ parentId: 1, node: { type: 2, id: 7, tagName: 'div', attributes: { style: 'height:100vh' }, childNodes: [] } }],
+          attributes: [
+            { id: 4, attributes: { style: 'min-height:50vh' } },
+            { id: 5, attributes: { style: { height: '100vh', top: ['10vh', 'important'], color: false } } },
+            { id: 6, attributes: { class: 'x' } },
+          ],
+        },
+      },
+      { type: 3, timestamp: 6, data: { source: 8, id: 2, adds: [{ rule: '.a{height:100dvh}', index: 0 }] } },
+      { type: 3, timestamp: 7, data: { source: 13, id: 2, set: { property: 'height', value: '25vh' }, index: [0] } },
+      { type: 3, timestamp: 8, data: { source: 15, id: 1, styleIds: [1], styles: [{ styleId: 1, rules: [{ rule: '.b{height:100vh}' }] }] } },
+    ];
+    const out = tallPageEvents(events, 390, 800).map((e) => e.data as Record<string, any>);
+    expect(out[0]!.adds[0].node.attributes.style).toBe('height:800px');
+    expect(out[0]!.attributes[0].attributes.style).toBe('min-height:400px');
+    expect(out[0]!.attributes[1].attributes.style).toEqual({ height: '800px', top: ['80px', 'important'], color: false });
+    expect(out[0]!.attributes[2].attributes).toEqual({ class: 'x' });
+    expect(out[1]!.adds[0].rule).toBe('.a{height:800px}');
+    expect(out[2]!.set.value).toBe('200px');
+    expect(out[3]!.styles[0].rules[0].rule).toBe('.b{height:800px}');
+    expect((events[0]!.data as Record<string, any>).adds[0].node.attributes.style).toBe('height:100vh'); // not changed in place
   });
 });

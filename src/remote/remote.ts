@@ -8,10 +8,10 @@
 import type { AnyEvent } from '../types.js';
 import { getSessionId } from '../capture/session.js';
 import { EXCLUDE_SELECTOR, MASK_SELECTOR } from '../privacy/sanitize.js';
-import { secretKeyKind, secretKeyMessage } from '../gate.js';
+import { pathExcluded, secretKeyKind, secretKeyMessage } from '../gate.js';
 import { DomCleaner } from './clean-dom.js';
 
-export const REMOTE_SDK_VERSION = 'web-0.3.1';
+export const REMOTE_SDK_VERSION = 'web-0.3.2';
 
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
@@ -191,6 +191,16 @@ export interface RemoteRecordingOptions {
    * If the selector isn't valid, nothing is recorded (an error says why).
    */
   maskText?: boolean | string;
+  /**
+   * Pages to count but not record: a workout or video player, a game, a live dashboard, anything
+   * left open for a long time that changes every second. Path prefixes (`'/player'` covers `/player`,
+   * `/player/42` and `/player.html`) or RegExps, matched like `excludePaths`. Visits, taps, scrolling
+   * and custom events there are still sent. In a single-page app the recording pauses on those pages
+   * and starts again, from a fresh snapshot, when the app leaves them. For pages that must never be
+   * recorded for privacy, use `data-recap-private` or the top-level `excludePaths` instead. Script
+   * tag: data-record-exclude-paths.
+   */
+  excludePaths?: Array<string | RegExp>;
 }
 
 export interface RemoteConfig {
@@ -405,6 +415,17 @@ export class RemoteSink {
   private active = false;
   /** Recording is off for the rest of this page load (it went to a path in excludePaths). */
   private recordingBlocked = false;
+  /** Recording stopped for this session (page too large, the database refused a chunk, opt-out). */
+  private recordingEnded = false;
+  /** rrweb is running now. */
+  private live = false;
+  /** Counts rrweb runs: a paused page stops one, and leaving it starts the next. */
+  private recordRun = 0;
+  /** This page is in recordings.excludePaths: counted, not recorded, until the app leaves it. */
+  private recordPaused = false;
+  /** The recording settings and checked selectors, kept to start again after a paused page. */
+  private recOpts: RemoteRecordingOptions | null = null;
+  private recSelectors: RecordingSelectors | null = null;
   private readonly opts: SinkOptions;
   private readonly cleaner: DomCleaner;
 
@@ -460,8 +481,7 @@ export class RemoteSink {
     this.active = false;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    this.stopRecording?.();
-    this.stopRecording = null;
+    this.stopRecorder();
     this.stopFns.forEach((f) => f());
     this.stopFns = [];
     void this.flush();
@@ -489,7 +509,7 @@ export class RemoteSink {
 
   /** Whether this tab's page is being recorded now. */
   isRecordingPage(): boolean {
-    return this.recordFn !== null && !this.recordingBlocked;
+    return this.recordFn !== null && !this.recordingBlocked && !this.recordPaused;
   }
 
   /**
@@ -502,8 +522,7 @@ export class RemoteSink {
     if (this.recordingBlocked) return;
     this.recordingBlocked = true;
     if (this.recordFn) this.log(reason);
-    this.stopRecording?.();
-    this.stopRecording = null;
+    this.stopRecorder();
   }
 
   /** Feed one event from the web tracker's capture layers. */
@@ -511,6 +530,7 @@ export class RemoteSink {
     if (!this.sampled) return;
     switch (event.type) {
       case 'navigation': {
+        this.followPath();
         if (event.to === this.screen) return;
         const from = this.screen;
         this.screen = event.to;
@@ -732,6 +752,50 @@ export class RemoteSink {
         this.log('recordings: this tab is not in the recorded share (recordings.sampleRate)');
         return;
       }
+      this.recOpts = o;
+      this.recSelectors = selectors;
+      if (this.pathUnrecorded()) {
+        // The recorder isn't even loaded until the visitor reaches a page that is recorded.
+        this.recordPaused = true;
+        this.log(`recordings: not recording ${location.pathname} (recordings.excludePaths); the visit is still counted`);
+        return;
+      }
+      this.loadAndRecord();
+    } catch (err) {
+      this.log('recordings are off for this page: could not start the recorder', err);
+    }
+  }
+
+  /** Whether this page's path is in recordings.excludePaths. */
+  private pathUnrecorded(): boolean {
+    const paths = this.recOpts?.excludePaths;
+    if (!paths?.length || typeof location === 'undefined') return false;
+    return pathExcluded(location.pathname, paths);
+  }
+
+  /**
+   * A single-page app changed page: pause the recording on a page in recordings.excludePaths, and
+   * start it again (from a fresh snapshot) on one that isn't.
+   */
+  private followPath(): void {
+    if (!this.recOpts || this.recordingBlocked || this.recordingEnded) return;
+    const unrecorded = this.pathUnrecorded();
+    if (unrecorded === this.recordPaused) return;
+    this.recordPaused = unrecorded;
+    if (unrecorded) {
+      if (this.live) this.log(`recording paused on ${location.pathname} (recordings.excludePaths); the visit is still counted`);
+      this.stopRecorder();
+    } else if (this.active) {
+      this.loadAndRecord();
+    }
+  }
+
+  /** Start rrweb, loading Recap's recorder first if needed. */
+  private loadAndRecord(): void {
+    const o = this.recOpts;
+    const selectors = this.recSelectors;
+    if (!o || !selectors || this.live) return;
+    try {
       // rrweb already on the page is used only when the site asks: it may be another version.
       const record = o.record ?? (o.useGlobalRrweb === true ? pageRecord() : undefined);
       if (record) {
@@ -751,7 +815,7 @@ export class RemoteSink {
       this.log(`loading the recorder from ${src}${integrity ? ' (integrity checked)' : ''}`);
       loadScript(src, integrity).then(
         () => {
-          if (!this.active || this.recordingBlocked || this.recordFn) return;
+          if (!this.active || this.recordingBlocked || this.recordingEnded || this.recordPaused || this.live) return;
           const loaded = ownRecord() ?? pageRecord();
           if (loaded) this.beginRecording(loaded, o, selectors);
           else this.log(`recordings are off for this page: ${src} loaded but did not set window.rrweb.record`);
@@ -767,14 +831,29 @@ export class RemoteSink {
     }
   }
 
+  /** Stop rrweb, keeping what was recorded so far for sending. */
+  private stopRecorder(): void {
+    this.live = false;
+    const stop = this.stopRecording;
+    this.stopRecording = null;
+    stop?.();
+  }
+
   private beginRecording(record: RrwebRecord, o: RemoteRecordingOptions, selectors: RecordingSelectors): void {
+    if (this.recordingEnded) return;
     const fps = canvasFps(o.canvas);
     // Set before record() runs: rrweb emits the first full snapshot while it starts.
     this.recordFn = record;
+    this.live = true;
+    // Events from an earlier run of rrweb (before a paused page) that arrive late are dropped: they
+    // refer to the page as it was before the new snapshot.
+    const run = ++this.recordRun;
     let stop: (() => void) | undefined;
     try {
       stop = record({
-        emit: (e: RrwebEvent) => this.pushDom(e),
+        emit: (e: RrwebEvent) => {
+          if (run === this.recordRun) this.pushDom(e);
+        },
         // Every field whose value is text, hidden fields included (not maskAllInputs, which skips them).
         maskInputOptions: { ...MASK_INPUT_OPTIONS },
         blockSelector: selectors.block,
@@ -791,6 +870,7 @@ export class RemoteSink {
       });
     } catch (err) {
       this.recordFn = null;
+      this.live = false;
       this.log('recordings are off for this page: rrweb could not start', err);
       return;
     }
@@ -805,15 +885,15 @@ export class RemoteSink {
   /** Stop recording this session and drop what's buffered. */
   private endRecording(reason: string): void {
     this.log(reason);
-    this.stopRecording?.();
-    this.stopRecording = null;
+    this.recordingEnded = true;
+    this.stopRecorder();
     this.recordFn = null;
     this.domBuffer = [];
     this.domBytes = 0;
   }
 
   private pushDom(event: RrwebEvent): void {
-    if (!this.recordFn || this.recordingBlocked) return;
+    if (!this.recordFn || this.recordingBlocked || this.recordPaused) return;
     let e: RrwebEvent;
     try {
       e = this.cleaner.clean(event);

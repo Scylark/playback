@@ -1,5 +1,5 @@
 import { db } from './supabase';
-import { pickSnapshot, recordingOrder, type RecordedVisit, type TapRow } from './heatmap';
+import { SETTLE_MAX_MS, pickSnapshot, recordingOrder, settledChanges, type RecordedVisit, type TapRow } from './heatmap';
 import { afterCursor, commonStart, readNewest } from './paging';
 import type { EventRow, Member, ScreenStat, SessionRow } from './types';
 
@@ -350,11 +350,16 @@ export async function screenActivity(appId: string, screen: string, since: strin
   };
 }
 
-/** A page as it was drawn: rrweb's meta event and full snapshot, from one recorded visit. */
+/**
+ * A page as it was drawn: rrweb's meta event and full snapshot, from one recorded visit, then the
+ * changes to the page while it finished loading (see settledChanges).
+ */
 export interface PageSnapshot {
   sessionId: string;
   startedAt: string;
   events: DomEvent[];
+  /** When to show the page (epoch ms, the events' clock): once those changes are made. */
+  showAt: number;
   width: number;
   height: number;
   /** Where this visit is in the list tried, so the page can ask for the next one. */
@@ -413,11 +418,13 @@ export async function pageSnapshotFor(
     const viewedAt = startedAt + v.tMs - 1000;
     const leftAt = untilMs !== undefined ? startedAt + untilMs : Infinity;
     let picked: ReturnType<typeof pickSnapshot> = 'miss';
-    for (const c of ((chunks.data ?? []) as { id: number }[]).slice(0, 2)) {
+    let from: { id: number; t_ms: number } | null = null;
+    for (const c of ((chunks.data ?? []) as { id: number; t_ms: number }[]).slice(0, 2)) {
       const res = await db().from('recap_dom').select('events').eq('id', c.id).limit(1);
       const row = ((res.data ?? []) as { events: DomEvent[] }[])[0];
       if (!row || !Array.isArray(row.events)) continue;
       picked = pickSnapshot(row.events, viewedAt, leftAt, { width: v.width, height: v.height });
+      from = c;
       if (picked !== 'miss') break; // 'miss': a snapshot of the screen before
     }
     if (picked === 'miss') {
@@ -427,7 +434,34 @@ export async function pageSnapshotFor(
     // Its window decides how large the page and its canvas are drawn, and anyone with the public key
     // can upload a recording: one whose window doesn't match its session's is skipped.
     if (picked === 'untrusted') continue;
-    return { sessionId: v.sessionId, startedAt: v.startedAt, events: picked.events as DomEvent[], width: picked.width, height: picked.height, index };
+    // The page as it looked once loaded: the changes after the snapshot, from its own chunk and the
+    // next two at most (chunks are about 400 KB; a page that loads slowly may span a few).
+    const snapAt = picked.events[1].timestamp;
+    let after: unknown[] = picked.after;
+    if (from) {
+      const next = await db()
+        .from('recap_dom')
+        .select('id,events')
+        .eq('session_id', v.sessionId)
+        .gte('t_ms', from.t_ms)
+        .lt('t_ms', Math.max(from.t_ms, Math.round(snapAt - startedAt + SETTLE_MAX_MS)))
+        .order('t_ms', { ascending: true })
+        .order('id', { ascending: true })
+        .limit(3);
+      for (const row of (next.data ?? []) as { id: number; events: unknown }[]) {
+        if (row.id !== from.id && Array.isArray(row.events)) after = after.concat(row.events);
+      }
+    }
+    const settled = settledChanges(after, snapAt, leftAt);
+    return {
+      sessionId: v.sessionId,
+      startedAt: v.startedAt,
+      events: [...picked.events, ...settled.changes] as DomEvent[],
+      showAt: settled.at,
+      width: picked.width,
+      height: picked.height,
+      index,
+    };
   }
   return null;
 }

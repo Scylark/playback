@@ -8,6 +8,7 @@ import {
   keyProblem,
   scriptTag,
   siteHosts,
+  skipValue,
   type WebInstall,
 } from '../lib/install';
 import { db, isDemo } from '../lib/supabase';
@@ -70,6 +71,7 @@ export function Install({ appId }: { appId: string }) {
     skip: '/account, /admin',
     record: true,
     canvas: false,
+    noRecord: '',
     consent: false,
   });
   const [copied, copy] = useCopy();
@@ -184,6 +186,16 @@ export function Install({ appId }: { appId: string }) {
                   <small>Records &lt;canvas&gt; charts as pictures so they show in replays.</small>
                 </label>
               )}
+              {o.record && (
+                <label>
+                  <span>Pages to count but not record</span>
+                  <input placeholder="/player, /watch" value={o.noRecord ?? ''} onChange={(e) => set('noRecord', e.target.value)} />
+                  <small>
+                    Pages left open a long time that change every second, like a video or workout player, a game or a live
+                    dashboard. Visits there are counted, but not recorded, so they don't fill your storage.
+                  </small>
+                </label>
+              )}
               <label className="check">
                 <span>
                   <input type="checkbox" checked={o.consent} onChange={(e) => set('consent', e.target.checked)} /> Ask
@@ -233,7 +245,11 @@ Recap.init({
     .map((h) => `'${h}'`)
     .join(', ')}],
   excludePaths: [${(o.skip.match(/[^\s,]+/g) ?? []).map((p) => `'${p.startsWith('/') ? p : `/${p}`}'`).join(', ')}],${
-    o.record ? `\n  recordings: { record${o.canvas ? ', canvas: true' : ''} },` : ''
+    o.record
+      ? `\n  recordings: { record${o.canvas ? ', canvas: true' : ''}${
+          skipValue(o.noRecord ?? '') ? `, excludePaths: [${skipValue(o.noRecord ?? '').split(',').map((p) => `'${p}'`).join(', ')}]` : ''
+        } },`
+      : ''
   }${o.consent ? '\n  requireConsent: true,' : ''}
 });`}</pre>
             </details>

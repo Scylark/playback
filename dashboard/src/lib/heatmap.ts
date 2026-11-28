@@ -404,7 +404,7 @@ export function pickSnapshot(
   from: number,
   until: number,
   session: { width?: number | null; height?: number | null },
-): { events: [RecEvent, RecEvent]; width: number; height: number } | 'miss' | 'untrusted' {
+): { events: [RecEvent, RecEvent]; after: RecEvent[]; width: number; height: number } | 'miss' | 'untrusted' {
   const events = [...chunkEvents].sort((a, b) => a.timestamp - b.timestamp);
   const at = events.findIndex((e) => e.type === 2 && (!Number.isFinite(from) || (e.timestamp >= from && e.timestamp < until)));
   if (at < 0) return 'miss';
@@ -416,6 +416,48 @@ export function pickSnapshot(
   if (!size) return 'untrusted';
   const base = meta ?? { type: 4, timestamp: full.timestamp - 1, data: { href: 'about:blank' } };
   const trusted: RecEvent = { ...base, data: { ...((base.data as object) ?? {}), width: size.width, height: size.height } };
-  return { events: [trusted, full], width: size.width, height: size.height };
+  return { events: [trusted, full], after: events.slice(at + 1), width: size.width, height: size.height };
+}
+
+/** rrweb incremental sources that change how the page looks: the DOM, style rules, canvas, fonts. */
+const PAGE_CHANGES = new Set([0, 8, 9, 10, 13, 15]);
+/** rrweb mouse interactions that mean the visitor acted on the page: mouse down, click, touch start. */
+const ACTIONS = new Set([1, 2, 7]);
+/** The latest moment after loading a heatmap's page is shown at. */
+export const SETTLE_MAX_MS = 10_000;
+/** Most page changes applied to draw it: a page that changes all the time must not stall the dashboard. */
+const SETTLE_MAX_CHANGES = 5000;
+
+/**
+ * The page as the visitor saw it once it had loaded, not the instant it opened: many pages draw their
+ * real content a moment later (after signing in, or once data arrives). Of the events after the full
+ * snapshot, keeps the changes to how the page looks (not scrolling, typing or the pointer) until the
+ * visitor's first tap or click, the next page load, leaving the screen (`until`) or SETTLE_MAX_MS,
+ * whichever comes first. `at` is when the last kept change happened (epoch ms), the snapshot's own
+ * time when there are none. Events come from anyone with the public key, so anything malformed is
+ * skipped. Pure.
+ */
+export function settledChanges(
+  after: unknown[],
+  snapshotAt: number,
+  until: number,
+  maxMs = SETTLE_MAX_MS,
+): { changes: RecEvent[]; at: number } {
+  const end = Math.min(snapshotAt + maxMs, Number.isFinite(until) ? until : Infinity);
+  const events = after
+    .filter((e): e is RecEvent => !!e && typeof e === 'object' && Number.isFinite((e as RecEvent).timestamp))
+    .filter((e) => e.timestamp >= snapshotAt && e.timestamp < end)
+    .sort((a, b) => a.timestamp - b.timestamp);
+  const changes: RecEvent[] = [];
+  for (const e of events) {
+    if (e.type === 2 || e.type === 4) break; // the next page (or a fresh snapshot of this one)
+    if (e.type !== 3 || !e.data || typeof e.data !== 'object') continue;
+    const d = e.data as { source?: unknown; type?: unknown };
+    if (d.source === 2 && ACTIONS.has(Number(d.type))) break;
+    if (!PAGE_CHANGES.has(Number(d.source))) continue;
+    changes.push(e);
+    if (changes.length >= SETTLE_MAX_CHANGES) break;
+  }
+  return { changes, at: changes.length ? changes[changes.length - 1]!.timestamp : snapshotAt };
 }
 

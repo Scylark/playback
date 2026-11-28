@@ -54,7 +54,7 @@ export function PageHeatmap({ taps, snapshot, viewport, reach, rage, onElements,
   const [built, setBuilt] = useState<{ key: string; height: number; pass: number } | null>(null);
   const [anchors, setAnchors] = useState<{ key: string; map: Map<string, Anchor[]> } | null>(null);
   const [failed, setFailed] = useState(false);
-  const snapKey = snapshot ? `${snapshot.sessionId}:${snapshot.events[1]?.timestamp ?? 0}:${width}` : '';
+  const snapKey = snapshot ? `${snapshot.sessionId}:${snapshot.events[1]?.timestamp ?? 0}:${snapshot.showAt}:${width}` : '';
   const page = built && built.key === snapKey ? built : null;
   const selectors = useMemo(() => [...new Set(taps.map((t) => t.selector).filter((s): s is string => !!s))], [taps]);
   const selectorsKey = selectors.join('\n');
@@ -93,7 +93,9 @@ export function PageHeatmap({ taps, snapshot, viewport, reach, rage, onElements,
           '*, *::before, *::after { animation: none !important; transition: none !important; }',
         ],
       });
-      r.pause(0);
+      // Shown once the page had finished loading: the snapshot, then the changes up to showAt.
+      const first = events[0]?.timestamp ?? 0;
+      r.pause(Math.max(0, (snapshot.showAt ?? first) - first + 1));
     } catch {
       setFailed(true);
       return;

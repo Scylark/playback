@@ -82,8 +82,8 @@ dashboard's Storage page, and watch its recordings meter in the first weeks.
 - **Don't record long, repetitive screens** either: a workout or video player, a game, a live dashboard. They
   stay open for hours and change every second, so they fill storage with replays nobody watches. WattPlan's
   workout player was 2 of its first 10 recorded visits but 12 of the 19.5 MB of recordings, and one visit hit
-  the 10 MB cap within 15 minutes, which also left the rest of that visit unrecorded. Count those screens but
-  start Recap without `recordings` on them, as above.
+  the 10 MB cap within 15 minutes, which also left the rest of that visit unrecorded. List them in
+  `data-record-exclude-paths` (`recordings.excludePaths`, Recap 1.3.2): they're counted but not recorded.
 
 ## Hosting the script
 
@@ -106,6 +106,10 @@ dashboard's Storage page, and watch its recordings meter in the first weeks.
   picked by the sample rate, or recordings had reached their limit.
 
 ## Heatmaps on a website
+
+- Many pages draw their real content a moment after loading (WattPlan's signs in first, then loads the
+  day). A heatmap drawn from the instant the page opened showed a blank sidebar under the taps on it, so
+  the dashboard now applies the changes after loading, up to the visitor's first tap or 10 seconds.
 
 See [heatmaps.md](heatmaps.md): positions in the page rather than the window, one map per device size, `100vh`
 sections in a tall frame, fixed bars, and what a marketing team reads from them.

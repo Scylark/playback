@@ -106,6 +106,8 @@ function recordingsFrom(d: DOMStringMap): true | RemoteRecordingOptions {
     if (canvas === '' || canvas === 'true') rec.canvas = true;
     else if (Number.isFinite(n) && n > 0) rec.canvas = n;
   }
+  const unrecorded = list(d['recordExcludePaths']);
+  if (unrecorded?.length) rec.excludePaths = unrecorded;
   if (d['recordingsSrc']) rec.src = d['recordingsSrc'];
   if (d['recordingsIntegrity']) rec.integrity = d['recordingsIntegrity'];
   return Object.keys(rec).length ? rec : true;

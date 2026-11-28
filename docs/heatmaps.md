@@ -6,6 +6,8 @@ them would mean nothing). What makes the maps good:
 
 - **Turn on recordings.** The page behind the taps is a recorded visit of that page at that window size,
   the one nearest the taps' window width, newest first. Without one, the taps are drawn on a blank page.
+  The page is shown once it had loaded, not the instant it opened: the changes after loading (content drawn
+  after signing in, or once data arrived) are applied up to the visitor's first tap, or 10 seconds.
   If that visit is an odd one (a menu open, signed out), **Try another recording** draws the next.
 - **Single-page apps:** the web script takes a picture of a page when it loads, so a screen reached
   without a page load has no picture of its own until a visit opens it directly (by its address or a

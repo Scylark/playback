@@ -308,8 +308,8 @@ option table.
    `data-app-id` from the mobile app:
    ```html
    <script defer
-     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.1/dist/recap.min.js"
-     integrity="sha384-k9EqAMrKM17GgIQendxcePn/V9NQwfnTUDRIXEM6seVdxCzKCe3tGn1II7GpPP8v" crossorigin="anonymous"
+     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
+     integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
      data-app-id="my-site-web"
      data-supabase-url="https://abcd1234.supabase.co"
      data-supabase-key="sb_publishable_…"
@@ -318,7 +318,7 @@ option table.
      data-recordings="true"></script>
    ```
    With a bundler: `npm install recap-ux` (it brings `rrweb@2.2.2`) and call, once at start-up,
-   `Recap.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate } })`
+   `Recap.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate, excludePaths } })`
    with `import { record } from 'rrweb'`. Importing the module starts nothing until `init()`.
    Once sessions go to the dashboard, the researcher panel, its shortcut and three-finger hold are off for
    visitors, and tap labels come only from `aria-label`, `title`, `alt` and similar, never on-screen text.
@@ -330,19 +330,22 @@ option table.
    show personal text outside those parts, use `data-mask-text="true"` (or `recordings: { maskText: true }`). Use
    `labels: 'none'` if even `aria-label`s can hold personal details. (The older `class="recap-private"`,
    `data-ut-no-track`, `ut-block` and `ut-mask` still work; use the `data-recap-*` names in new code.)
-5. **Consent. Ask** the same question as on mobile (Step 5). If they need opt-in, add `data-require-consent="true"`
+5. **Long-running pages. Ask** whether any page stays open a long time and changes every second (a video or
+   workout player, a game, a live dashboard). List those in `data-record-exclude-paths` (or
+   `recordings.excludePaths`): they're counted but not recorded, so they don't fill the recording limits.
+6. **Consent. Ask** the same question as on mobile (Step 5). If they need opt-in, add `data-require-consent="true"`
    (or `requireConsent: true`) and call `Recap.optIn()` from their consent banner. Either way, wire
    `Recap.optOut()` to a settings switch. Global Privacy Control is respected by default.
-6. If one screen has several addresses (`/plan` and `/plan.html`, or ids in the path), pass
+7. If one screen has several addresses (`/plan` and `/plan.html`, or ids in the path), pass
    `screenName: (path) => …` in the first `init()` call so they count as one screen. With the script tag, add
    `data-auto-init="false"` and call `Recap.init({ screenName })` on `DOMContentLoaded`; the tag's settings still apply.
-7. Add `Recap.track('event_name', { … })` for the steps that matter (sign-up, add to basket, purchase), as on mobile.
-8. **Verify.** Open a page with `?recap=on` (it also works on `localhost` and preview deploys) and the console
+8. Add `Recap.track('event_name', { … })` for the steps that matter (sign-up, add to basket, purchase), as on mobile.
+9. **Verify.** Open a page with `?recap=on` (it also works on `localhost` and preview deploys) and the console
    open: Recap logs `[Recap] running…` or why it isn't, what it uploads and each recording snapshot's size.
    `Recap.status()` returns `{ running, recording, reason }`. Use `?recap=record` to record that tab for replay,
    `?recap=off` to keep the developer's own visits out, and `?recap=auto` to clear the switch. Then check the
    session in the dashboard.
-9. In a Capacitor app the page's hostname is `localhost`, so `hosts` leaves the app out. If the owner wants app
+10. In a Capacitor app the page's hostname is `localhost`, so `hosts` leaves the app out. If the owner wants app
    sessions too, add `data-auto-init="false"` and call
    `Recap.init({ hosts: window.Capacitor?.isNativePlatform?.() ? ['localhost'] : [...] })` on `DOMContentLoaded`.
    Recap does nothing inside an iframe once sending; `allowInFrames: true` changes that.

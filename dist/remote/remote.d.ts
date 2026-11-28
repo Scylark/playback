@@ -1,5 +1,5 @@
 import type { AnyEvent } from '../types.js';
-export declare const REMOTE_SDK_VERSION = "web-0.3.1";
+export declare const REMOTE_SDK_VERSION = "web-0.3.2";
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
  * editors) and custom text boxes. Their text is always masked in recordings, like form fields.
@@ -91,6 +91,16 @@ export interface RemoteRecordingOptions {
      * If the selector isn't valid, nothing is recorded (an error says why).
      */
     maskText?: boolean | string;
+    /**
+     * Pages to count but not record: a workout or video player, a game, a live dashboard, anything
+     * left open for a long time that changes every second. Path prefixes (`'/player'` covers `/player`,
+     * `/player/42` and `/player.html`) or RegExps, matched like `excludePaths`. Visits, taps, scrolling
+     * and custom events there are still sent. In a single-page app the recording pauses on those pages
+     * and starts again, from a fresh snapshot, when the app leaves them. For pages that must never be
+     * recorded for privacy, use `data-recap-private` or the top-level `excludePaths` instead. Script
+     * tag: data-record-exclude-paths.
+     */
+    excludePaths?: Array<string | RegExp>;
 }
 export interface RemoteConfig {
     /** A short name for this site or app, e.g. "my-shop-web". */
@@ -166,6 +176,17 @@ export declare class RemoteSink {
     private active;
     /** Recording is off for the rest of this page load (it went to a path in excludePaths). */
     private recordingBlocked;
+    /** Recording stopped for this session (page too large, the database refused a chunk, opt-out). */
+    private recordingEnded;
+    /** rrweb is running now. */
+    private live;
+    /** Counts rrweb runs: a paused page stops one, and leaving it starts the next. */
+    private recordRun;
+    /** This page is in recordings.excludePaths: counted, not recorded, until the app leaves it. */
+    private recordPaused;
+    /** The recording settings and checked selectors, kept to start again after a paused page. */
+    private recOpts;
+    private recSelectors;
     private readonly opts;
     private readonly cleaner;
     constructor(config: RemoteConfig, fetchFn?: FetchFn, opts?: SinkOptions);
@@ -217,6 +238,17 @@ export declare class RemoteSink {
     private flushOnExit;
     private sendDomOnExit;
     private startRecording;
+    /** Whether this page's path is in recordings.excludePaths. */
+    private pathUnrecorded;
+    /**
+     * A single-page app changed page: pause the recording on a page in recordings.excludePaths, and
+     * start it again (from a fresh snapshot) on one that isn't.
+     */
+    private followPath;
+    /** Start rrweb, loading Recap's recorder first if needed. */
+    private loadAndRecord;
+    /** Stop rrweb, keeping what was recorded so far for sending. */
+    private stopRecorder;
     private beginRecording;
     /** Stop recording this session and drop what's buffered. */
     private endRecording;

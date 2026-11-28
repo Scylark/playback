@@ -3392,7 +3392,7 @@ class DomCleaner {
     });
   }
 }
-const REMOTE_SDK_VERSION = "web-0.3.1";
+const REMOTE_SDK_VERSION = "web-0.3.2";
 const EDITABLE_SELECTOR = '[contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 const MASK_INPUT_OPTIONS = {
   color: true,
@@ -3567,6 +3567,12 @@ class RemoteSink {
     this.recordFn = null;
     this.active = false;
     this.recordingBlocked = false;
+    this.recordingEnded = false;
+    this.live = false;
+    this.recordRun = 0;
+    this.recordPaused = false;
+    this.recOpts = null;
+    this.recSelectors = null;
     if (!config.appId) throw new Error("Recap: remote.appId is required");
     if (!config.supabase && !config.endpoint) throw new Error("Recap: remote needs supabase or endpoint");
     this.config = config;
@@ -3612,8 +3618,7 @@ class RemoteSink {
     this.active = false;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    this.stopRecording?.();
-    this.stopRecording = null;
+    this.stopRecorder();
     this.stopFns.forEach((f) => f());
     this.stopFns = [];
     void this.flush();
@@ -3638,7 +3643,7 @@ class RemoteSink {
   }
   /** Whether this tab's page is being recorded now. */
   isRecordingPage() {
-    return this.recordFn !== null && !this.recordingBlocked;
+    return this.recordFn !== null && !this.recordingBlocked && !this.recordPaused;
   }
   /**
    * Stop recording the page for the rest of this page load, and don't start (or finish loading) a
@@ -3650,14 +3655,14 @@ class RemoteSink {
     if (this.recordingBlocked) return;
     this.recordingBlocked = true;
     if (this.recordFn) this.log(reason);
-    this.stopRecording?.();
-    this.stopRecording = null;
+    this.stopRecorder();
   }
   /** Feed one event from the web tracker's capture layers. */
   handle(event) {
     if (!this.sampled) return;
     switch (event.type) {
       case "navigation": {
+        this.followPath();
         if (event.to === this.screen) return;
         const from = this.screen;
         this.screen = event.to;
@@ -3857,6 +3862,46 @@ class RemoteSink {
         this.log("recordings: this tab is not in the recorded share (recordings.sampleRate)");
         return;
       }
+      this.recOpts = o;
+      this.recSelectors = selectors;
+      if (this.pathUnrecorded()) {
+        this.recordPaused = true;
+        this.log(`recordings: not recording ${location.pathname} (recordings.excludePaths); the visit is still counted`);
+        return;
+      }
+      this.loadAndRecord();
+    } catch (err) {
+      this.log("recordings are off for this page: could not start the recorder", err);
+    }
+  }
+  /** Whether this page's path is in recordings.excludePaths. */
+  pathUnrecorded() {
+    const paths = this.recOpts?.excludePaths;
+    if (!paths?.length || typeof location === "undefined") return false;
+    return pathExcluded(location.pathname, paths);
+  }
+  /**
+   * A single-page app changed page: pause the recording on a page in recordings.excludePaths, and
+   * start it again (from a fresh snapshot) on one that isn't.
+   */
+  followPath() {
+    if (!this.recOpts || this.recordingBlocked || this.recordingEnded) return;
+    const unrecorded = this.pathUnrecorded();
+    if (unrecorded === this.recordPaused) return;
+    this.recordPaused = unrecorded;
+    if (unrecorded) {
+      if (this.live) this.log(`recording paused on ${location.pathname} (recordings.excludePaths); the visit is still counted`);
+      this.stopRecorder();
+    } else if (this.active) {
+      this.loadAndRecord();
+    }
+  }
+  /** Start rrweb, loading Recap's recorder first if needed. */
+  loadAndRecord() {
+    const o = this.recOpts;
+    const selectors = this.recSelectors;
+    if (!o || !selectors || this.live) return;
+    try {
       const record = o.record ?? (o.useGlobalRrweb === true ? pageRecord() : void 0);
       if (record) {
         this.beginRecording(record, o, selectors);
@@ -3873,7 +3918,7 @@ class RemoteSink {
       this.log(`loading the recorder from ${src}${integrity ? " (integrity checked)" : ""}`);
       loadScript(src, integrity).then(
         () => {
-          if (!this.active || this.recordingBlocked || this.recordFn) return;
+          if (!this.active || this.recordingBlocked || this.recordingEnded || this.recordPaused || this.live) return;
           const loaded = ownRecord() ?? pageRecord();
           if (loaded) this.beginRecording(loaded, o, selectors);
           else this.log(`recordings are off for this page: ${src} loaded but did not set window.rrweb.record`);
@@ -3887,13 +3932,25 @@ class RemoteSink {
       this.log("recordings are off for this page: could not start the recorder", err);
     }
   }
+  /** Stop rrweb, keeping what was recorded so far for sending. */
+  stopRecorder() {
+    this.live = false;
+    const stop = this.stopRecording;
+    this.stopRecording = null;
+    stop?.();
+  }
   beginRecording(record, o, selectors) {
+    if (this.recordingEnded) return;
     const fps = canvasFps(o.canvas);
     this.recordFn = record;
+    this.live = true;
+    const run = ++this.recordRun;
     let stop;
     try {
       stop = record({
-        emit: (e) => this.pushDom(e),
+        emit: (e) => {
+          if (run === this.recordRun) this.pushDom(e);
+        },
         // Every field whose value is text, hidden fields included (not maskAllInputs, which skips them).
         maskInputOptions: { ...MASK_INPUT_OPTIONS },
         blockSelector: selectors.block,
@@ -3910,6 +3967,7 @@ class RemoteSink {
       });
     } catch (err) {
       this.recordFn = null;
+      this.live = false;
       this.log("recordings are off for this page: rrweb could not start", err);
       return;
     }
@@ -3923,14 +3981,14 @@ class RemoteSink {
   /** Stop recording this session and drop what's buffered. */
   endRecording(reason) {
     this.log(reason);
-    this.stopRecording?.();
-    this.stopRecording = null;
+    this.recordingEnded = true;
+    this.stopRecorder();
     this.recordFn = null;
     this.domBuffer = [];
     this.domBytes = 0;
   }
   pushDom(event) {
-    if (!this.recordFn || this.recordingBlocked) return;
+    if (!this.recordFn || this.recordingBlocked || this.recordPaused) return;
     let e;
     try {
       e = this.cleaner.clean(event);
