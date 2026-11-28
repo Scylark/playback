@@ -79,6 +79,11 @@ dashboard's Storage page, and watch its recordings meter in the first weeks.
   WattPlan cleared a stored `'0'` when it moved to recording every visit.
 - **Pages that must never be recorded** (WattPlan's coach tools) can still be counted: start Recap without
   `recordings` on those screens.
+- **Don't record long, repetitive screens** either: a workout or video player, a game, a live dashboard. They
+  stay open for hours and change every second, so they fill storage with replays nobody watches. WattPlan's
+  workout player was 2 of its first 10 recorded visits but 12 of the 19.5 MB of recordings, and one visit hit
+  the 10 MB cap within 15 minutes, which also left the rest of that visit unrecorded. Count those screens but
+  start Recap without `recordings` on them, as above.
 
 ## Hosting the script
 
