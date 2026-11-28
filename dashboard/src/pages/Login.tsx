@@ -36,10 +36,11 @@ export function Login() {
 
   return (
     <div className="centre">
-      <form className="card login" onSubmit={submit}>
-        <img src="./favicon.svg" alt="" width={40} height={40} />
-        <h1>Recap</h1>
-        <p className="muted">Sign in to review your app's sessions.</p>
+      <form className="card login with-mascot" onSubmit={submit}>
+        <img className="login-mascot" src="./mascot.png" alt="" width={210} height={224} />
+        <h1 className="login-title">Recap</h1>
+        <p className="label">Replays · Heatmaps · Analytics</p>
+        <p className="muted">Sign in to see how people use your site and app.</p>
         <label>
           Email
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />

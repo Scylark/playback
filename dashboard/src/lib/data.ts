@@ -1,6 +1,7 @@
 import { db } from './supabase';
 import { SETTLE_MAX_MS, pickSnapshot, recordingOrder, settledChanges, type RecordedVisit, type TapRow } from './heatmap';
 import { afterCursor, commonStart, readNewest } from './paging';
+import { chunks } from './selection';
 import type { EventRow, Member, ScreenStat, SessionRow } from './types';
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -480,6 +481,21 @@ export async function removeMember(email: string): Promise<void> {
 
 export async function deleteSession(id: string): Promise<void> {
   check(await db().from('recap_sessions').delete().eq('id', id));
+}
+
+/**
+ * Deletes sessions (and, through the database's cascade, their events and recordings), 100 at a time
+ * so each request's address stays short. Returns how many were deleted: fewer than asked when some
+ * were already gone, and none for someone who isn't an admin (the database only lets admins delete).
+ */
+export async function deleteSessions(ids: string[]): Promise<number> {
+  let gone = 0;
+  for (const part of chunks([...new Set(ids)], 100)) {
+    const res = await db().from('recap_sessions').delete({ count: 'exact' }).in('id', part);
+    if (res.error) throw new Error(res.error.message);
+    gone += res.count ?? 0;
+  }
+  return gone;
 }
 
 export async function forgetUser(userId: string): Promise<number> {

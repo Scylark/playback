@@ -264,10 +264,14 @@ export const demoFetch: typeof fetch = async (input, init) => {
     const gone = new Set(query(table, url.searchParams));
     if (path === 'recap_sessions') {
       data.sessions = data.sessions.filter((s) => !gone.has(s as unknown as Row));
-      data.events = data.events.filter((e) => data.sessions.some((s) => s.id === e.session_id));
+      // The database's cascade: a session's events and recordings go with it.
+      const kept = new Set(data.sessions.map((s) => s.id));
+      data.events = data.events.filter((e) => kept.has(e.session_id));
+      data.frames = data.frames.filter((f) => kept.has((f as unknown as Row).session_id as string));
+      data.dom = data.dom.filter((d) => kept.has((d as unknown as Row).session_id as string));
     }
     if (path === 'recap_members') data.members = data.members.filter((m) => !gone.has(m as unknown as Row));
-    return json(undefined, {}, 204);
+    return json(undefined, { 'content-range': `*/${gone.size}` }, 204);
   }
   return json(null);
 };

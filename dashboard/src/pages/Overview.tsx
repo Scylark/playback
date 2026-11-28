@@ -82,6 +82,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
 export function Empty() {
   return (
     <div className="card empty">
+      <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={119} />
       <h3>No sessions yet</h3>
       <p>
         Once Recap is on your site or in your app and someone opens it, sessions appear here within about ten seconds.

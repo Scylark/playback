@@ -402,8 +402,8 @@ export function Heatmaps({ appId, since, screen, device: deviceArg }: { appId: s
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="kpi" title={hint}>
-      <div className="kpi-label">{label}</div>
       <div className="kpi-value">{value}</div>
+      <div className="kpi-label">{label}</div>
     </div>
   );
 }

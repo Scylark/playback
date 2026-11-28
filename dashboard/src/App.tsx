@@ -74,6 +74,7 @@ function SignedIn({ email }: { email: string }) {
       <p className="muted">Loading…</p>
     ) : (
       <div className="card empty">
+        <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={119} />
         <h3>Waiting for your first session</h3>
         <p>
           Your database is connected, but no site or app has sent data yet. The Install page has the script tag for a
@@ -88,7 +89,7 @@ function SignedIn({ email }: { email: string }) {
       </div>
     );
   } else if (page === 'session' && decoded) body = <SessionDetail id={decoded} isAdmin={isAdmin} />;
-  else if (page === 'sessions') body = <Sessions appId={appId} since={since} {...(decoded ? { screen: decoded } : {})} />;
+  else if (page === 'sessions') body = <Sessions appId={appId} since={since} isAdmin={isAdmin} {...(decoded ? { screen: decoded } : {})} />;
   else if (page === 'analytics')
     body = <Analytics appId={appId} since={since} days={days} {...(arg ? { tab: arg } : {})} {...(arg2 ? { arg: decodeURIComponent(arg2) } : {})} />;
   else if (page === 'heatmaps')
@@ -104,9 +105,9 @@ function SignedIn({ email }: { email: string }) {
         </div>
       )}
       <header>
-        <div className="brand">
-          <img src="./favicon.svg" alt="" width={24} height={24} /> Recap
-        </div>
+        <a className="brand" href="#/overview">
+          <img src="./mascot.png" alt="" width={60} height={64} /> Recap
+        </a>
         <nav>
           {nav('overview', 'Overview')}
           {nav('sessions', 'Sessions')}

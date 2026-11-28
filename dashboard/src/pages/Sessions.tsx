@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PhoneIcon, RecordingIcon, SessionKind, WebIcon } from '../components/SessionKind';
-import { listSessions } from '../lib/data';
+import { deleteSessions, listSessions } from '../lib/data';
+import { pageState, toggle, togglePage } from '../lib/selection';
 import { formatDateTime, formatDuration, go, sessionSeconds, useAsync } from '../lib/util';
 import { Empty } from './Overview';
 
@@ -17,7 +18,7 @@ function savedOrder(): Order {
   }
 }
 
-export function Sessions({ appId, since, screen }: { appId: string; since: string; screen?: string }) {
+export function Sessions({ appId, since, screen, isAdmin = false }: { appId: string; since: string; screen?: string; isAdmin?: boolean }) {
   const [platform, setPlatform] = useState('');
   const [userId, setUserId] = useState('');
   const [order, setOrder] = useState<Order>(savedOrder);
@@ -39,6 +40,58 @@ export function Sessions({ appId, since, screen }: { appId: string; since: strin
     [appId, since, platform, userId, page, screen, order, recording],
   );
   const known = res.data?.recordingKnown ?? true;
+  const rows = res.data?.rows ?? [];
+  const ids = rows.map((r) => r.id);
+
+  // Ticked sessions, kept while paging through the same list and cleared when the list changes.
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const lastClicked = useRef<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const listKey = [appId, since, platform, userId, screen ?? '', order, recording].join('|');
+  useEffect(() => {
+    setPicked(new Set());
+    lastClicked.current = null;
+  }, [listKey]);
+  // Deleting the whole of the last page leaves it empty: step back to the one before.
+  useEffect(() => {
+    if (res.data && res.data.rows.length === 0 && page > 0) setPage(page - 1);
+  }, [res.data, page]);
+  const onPage = pageState(picked, ids);
+  const allBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (allBox.current) allBox.current.indeterminate = onPage === 'some';
+  }, [onPage]);
+
+  function pick(id: string, shift: boolean) {
+    // Read the last row clicked now: React runs the update later, after it has moved on to this row.
+    const from = shift ? lastClicked.current : null;
+    setPicked((p) => toggle(p, ids, id, from));
+    lastClicked.current = id;
+  }
+
+  async function removePicked() {
+    const n = picked.size;
+    const what = n === 1 ? 'this session' : `these ${n} sessions`;
+    if (!window.confirm(`Delete ${what} permanently, with their recordings? This can't be undone.`)) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const gone = await deleteSessions([...picked]);
+      setPicked(new Set());
+      lastClicked.current = null;
+      setNotice(
+        gone === n
+          ? { ok: true, text: `Deleted ${gone === 1 ? '1 session' : `${gone} sessions`}.` }
+          : { ok: false, text: `Deleted ${gone} of ${n}. The rest had already gone, or your account can't delete sessions.` },
+      );
+      res.reload();
+    } catch (err) {
+      setNotice({ ok: false, text: `Nothing was deleted: ${err instanceof Error ? err.message : String(err)}` });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function changeOrder(next: Order) {
     setOrder(next);
@@ -97,6 +150,19 @@ export function Sessions({ appId, since, screen }: { appId: string; since: strin
           </span>
         )}
       </p>
+      {notice && <p className={notice.ok ? 'ok' : 'error'} role="status">{notice.text}</p>}
+      {isAdmin && picked.size > 0 && (
+        <div className="bulk" role="region" aria-label="Selected sessions">
+          <strong>{picked.size === 1 ? '1 session selected' : `${picked.size} sessions selected`}</strong>
+          <span className="hint">Shift-click to select a run of rows</span>
+          <button className="link" onClick={() => setPicked(new Set())} disabled={busy}>
+            Clear
+          </button>
+          <button className="danger" onClick={removePicked} disabled={busy}>
+            {busy ? 'Deleting…' : picked.size === 1 ? 'Delete session' : `Delete ${picked.size} sessions`}
+          </button>
+        </div>
+      )}
       {res.error && <p className="error">{res.error}</p>}
       {res.data && res.data.rows.length === 0 && <Empty />}
       {res.data && res.data.rows.length > 0 && (
@@ -104,6 +170,19 @@ export function Sessions({ appId, since, screen }: { appId: string; since: strin
           <table className="clickable">
             <thead>
               <tr>
+                {isAdmin && (
+                  <th className="pick-col">
+                    <label>
+                      <input
+                        ref={allBox}
+                        type="checkbox"
+                        aria-label={onPage === 'all' ? 'Unselect every session on this page' : 'Select every session on this page'}
+                        checked={onPage === 'all'}
+                        onChange={() => setPicked((p) => togglePage(p, ids))}
+                      />
+                    </label>
+                  </th>
+                )}
                 <th className="kind-col">
                   <span className="sr-only">Kind and recording</span>
                 </th>
@@ -118,7 +197,29 @@ export function Sessions({ appId, since, screen }: { appId: string; since: strin
             </thead>
             <tbody>
               {res.data.rows.map((s) => (
-                <tr key={s.id} onClick={() => go(`session/${s.id}`)} className={s.has_recording ? 'recorded' : undefined}>
+                <tr
+                  key={s.id}
+                  onClick={() => go(`session/${s.id}`)}
+                  className={[s.has_recording ? 'recorded' : '', picked.has(s.id) ? 'picked' : ''].filter(Boolean).join(' ') || undefined}
+                >
+                  {isAdmin && (
+                    <td
+                      className="pick-col"
+                      onClick={(e) => e.stopPropagation()}
+                      // Shift-click would otherwise also select the text of the rows in between.
+                      onMouseDown={(e) => e.shiftKey && e.preventDefault()}
+                    >
+                      <label>
+                        <input
+                          type="checkbox"
+                          aria-label={`Select the session from ${formatDateTime(s.started_at)}`}
+                          checked={picked.has(s.id)}
+                          onClick={(e) => pick(s.id, e.shiftKey)}
+                          onChange={() => {}}
+                        />
+                      </label>
+                    </td>
+                  )}
                   <td className="kind-col">
                     <SessionKind session={s} known={known} />
                   </td>
@@ -150,6 +251,7 @@ export function Sessions({ appId, since, screen }: { appId: string; since: strin
               {order === 'recordings' && known ? 'Next' : 'Older'}
             </button>
           </div>
+          {isAdmin && picked.size > 0 && <div className="bulk-space" />}
         </>
       )}
     </>

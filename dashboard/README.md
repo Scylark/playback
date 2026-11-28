@@ -4,7 +4,8 @@ The dashboard for Recap's mobile SDK. A static web app you host yourself (Vercel
 host) that reads sessions from your own Supabase project.
 
 - **Overview:** sessions, average length, screens per session, and per-screen views, taps and exit rates
-- **Sessions:** every session with its journey, filterable by platform and user id
+- **Sessions:** every session with its journey, filterable by platform and user id. Admins can tick sessions
+  (shift-click for a run of them, or the box at the top for the whole page) and delete them in one go
 - **Session detail:** a **replay** that plays the session back, using real screen recordings when the app
   sends them (moments paused for privacy show as hidden) or otherwise screen pictures, taps
   rippling in, repeated taps in red, scrolls, events and time away, with speed and skip-pauses controls),
