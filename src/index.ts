@@ -15,7 +15,14 @@ import { openPanel, closePanel, isPanelOpen } from './viz/panel.js';
 import { initTouchTrigger, type TouchTriggerOptions } from './capture/touch-trigger.js';
 import { summarize } from './analysis/summarize.js';
 import { exportJSON, exportCSV, exportSummaryJSON } from './storage/export.js';
-import { RemoteSink, forgetRemoteSession, type RemoteConfig } from './remote/remote.js';
+import {
+  RemoteSink,
+  endRemoteSession,
+  forgetRemoteSession,
+  remoteSessionExpired,
+  sessionTimeoutOf,
+  type RemoteConfig,
+} from './remote/remote.js';
 import { setLabelMode, setScreenNamer } from './privacy/sanitize.js';
 import {
   gpcOn,
@@ -53,6 +60,8 @@ let _remoteConfig: RemoteConfig | null = null;
 let _unsampled = false;
 /** Events seen before the dashboard connection started, so the first page view isn't lost. */
 let _early: AnyEvent[] = [];
+/** The latest page view, to start a new session on the page the visitor is on. */
+let _lastNav: AnyEvent | null = null;
 let _consent: Consent | null = null; // null: not read from storage yet
 /** This tab's ?recap= switch. undefined: not read yet. */
 let _switch: TabSwitch | undefined;
@@ -215,8 +224,31 @@ function capture(e: AnyEvent): void {
   if (!_remote) connectIfAllowed(); // e.g. a single-page app left an excluded page
   reportStatus();
   push(e);
+  const activity = e.type === 'navigation' || e.type === 'click' || e.type === 'scroll';
+  // Taps and scrolling after a long pause start a new session on the page they happen on.
+  if (activity && _remote?.expired()) newSession(e.type !== 'navigation');
+  if (e.type === 'navigation') _lastNav = e;
   if (_remote) _remote.handle(e);
   else if (_early.length < 200) _early.push(e);
+}
+
+/**
+ * The session went quiet for longer than the session timeout: it ends where it went quiet, and this
+ * activity starts a new one, with its own id and start time, sampled afresh and recorded from a new
+ * snapshot. With `onPage`, the new session starts with a view of the page the visitor is on.
+ */
+function newSession(onPage: boolean): void {
+  const old = _remote;
+  if (!old) return;
+  if (debugOn()) console.log(`[Recap] session ${old.getSessionId()} ended after a pause; starting a new one`);
+  old.stop();
+  endRemoteSession();
+  resetSessionId();
+  _remote = null;
+  _unsampled = false;
+  connectIfAllowed();
+  const next = _remote as RemoteSink | null; // set by connectIfAllowed()
+  if (onPage && next && _lastNav) next.handle(_lastNav);
 }
 
 /** Drop keys passed as undefined, so they don't wipe earlier settings. */
@@ -244,6 +276,11 @@ function sinkConfig(rc: RemoteConfig): RemoteConfig {
 function connectIfAllowed(): void {
   if (_remote || _unsampled || !_remoteConfig || !_capturing || !allowed()) return;
   try {
+    // A page loaded after the tab sat quiet past the timeout starts a new session.
+    if (remoteSessionExpired(sessionTimeoutOf(_remoteConfig))) {
+      endRemoteSession();
+      resetSessionId();
+    }
     const sw = tabSwitch();
     const sink = new RemoteSink(sinkConfig(_remoteConfig), undefined, {
       sampleIn: sw === 'on' || sw === 'record',
@@ -345,6 +382,7 @@ export const Recap = {
   /** Record a custom event, e.g. Recap.track('added_to_basket', { sku: 'A1' }). Sent only when connected. */
   track(name: string, props: Record<string, unknown> = {}): void {
     if (!allowed()) return;
+    if (_remote?.expired()) newSession(true);
     _remote?.track(name, props);
   },
 
@@ -398,6 +436,7 @@ export const Recap = {
     _remoteConfig = null;
     _unsampled = false;
     _early = [];
+    _lastNav = null;
     _config = {};
     _consent = null;
     _switch = undefined;
@@ -581,6 +620,7 @@ function remoteFrom(config: RecapConfig): RemoteConfig | null {
     supabase: { url: config.supabase.url, anonKey: config.supabase.anonKey },
     ...(config.appVersion ? { appVersion: config.appVersion } : {}),
     ...(config.recordings ? { recordings: config.recordings } : {}),
+    ...(config.sessionTimeoutMs ? { sessionTimeoutMs: config.sessionTimeoutMs } : {}),
     ...(config.debug ? { debug: true } : {}),
   };
 }

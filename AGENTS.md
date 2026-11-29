@@ -308,8 +308,8 @@ option table.
    `data-app-id` from the mobile app:
    ```html
    <script defer
-     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
-     integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
+     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.3/dist/recap.min.js"
+     integrity="sha384-1g/jVhC4iQojwjZnDurKRz+eHNiLv2zMhK8mPEMHU9o6VNCxOSTAk/HzsQFMyJ7L" crossorigin="anonymous"
      data-app-id="my-site-web"
      data-supabase-url="https://abcd1234.supabase.co"
      data-supabase-key="sb_publishable_…"
@@ -333,6 +333,8 @@ option table.
 5. **Long-running pages. Ask** whether any page stays open a long time and changes every second (a video or
    workout player, a game, a live dashboard). List those in `data-record-exclude-paths` (or
    `recordings.excludePaths`): they're counted but not recorded, so they don't fill the recording limits.
+   A session ends after 30 minutes without activity; if people watch such a page for longer without
+   touching it, add `data-session-timeout-minutes="90"` (or `sessionTimeoutMs`) so it stays one session.
 6. **Consent. Ask** the same question as on mobile (Step 5). If they need opt-in, add `data-require-consent="true"`
    (or `requireConsent: true`) and call `Recap.optIn()` from their consent banner. Either way, wire
    `Recap.optOut()` to a settings switch. Global Privacy Control is respected by default.

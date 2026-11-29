@@ -11,7 +11,7 @@ import { EXCLUDE_SELECTOR, MASK_SELECTOR } from '../privacy/sanitize.js';
 import { pathExcluded, secretKeyKind, secretKeyMessage } from '../gate.js';
 import { DomCleaner } from './clean-dom.js';
 
-export const REMOTE_SDK_VERSION = 'web-0.3.2';
+export const REMOTE_SDK_VERSION = 'web-0.3.3';
 
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
@@ -223,6 +223,13 @@ export interface RemoteConfig {
    * removed). Default true; the web tracker passes on its own `stripQueryParams`.
    */
   stripQueryParams?: boolean;
+  /**
+   * A session ends after this long without activity (page changes, taps, scrolling, custom events),
+   * and the next activity starts a new one. Switching tabs and closing the page don't count as
+   * activity, so a tab left open doesn't make one session of a whole day. Default 30 minutes; at
+   * least one minute.
+   */
+  sessionTimeoutMs?: number;
   /** Log what Recap is doing to the console. */
   debug?: boolean;
 }
@@ -250,6 +257,17 @@ const KEY_UPLOADED = 'recap-remote-uploaded';
 const KEY_SAMPLED = 'recap-remote-sampled';
 const KEY_ANON = 'recap-remote-anon';
 const KEY_REC = 'recap-remote-rec';
+/** When this tab last saw activity (epoch ms), so a page loaded after a long pause starts a new session. */
+const KEY_ACTIVE = 'recap-remote-active';
+
+/** A session ends after this long without activity, as in most analytics tools. */
+export const DEFAULT_SESSION_TIMEOUT_MS = 30 * 60_000;
+
+/** The session timeout from the settings: at least a minute, 30 minutes when not given. */
+export function sessionTimeoutOf(config: Pick<RemoteConfig, 'sessionTimeoutMs'> | null | undefined): number {
+  const n = config?.sessionTimeoutMs;
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.max(60_000, n) : DEFAULT_SESSION_TIMEOUT_MS;
+}
 /** Custom event properties above this, as JSON, are not sent. */
 const MAX_PROPS_BYTES = 8 * 1024;
 const MILESTONES = [25, 50, 75, 100];
@@ -345,18 +363,32 @@ function browserInfo(): { model: string | null; os: string | null } {
  * later opt-in starts a new session, sampled afresh, that can't be linked to this one.
  */
 export function forgetRemoteSession(): void {
-  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC]) {
+  endRemoteSession();
+  try {
+    localStorage.removeItem(KEY_ANON);
+  } catch {
+    // storage blocked: nothing was kept
+  }
+}
+
+/**
+ * End this tab's dashboard session (it went quiet for longer than the session timeout): the next
+ * sink starts a new one, sampled afresh. The browser's random id stays, so it's the same visitor.
+ */
+export function endRemoteSession(): void {
+  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC, KEY_ACTIVE]) {
     try {
       sessionStorage.removeItem(key);
     } catch {
       // storage blocked: nothing was kept
     }
   }
-  try {
-    localStorage.removeItem(KEY_ANON);
-  } catch {
-    // storage blocked: nothing was kept
-  }
+}
+
+/** Whether this tab's session went quiet for longer than the timeout (say, before the page was reloaded). */
+export function remoteSessionExpired(timeoutMs: number, now = Date.now()): boolean {
+  const last = Number(store('session', KEY_ACTIVE));
+  return last > 0 && now - last > timeoutMs;
 }
 
 interface RecordingSelectors {
@@ -428,6 +460,10 @@ export class RemoteSink {
   private recSelectors: RecordingSelectors | null = null;
   private readonly opts: SinkOptions;
   private readonly cleaner: DomCleaner;
+  private readonly timeoutMs: number;
+  /** The last activity (epoch ms), and when it was last written to sessionStorage. */
+  private lastActive = 0;
+  private activeSaved = 0;
 
   constructor(config: RemoteConfig, fetchFn: FetchFn = (...a) => fetch(...a), opts: SinkOptions = {}) {
     if (!config.appId) throw new Error('Recap: remote.appId is required');
@@ -448,6 +484,27 @@ export class RemoteSink {
     this.sampled =
       opts.sampleIn === true || (savedSample !== null ? savedSample === '1' : Math.random() < (config.sampleRate ?? 1));
     store('session', KEY_SAMPLED, this.sampled ? '1' : '0');
+    this.timeoutMs = sessionTimeoutOf(config);
+    this.touch(true); // a page load counts as activity
+  }
+
+  /** Note activity now. It's written to sessionStorage at most every ten seconds, and when the page hides. */
+  private touch(save = false): void {
+    this.lastActive = Date.now();
+    if (save || this.lastActive - this.activeSaved > 10_000) this.saveActive();
+  }
+
+  private saveActive(): void {
+    this.activeSaved = this.lastActive;
+    store('session', KEY_ACTIVE, String(this.lastActive));
+  }
+
+  /**
+   * Whether this session has gone quiet for longer than the session timeout. The web tracker then
+   * stops this sink and starts a new session with the next activity.
+   */
+  expired(now = Date.now()): boolean {
+    return now - this.lastActive > this.timeoutMs;
   }
 
   /** Start sending. Returns false if this session wasn't sampled, or the key is a secret one. */
@@ -462,10 +519,17 @@ export class RemoteSink {
     this.timer = setInterval(() => void this.flush(), this.config.flushIntervalMs ?? 5000);
     const onVis = (): void => {
       const hidden = document.visibilityState === 'hidden';
-      this.push('app_state', { state: hidden ? 'background' : 'active' });
-      if (hidden) this.flushOnExit();
+      // Once the session has gone quiet, switching tabs or closing the page doesn't stretch it.
+      if (!this.expired()) this.push('app_state', { state: hidden ? 'background' : 'active' });
+      if (hidden) {
+        this.saveActive();
+        this.flushOnExit();
+      }
     };
-    const onHide = (): void => this.flushOnExit();
+    const onHide = (): void => {
+      this.saveActive();
+      this.flushOnExit();
+    };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', onHide);
     this.stopFns.push(
@@ -528,6 +592,7 @@ export class RemoteSink {
   /** Feed one event from the web tracker's capture layers. */
   handle(event: AnyEvent): void {
     if (!this.sampled) return;
+    if (event.type === 'navigation' || event.type === 'click' || event.type === 'scroll') this.touch();
     switch (event.type) {
       case 'navigation': {
         this.followPath();
@@ -574,6 +639,7 @@ export class RemoteSink {
    */
   track(name: string, props: Record<string, unknown> = {}): void {
     if (!this.sampled || typeof name !== 'string' || !name) return;
+    this.touch();
     let json: string | undefined;
     try {
       json = JSON.stringify(props ?? {});

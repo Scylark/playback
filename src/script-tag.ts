@@ -128,6 +128,8 @@ export function readScriptConfig(el: HTMLScriptElement): RecapConfig {
   }
   if (d['appId']) config.appId = d['appId'];
   if (d['appVersion']) config.appVersion = d['appVersion'];
+  const timeout = Number(d['sessionTimeoutMinutes']?.trim() || NaN);
+  if (Number.isFinite(timeout) && timeout > 0) config.sessionTimeoutMs = Math.round(timeout * 60_000);
   // Page recordings: tabs sampled in load rrweb's recorder from next to this script.
   if (d['recordings'] === 'true') config.recordings = recordingsFrom(d);
   if (d['labels'] === 'none' || d['labels'] === 'attributes' || d['labels'] === 'text') config.labels = d['labels'];

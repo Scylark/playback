@@ -62,8 +62,8 @@ Or put this in the `<head>` of every page you want counted:
 
 ```html
 <script defer data-recap
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
-  integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.3/dist/recap.min.js"
+  integrity="sha384-1g/jVhC4iQojwjZnDurKRz+eHNiLv2zMhK8mPEMHU9o6VNCxOSTAk/HzsQFMyJ7L" crossorigin="anonymous"
   data-supabase-url="https://YOUR-REF.supabase.co"
   data-supabase-key="sb_publishable_YOUR_KEY"
   data-app-id="my-site"

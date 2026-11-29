@@ -77,6 +77,13 @@ export interface RecapConfig {
      */
     recordings?: boolean | RemoteRecordingOptions;
     /**
+     * With `supabase`: a session ends after this long without activity (page changes, taps, scrolling,
+     * custom events), and the next activity starts a new one. Switching tabs and closing the page
+     * don't count, so a tab left open doesn't make one long session. Default 30 minutes (1800000).
+     * Script tag: data-session-timeout-minutes="30".
+     */
+    sessionTimeoutMs?: number;
+    /**
      * Log what Recap is doing in the console: why it isn't running (once), what's sent, recording
      * snapshot sizes. `?recap=on` in the address turns it on for one tab. Script tag: data-debug="true".
      */

@@ -3392,7 +3392,7 @@ class DomCleaner {
     });
   }
 }
-const REMOTE_SDK_VERSION = "web-0.3.2";
+const REMOTE_SDK_VERSION = "web-0.3.3";
 const EDITABLE_SELECTOR = '[contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 const MASK_INPUT_OPTIONS = {
   color: true,
@@ -3471,6 +3471,12 @@ const KEY_UPLOADED = "recap-remote-uploaded";
 const KEY_SAMPLED = "recap-remote-sampled";
 const KEY_ANON = "recap-remote-anon";
 const KEY_REC = "recap-remote-rec";
+const KEY_ACTIVE = "recap-remote-active";
+const DEFAULT_SESSION_TIMEOUT_MS = 30 * 6e4;
+function sessionTimeoutOf(config) {
+  const n = config?.sessionTimeoutMs;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.max(6e4, n) : DEFAULT_SESSION_TIMEOUT_MS;
+}
 const MAX_PROPS_BYTES = 8 * 1024;
 const MILESTONES = [25, 50, 75, 100];
 const MAX_BATCH = 200;
@@ -3520,16 +3526,23 @@ function browserInfo() {
   return { model, os };
 }
 function forgetRemoteSession() {
-  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC]) {
+  endRemoteSession();
+  try {
+    localStorage.removeItem(KEY_ANON);
+  } catch {
+  }
+}
+function endRemoteSession() {
+  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC, KEY_ACTIVE]) {
     try {
       sessionStorage.removeItem(key);
     } catch {
     }
   }
-  try {
-    localStorage.removeItem(KEY_ANON);
-  } catch {
-  }
+}
+function remoteSessionExpired(timeoutMs, now = Date.now()) {
+  const last = Number(store("session", KEY_ACTIVE));
+  return last > 0 && now - last > timeoutMs;
 }
 function recordingSelectors(o) {
   const own = [
@@ -3573,6 +3586,8 @@ class RemoteSink {
     this.recordPaused = false;
     this.recOpts = null;
     this.recSelectors = null;
+    this.lastActive = 0;
+    this.activeSaved = 0;
     if (!config.appId) throw new Error("Recap: remote.appId is required");
     if (!config.supabase && !config.endpoint) throw new Error("Recap: remote needs supabase or endpoint");
     this.config = config;
@@ -3587,6 +3602,24 @@ class RemoteSink {
     const savedSample = store("session", KEY_SAMPLED);
     this.sampled = opts.sampleIn === true || (savedSample !== null ? savedSample === "1" : Math.random() < (config.sampleRate ?? 1));
     store("session", KEY_SAMPLED, this.sampled ? "1" : "0");
+    this.timeoutMs = sessionTimeoutOf(config);
+    this.touch(true);
+  }
+  /** Note activity now. It's written to sessionStorage at most every ten seconds, and when the page hides. */
+  touch(save = false) {
+    this.lastActive = Date.now();
+    if (save || this.lastActive - this.activeSaved > 1e4) this.saveActive();
+  }
+  saveActive() {
+    this.activeSaved = this.lastActive;
+    store("session", KEY_ACTIVE, String(this.lastActive));
+  }
+  /**
+   * Whether this session has gone quiet for longer than the session timeout. The web tracker then
+   * stops this sink and starts a new session with the next activity.
+   */
+  expired(now = Date.now()) {
+    return now - this.lastActive > this.timeoutMs;
   }
   /** Start sending. Returns false if this session wasn't sampled, or the key is a secret one. */
   start() {
@@ -3600,10 +3633,16 @@ class RemoteSink {
     this.timer = setInterval(() => void this.flush(), this.config.flushIntervalMs ?? 5e3);
     const onVis = () => {
       const hidden = document.visibilityState === "hidden";
-      this.push("app_state", { state: hidden ? "background" : "active" });
-      if (hidden) this.flushOnExit();
+      if (!this.expired()) this.push("app_state", { state: hidden ? "background" : "active" });
+      if (hidden) {
+        this.saveActive();
+        this.flushOnExit();
+      }
     };
-    const onHide = () => this.flushOnExit();
+    const onHide = () => {
+      this.saveActive();
+      this.flushOnExit();
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("pagehide", onHide);
     this.stopFns.push(
@@ -3660,6 +3699,7 @@ class RemoteSink {
   /** Feed one event from the web tracker's capture layers. */
   handle(event) {
     if (!this.sampled) return;
+    if (event.type === "navigation" || event.type === "click" || event.type === "scroll") this.touch();
     switch (event.type) {
       case "navigation": {
         this.followPath();
@@ -3705,6 +3745,7 @@ class RemoteSink {
    */
   track(name, props = {}) {
     if (!this.sampled || typeof name !== "string" || !name) return;
+    this.touch();
     let json;
     try {
       json = JSON.stringify(props ?? {});
@@ -4092,6 +4133,7 @@ let _remote = null;
 let _remoteConfig = null;
 let _unsampled = false;
 let _early = [];
+let _lastNav = null;
 let _consent = null;
 let _switch;
 let _keyChecked;
@@ -4219,8 +4261,24 @@ function capture(e) {
   if (!_remote) connectIfAllowed();
   reportStatus();
   push(e);
+  const activity = e.type === "navigation" || e.type === "click" || e.type === "scroll";
+  if (activity && _remote?.expired()) newSession(e.type !== "navigation");
+  if (e.type === "navigation") _lastNav = e;
   if (_remote) _remote.handle(e);
   else if (_early.length < 200) _early.push(e);
+}
+function newSession(onPage) {
+  const old = _remote;
+  if (!old) return;
+  if (debugOn()) console.log(`[Recap] session ${old.getSessionId()} ended after a pause; starting a new one`);
+  old.stop();
+  endRemoteSession();
+  resetSessionId();
+  _remote = null;
+  _unsampled = false;
+  connectIfAllowed();
+  const next = _remote;
+  if (onPage && next && _lastNav) next.handle(_lastNav);
 }
 function given(config) {
   const out = {};
@@ -4240,6 +4298,10 @@ function sinkConfig(rc) {
 function connectIfAllowed() {
   if (_remote || _unsampled || !_remoteConfig || !_capturing || !allowed()) return;
   try {
+    if (remoteSessionExpired(sessionTimeoutOf(_remoteConfig))) {
+      endRemoteSession();
+      resetSessionId();
+    }
     const sw = tabSwitch();
     const sink = new RemoteSink(sinkConfig(_remoteConfig), void 0, {
       sampleIn: sw === "on" || sw === "record",
@@ -4330,6 +4392,7 @@ const Recap = {
   /** Record a custom event, e.g. Recap.track('added_to_basket', { sku: 'A1' }). Sent only when connected. */
   track(name, props = {}) {
     if (!allowed()) return;
+    if (_remote?.expired()) newSession(true);
     _remote?.track(name, props);
   },
   /** Manually flush the event buffer. */
@@ -4375,6 +4438,7 @@ const Recap = {
     _remoteConfig = null;
     _unsampled = false;
     _early = [];
+    _lastNav = null;
     _config = {};
     _consent = null;
     _switch = void 0;
@@ -4497,6 +4561,7 @@ function remoteFrom(config) {
     supabase: { url: config.supabase.url, anonKey: config.supabase.anonKey },
     ...config.appVersion ? { appVersion: config.appVersion } : {},
     ...config.recordings ? { recordings: config.recordings } : {},
+    ...config.sessionTimeoutMs ? { sessionTimeoutMs: config.sessionTimeoutMs } : {},
     ...config.debug ? { debug: true } : {}
   };
 }

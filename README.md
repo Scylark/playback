@@ -104,8 +104,8 @@ logs an error and sends nothing.
 
 ```html
 <script defer
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
-  integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.3/dist/recap.min.js"
+  integrity="sha384-1g/jVhC4iQojwjZnDurKRz+eHNiLv2zMhK8mPEMHU9o6VNCxOSTAk/HzsQFMyJ7L" crossorigin="anonymous"
   data-app-id="my-site"
   data-supabase-url="https://your-project.supabase.co"
   data-supabase-key="sb_publishable_…"
@@ -203,6 +203,7 @@ dashboard (`supabase`, `remote` or `Recap.connect()`); without one, the old prot
 | `data-recordings="true"` | `recordings` | off | Record pages for replay (see [Recordings](#recordings)) |
 | `data-record-sample` | `recordings.sampleRate` | `1` | Share of tabs recorded, `0` to `1` |
 | `data-record-canvas` | `recordings.canvas` | off | Record `<canvas>` charts as pictures: `true` for 2 frames a second, or a number |
+| `data-session-timeout-minutes` | `sessionTimeoutMs` | 30 minutes | A session ends after this long without activity (page changes, taps, scrolling, custom events), and the next activity starts a new one. Switching tabs and closing the page don't count. Raise it for pages people watch without touching, such as a workout player |
 | `data-record-exclude-paths` | `recordings.excludePaths` | none | Path prefixes counted but not recorded: players, games, live dashboards. In a single-page app, recording pauses there and starts again (from a fresh snapshot) when the app leaves. `Recap.init()` also takes RegExps |
 | `data-recordings-src` | `recordings.src` | next to `recap.min.js` | Where to load `recap-rrweb.min.js` from |
 | `data-recordings-integrity` | `recordings.integrity` | none | Subresource integrity hash for that file |
@@ -291,6 +292,16 @@ in your own script:
 
 The same pattern passes `screenName` or RegExp `excludePaths`.
 
+### Upgrading to 1.3.3
+
+Update the tag's version and its `integrity` hash (above); self-hosted, copy `recap.min.js` from the release
+(`recap-rrweb.min.js` is unchanged).
+
+- Fixed: a session now ends after 30 minutes without activity, and the next tap, scroll, page change or
+  custom event starts a new one on the page the visitor is on. Before, a website session lasted as long as
+  the tab was open: a tab left open overnight made a 28-hour session, and closing it hours later stretched
+  the session to then. `data-session-timeout-minutes` (`sessionTimeoutMs`) changes the 30 minutes.
+
 ### Upgrading to 1.3.2
 
 Update the tag's version and both `integrity` hashes (above); self-hosted, copy both files from the release.
@@ -376,7 +387,7 @@ live-site gate, are under [Add Recap to a live website](#options).
 | `data-app-version` | none | Your site's version, shown in the dashboard |
 | `data-recordings` | `"false"` | With Supabase set: record pages for replay in the dashboard. Tabs sampled in load `recap-rrweb.min.js` from next to `recap.min.js` |
 | `data-mask-text` | none | With recordings: `"true"` replaces all text in replays with `*`, or a CSS selector for the parts to mask |
-| `data-hosts`, `data-exclude-paths`, `data-respect-gpc`, `data-allow-in-frames`, `data-record-sample`, `data-record-canvas`, `data-record-exclude-paths`, `data-recordings-src`, `data-recordings-integrity`, `data-debug` | | See [Options](#options) |
+| `data-hosts`, `data-exclude-paths`, `data-respect-gpc`, `data-allow-in-frames`, `data-record-sample`, `data-record-canvas`, `data-record-exclude-paths`, `data-session-timeout-minutes`, `data-recordings-src`, `data-recordings-integrity`, `data-debug` | | See [Options](#options) |
 | `data-endpoint` | none | URL to POST captured events to in batches (see [Advanced](#advanced)) |
 | `data-strip-query-params` | `"true"` | Remove query strings from recorded URLs. Set to `"false"` to keep them |
 | `data-touch-trigger` | `"true"` | Hold 3 fingers on screen to open/close the panel on touch devices |

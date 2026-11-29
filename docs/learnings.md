@@ -84,6 +84,10 @@ dashboard's Storage page, and watch its recordings meter in the first weeks.
   workout player was 2 of its first 10 recorded visits but 12 of the 19.5 MB of recordings, and one visit hit
   the 10 MB cap within 15 minutes, which also left the rest of that visit unrecorded. List them in
   `data-record-exclude-paths` (`recordings.excludePaths`, Recap 1.3.2): they're counted but not recorded.
+- **A tab left open is not one long visit.** Before 1.3.3 a website session lasted as long as its tab, so
+  WattPlan's dashboard showed visits of 4, 6 and 28 hours: a few minutes of use, then a tab left open
+  overnight or closed hours later. Sessions now end after 30 minutes without activity, as in most analytics
+  tools; raise `data-session-timeout-minutes` only for pages watched for longer without a touch.
 
 ## Hosting the script
 

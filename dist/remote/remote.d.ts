@@ -1,5 +1,5 @@
 import type { AnyEvent } from '../types.js';
-export declare const REMOTE_SDK_VERSION = "web-0.3.2";
+export declare const REMOTE_SDK_VERSION = "web-0.3.3";
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
  * editors) and custom text boxes. Their text is always masked in recordings, like form fields.
@@ -129,6 +129,13 @@ export interface RemoteConfig {
      * removed). Default true; the web tracker passes on its own `stripQueryParams`.
      */
     stripQueryParams?: boolean;
+    /**
+     * A session ends after this long without activity (page changes, taps, scrolling, custom events),
+     * and the next activity starts a new one. Switching tabs and closing the page don't count as
+     * activity, so a tab left open doesn't make one session of a whole day. Default 30 minutes; at
+     * least one minute.
+     */
+    sessionTimeoutMs?: number;
     /** Log what Recap is doing to the console. */
     debug?: boolean;
 }
@@ -147,11 +154,22 @@ interface IngestEvent {
     data: Record<string, unknown>;
 }
 type FetchFn = typeof fetch;
+/** A session ends after this long without activity, as in most analytics tools. */
+export declare const DEFAULT_SESSION_TIMEOUT_MS: number;
+/** The session timeout from the settings: at least a minute, 30 minutes when not given. */
+export declare function sessionTimeoutOf(config: Pick<RemoteConfig, 'sessionTimeoutMs'> | null | undefined): number;
 /**
  * Forget this tab's dashboard session and the browser's random id (the visitor opted out), so a
  * later opt-in starts a new session, sampled afresh, that can't be linked to this one.
  */
 export declare function forgetRemoteSession(): void;
+/**
+ * End this tab's dashboard session (it went quiet for longer than the session timeout): the next
+ * sink starts a new one, sampled afresh. The browser's random id stays, so it's the same visitor.
+ */
+export declare function endRemoteSession(): void;
+/** Whether this tab's session went quiet for longer than the timeout (say, before the page was reloaded). */
+export declare function remoteSessionExpired(timeoutMs: number, now?: number): boolean;
 export declare class RemoteSink {
     private readonly config;
     private readonly fetchFn;
@@ -189,7 +207,19 @@ export declare class RemoteSink {
     private recSelectors;
     private readonly opts;
     private readonly cleaner;
+    private readonly timeoutMs;
+    /** The last activity (epoch ms), and when it was last written to sessionStorage. */
+    private lastActive;
+    private activeSaved;
     constructor(config: RemoteConfig, fetchFn?: FetchFn, opts?: SinkOptions);
+    /** Note activity now. It's written to sessionStorage at most every ten seconds, and when the page hides. */
+    private touch;
+    private saveActive;
+    /**
+     * Whether this session has gone quiet for longer than the session timeout. The web tracker then
+     * stops this sink and starts a new session with the next activity.
+     */
+    expired(now?: number): boolean;
     /** Start sending. Returns false if this session wasn't sampled, or the key is a secret one. */
     start(): boolean;
     stop(): void;
