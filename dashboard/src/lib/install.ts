@@ -3,7 +3,7 @@
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
 export const RECAP_WEB = {
   version: '1.3.2',
-  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js',
+  src: 'https://cdn.jsdelivr.net/npm/recap-ux@1.3.2/dist/recap.min.js',
   integrity: 'sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86',
 };
 
@@ -123,7 +123,7 @@ export function agentPrompt(kind: 'web' | 'app', appId: string, url: string, key
   if (kind === 'app') {
     return [
       'Add Recap session analytics to this React Native / Expo app.',
-      'Follow https://github.com/Scylark/recap/blob/main/AGENTS.md step by step, skipping Step 1 (the database is ready) and Step 6 (the dashboard is already deployed).',
+      'Follow https://github.com/colourandcode1/recap/blob/main/AGENTS.md step by step, skipping Step 1 (the database is ready) and Step 6 (the dashboard is already deployed).',
       ...common,
       'Ask me the questions the guide marks "Ask" (consent, private screens, recordings) before turning anything on in production.',
     ].join('\n');
@@ -131,7 +131,7 @@ export function agentPrompt(kind: 'web' | 'app', appId: string, url: string, key
   const hosts = hostsValue(site, false);
   return [
     'Add Recap session analytics to this website.',
-    'Follow the "Websites and web apps" section of https://github.com/Scylark/recap/blob/main/AGENTS.md. Use the script tag (or the recap-ux package if this project has a bundler), and don\'t write a wrapper around it.',
+    'Follow the "Websites and web apps" section of https://github.com/colourandcode1/recap/blob/main/AGENTS.md. Use the script tag (or the recap-ux package if this project has a bundler), and don\'t write a wrapper around it.',
     ...common,
     ...(hosts ? [`Production hostnames: ${hosts}`] : ['Ask me for the production hostnames.']),
     'Ask me which pages or parts of pages show personal details, mark them with data-recap-private, and wire Recap.optOut() to a settings switch.',

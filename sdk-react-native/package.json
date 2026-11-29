@@ -28,7 +28,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Scylark/recap.git",
+    "url": "git+https://github.com/colourandcode1/recap.git",
     "directory": "sdk-react-native"
   },
   "peerDependencies": {

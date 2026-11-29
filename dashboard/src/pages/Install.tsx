@@ -274,7 +274,7 @@ Recap.init({
             <li>
               Add a switch to your settings that calls <code>Recap.optOut()</code>, and say in your privacy policy that you
               record visits, where they're stored and for how long (90 days to start). Wording to copy:{' '}
-              <a href="https://github.com/Scylark/recap/blob/main/docs/privacy-and-store-labels.md" target="_blank" rel="noreferrer">
+              <a href="https://github.com/colourandcode1/recap/blob/main/docs/privacy-and-store-labels.md" target="_blank" rel="noreferrer">
                 privacy and store labels
               </a>
               .
@@ -288,7 +288,7 @@ Recap.init({
             </li>
             <li>
               Lessons from a real install:{' '}
-              <a href="https://github.com/Scylark/recap/blob/main/docs/learnings.md" target="_blank" rel="noreferrer">
+              <a href="https://github.com/colourandcode1/recap/blob/main/docs/learnings.md" target="_blank" rel="noreferrer">
                 what we learned
               </a>
               .
@@ -303,7 +303,7 @@ Recap.init({
             Recap works in React Native and Expo apps (iOS and Android). The quickest way is to ask your coding agent: copy
             the prompt from the <a href="#/install" onClick={(e) => (e.preventDefault(), setTab('agent'))}>With a coding agent</a>{' '}
             tab. By hand, follow{' '}
-            <a href="https://github.com/Scylark/recap/blob/main/AGENTS.md" target="_blank" rel="noreferrer">
+            <a href="https://github.com/colourandcode1/recap/blob/main/AGENTS.md" target="_blank" rel="noreferrer">
               AGENTS.md
             </a>{' '}
             from Step 2 with these values:

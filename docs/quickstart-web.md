@@ -41,8 +41,8 @@ later on the dashboard's **Storage** page.
 
 ## 3. Put the dashboard online (7 min)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FScylark%2Frecap&root-directory=dashboard&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY&envDescription=Your%20Supabase%20Project%20URL%20and%20publishable%20key%20(Project%20Settings%20-%3E%20API%20Keys)&project-name=recap-dashboard)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Scylark/recap)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcolourandcode1%2Frecap&root-directory=dashboard&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY&envDescription=Your%20Supabase%20Project%20URL%20and%20publishable%20key%20(Project%20Settings%20-%3E%20API%20Keys)&project-name=recap-dashboard)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/colourandcode1/recap)
 
 1. Click a button and give it the two values from step 1: `VITE_SUPABASE_URL` and
    `VITE_SUPABASE_ANON_KEY` (the publishable key). The dashboard is a static site; it only reads data a
@@ -62,7 +62,7 @@ Or put this in the `<head>` of every page you want counted:
 
 ```html
 <script defer data-recap
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
+  src="https://cdn.jsdelivr.net/npm/recap-ux@1.3.2/dist/recap.min.js"
   integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
   data-supabase-url="https://YOUR-REF.supabase.co"
   data-supabase-key="sb_publishable_YOUR_KEY"

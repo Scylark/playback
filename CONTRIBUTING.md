@@ -5,7 +5,7 @@ Thank you for your interest in contributing. Recap is a small, focused library â
 ## Local setup
 
 ```bash
-git clone https://github.com/Scylark/recap.git
+git clone https://github.com/colourandcode1/recap.git
 cd recap
 npm install
 npm run dev     # Starts the dev server with the example page at localhost:5173
@@ -59,4 +59,4 @@ Breaking changes: add `!` after the type (`feat!:`) and include a `BREAKING CHAN
 
 ## Questions
 
-Open an [issue](https://github.com/Scylark/recap/issues) for questions and ideas as well as bugs and feature requests.
+Open an [issue](https://github.com/colourandcode1/recap/issues) for questions and ideas as well as bugs and feature requests.

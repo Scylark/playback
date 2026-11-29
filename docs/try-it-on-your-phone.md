@@ -31,7 +31,7 @@ nothing to publish.
 ## 3. Start the test shop on your computer
 
 ```bash
-git clone https://github.com/Scylark/recap.git
+git clone https://github.com/colourandcode1/recap.git
 cd recap
 
 cd examples/expo-test-shop

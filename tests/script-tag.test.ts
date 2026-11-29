@@ -146,8 +146,8 @@ describe('live-site attributes', () => {
 
 describe("rrweb's recorder next to the script", () => {
   it('is in the same folder as recap.min.js', () => {
-    expect(rrwebNextTo(tag('https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap.min.js'))).toBe(
-      'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap-rrweb.min.js',
+    expect(rrwebNextTo(tag('https://cdn.jsdelivr.net/npm/recap-ux@1.3.0/dist/recap.min.js'))).toBe(
+      'https://cdn.jsdelivr.net/npm/recap-ux@1.3.0/dist/recap-rrweb.min.js',
     );
     expect(rrwebNextTo(tag('/vendor/recap.min.js?v=3'))).toBe(`${location.origin}/vendor/recap-rrweb.min.js`);
   });
@@ -164,7 +164,7 @@ describe("rrweb's recorder next to the script", () => {
   it('is loaded from there for a tab sampled in, with nothing but data-recordings="true"', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200 }) as Response));
     document.head.append(
-      tag('https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap.min.js', {
+      tag('https://cdn.jsdelivr.net/npm/recap-ux@1.3.0/dist/recap.min.js', {
         supabaseUrl: 'https://x.supabase.co',
         supabaseKey: 'sb_publishable_x',
         recordings: 'true',
@@ -173,13 +173,13 @@ describe("rrweb's recorder next to the script", () => {
     autoInit();
     expect(Recap.status().reason).toBe('running');
     const loaded = Array.from(document.querySelectorAll('script')).map((s) => s.src);
-    expect(loaded).toContain('https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap-rrweb.min.js');
+    expect(loaded).toContain('https://cdn.jsdelivr.net/npm/recap-ux@1.3.0/dist/recap-rrweb.min.js');
   });
 
   it('is not loaded when the tag sets data-record-sample="0"', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200 }) as Response));
     document.head.append(
-      tag('https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.1/dist/recap.min.js', {
+      tag('https://cdn.jsdelivr.net/npm/recap-ux@1.3.1/dist/recap.min.js', {
         supabaseUrl: 'https://x.supabase.co',
         supabaseKey: 'sb_publishable_x',
         recordings: 'true',

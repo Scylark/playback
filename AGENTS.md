@@ -80,7 +80,7 @@ Until the package is published to npm, install it from GitHub:
 
 ```bash
 # Copy the SDK source into the app (works with Expo and bare React Native, no native build step)
-npx degit Scylark/recap/sdk-react-native vendor/recap-react-native
+npx degit colourandcode1/recap/sdk-react-native vendor/recap-react-native
 npm install ./vendor/recap-react-native
 npm install @react-native-async-storage/async-storage   # if not already installed
 ```
@@ -258,7 +258,7 @@ The dashboard is a static site. **Ask** where they want to host it (Vercel and N
 - **Vercel:** import the repo (or their fork of it) with root directory `dashboard`, framework Vite, and set
   the env vars `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (same values as the app).
   One-click link:
-  `https://vercel.com/new/clone?repository-url=https://github.com/Scylark/recap&root-directory=dashboard&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY`
+  `https://vercel.com/new/clone?repository-url=https://github.com/colourandcode1/recap&root-directory=dashboard&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY`
 - **Netlify:** new site from the repo; `dashboard/netlify.toml` already sets the build. Add the same env vars.
 - **Anywhere else:** `cd dashboard && npm install && npm run build`, then serve `dashboard/dist/` from any
   static host or nginx. It uses hash routes, so no rewrite rules are needed.
@@ -308,7 +308,7 @@ option table.
    `data-app-id` from the mobile app:
    ```html
    <script defer
-     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
+     src="https://cdn.jsdelivr.net/npm/recap-ux@1.3.2/dist/recap.min.js"
      integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
      data-app-id="my-site-web"
      data-supabase-url="https://abcd1234.supabase.co"

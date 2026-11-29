@@ -104,7 +104,7 @@ logs an error and sends nothing.
 
 ```html
 <script defer
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.2/dist/recap.min.js"
+  src="https://cdn.jsdelivr.net/npm/recap-ux@1.3.2/dist/recap.min.js"
   integrity="sha384-BUeBCdnn/R3eRuGHKOWRp7gLKDyTMApxaU54CSYXs0QIF0yYjkPsKsPmSXzPfl86" crossorigin="anonymous"
   data-app-id="my-site"
   data-supabase-url="https://your-project.supabase.co"
@@ -436,7 +436,7 @@ If you use the Recap dashboard for a mobile app (see [Mobile apps](#mobile-apps-
 ## Development
 
 ```bash
-git clone https://github.com/Scylark/recap.git
+git clone https://github.com/colourandcode1/recap.git
 cd recap
 npm install
 npm run dev          # Watch mode with example page
@@ -450,7 +450,7 @@ Project structure and architecture details are in [`ARCHITECTURE.md`](./ARCHITEC
 
 How Recap is protected, the settings every owner should check, and what someone holding your public key can
 and can't do: [docs/security.md](./docs/security.md). Report problems privately through a
-[security advisory](https://github.com/Scylark/recap/security/advisories/new).
+[security advisory](https://github.com/colourandcode1/recap/security/advisories/new).
 
 ## Contributing
 

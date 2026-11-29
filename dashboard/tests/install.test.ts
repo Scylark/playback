@@ -15,7 +15,10 @@ describe('install page helpers', () => {
     const readme = readFileSync(path!, 'utf8');
     expect(readme).toContain(`src="${RECAP_WEB.src}"`);
     expect(readme).toContain(`integrity="${RECAP_WEB.integrity}"`);
-    expect(RECAP_WEB.src).toContain(`@v${RECAP_WEB.version}/`);
+    expect(RECAP_WEB.src).toContain(`/recap-ux@${RECAP_WEB.version}/`);
+    // The tag loads the published package, so it must name the version package.json will publish.
+    const pkg = JSON.parse(readFileSync(join(path!, '..', 'package.json'), 'utf8')) as { version: string };
+    expect(RECAP_WEB.version).toBe(pkg.version);
   });
 
   it('cleans names and addresses', () => {

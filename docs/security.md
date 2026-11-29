@@ -3,7 +3,7 @@
 Recap has no server of its own: sites and apps write straight into the owner's Supabase project, and the
 dashboard is a static site that reads it. This page says what that means, what Recap does about it, and the
 few settings an owner should check. Found a problem? Open a private
-[security advisory](https://github.com/Scylark/recap/security/advisories/new) rather than an issue.
+[security advisory](https://github.com/colourandcode1/recap/security/advisories/new) rather than an issue.
 
 ## How it fits together
 
