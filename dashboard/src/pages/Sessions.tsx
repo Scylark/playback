@@ -18,7 +18,20 @@ function savedOrder(): Order {
   }
 }
 
-export function Sessions({ appId, since, screen, isAdmin = false }: { appId: string; since: string; screen?: string; isAdmin?: boolean }) {
+export function Sessions({
+  appId,
+  since,
+  screen,
+  isAdmin = false,
+  showApp = false,
+}: {
+  appId: string;
+  since: string;
+  screen?: string;
+  isAdmin?: boolean;
+  /** Adds a column naming each session's app, for "All apps". */
+  showApp?: boolean;
+}) {
   const [platform, setPlatform] = useState('');
   const [userId, setUserId] = useState('');
   const [order, setOrder] = useState<Order>(savedOrder);
@@ -191,6 +204,7 @@ export function Sessions({ appId, since, screen, isAdmin = false }: { appId: str
                 <th>Journey</th>
                 <th className="num">Screens</th>
                 <th className="num">Taps</th>
+                {showApp && <th>App</th>}
                 <th>Device</th>
                 <th>User</th>
               </tr>
@@ -231,6 +245,7 @@ export function Sessions({ appId, since, screen, isAdmin = false }: { appId: str
                   </td>
                   <td className="num">{s.screen_count}</td>
                   <td className="num">{s.tap_count}</td>
+                  {showApp && <td className="muted">{s.app_id}</td>}
                   <td>
                     {s.platform ?? '?'} {s.os_version ?? ''}
                     {s.app_version ? <span className="muted"> · v{s.app_version}</span> : null}

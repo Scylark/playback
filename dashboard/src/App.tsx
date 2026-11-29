@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { ALL_APPS, chooseApp } from './lib/apps';
 import { listApps, myRole } from './lib/data';
 import { isConfigured, isDemo, supabase } from './lib/supabase';
-import { readPref, sinceDays, useAsync, useRoute, writePref } from './lib/util';
+import { readPref, readTabPref, sinceDays, useAsync, useRoute, writePref, writeTabPref } from './lib/util';
 import { Analytics } from './pages/Analytics';
 import { Heatmaps } from './pages/Heatmaps';
 import { Login, NotConfigured, NotMember } from './pages/Login';
@@ -41,15 +42,13 @@ function SignedIn({ email }: { email: string }) {
   const role = useAsync(myRole, [email]);
   const apps = useAsync(listApps, [email, role.data]);
   const route = useRoute();
-  const [appId, setAppId] = useState(() => readPref('app', ''));
+  // The dashboard opens on all apps. An app picked from the menu lasts while this tab is open.
+  const [picked, setPicked] = useState(() => readTabPref('app'));
+  const appList = apps.data?.apps ?? [];
+  const appId = apps.data ? chooseApp(picked, appList, apps.data.canShowAll) : '';
   const [days, setDays] = useState(() => Number(readPref('days', '7')) || 7);
   const since = useMemo(() => sinceDays(days), [days]);
   const signOut = () => void supabase?.auth.signOut();
-
-  useEffect(() => {
-    const list = apps.data ?? [];
-    if (list.length && !list.includes(appId)) setAppId(list[0]!);
-  }, [apps.data, appId]);
 
   if (role.loading) return <div className="centre muted">Loading…</div>;
   if (role.error) return <div className="centre error">{role.error}</div>;
@@ -68,7 +67,7 @@ function SignedIn({ email }: { email: string }) {
   let body: ReactElement;
   if (page === 'members') body = <Members isAdmin={isAdmin} me={email} />;
   else if (page === 'storage') body = <Storage isAdmin={isAdmin} me={email} />;
-  else if (page === 'install') body = <Install appId={appId ?? ''} />;
+  else if (page === 'install') body = <Install appId={appId === ALL_APPS ? (appList[0] ?? '') : appId} />;
   else if (!appId) {
     body = apps.loading ? (
       <p className="muted">Loading…</p>
@@ -89,7 +88,16 @@ function SignedIn({ email }: { email: string }) {
       </div>
     );
   } else if (page === 'session' && decoded) body = <SessionDetail id={decoded} isAdmin={isAdmin} />;
-  else if (page === 'sessions') body = <Sessions appId={appId} since={since} isAdmin={isAdmin} {...(decoded ? { screen: decoded } : {})} />;
+  else if (page === 'sessions')
+    body = (
+      <Sessions
+        appId={appId}
+        since={since}
+        isAdmin={isAdmin}
+        showApp={appId === ALL_APPS && appList.length > 1}
+        {...(decoded ? { screen: decoded } : {})}
+      />
+    );
   else if (page === 'analytics')
     body = <Analytics appId={appId} since={since} days={days} {...(arg ? { tab: arg } : {})} {...(arg2 ? { arg: decodeURIComponent(arg2) } : {})} />;
   else if (page === 'heatmaps')
@@ -118,10 +126,13 @@ function SignedIn({ email }: { email: string }) {
           {nav('install', 'Install')}
         </nav>
         <div className="controls">
-          {(apps.data?.length ?? 0) > 1 && (
-            <select value={appId} onChange={(e) => (setAppId(e.target.value), writePref('app', e.target.value))}>
-              {apps.data!.map((a) => (
-                <option key={a}>{a}</option>
+          {appList.length > 1 && (
+            <select aria-label="App" value={appId} onChange={(e) => (setPicked(e.target.value), writeTabPref('app', e.target.value))}>
+              {apps.data!.canShowAll && <option value={ALL_APPS}>All apps</option>}
+              {appList.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
               ))}
             </select>
           )}

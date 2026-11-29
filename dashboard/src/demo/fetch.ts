@@ -144,14 +144,16 @@ function json(body: unknown, headers: Record<string, string> = {}, status = 200)
   });
 }
 
-function screenStats(appId: string, since: string) {
+/** A null app means every app, as in the database. */
+function screenStats(appId: string | null, since: string) {
+  const ofApp = (s: { app_id: string } | undefined) => !!s && (appId == null || s.app_id === appId);
   const ev = data.events.filter((e) => {
     const s = data.sessions.find((x) => x.id === e.session_id);
-    return s?.app_id === appId && e.at >= since && e.screen;
+    return ofApp(s) && e.at >= since && e.screen;
   });
   const exits = new Map<string, number>();
   for (const s of data.sessions)
-    if (s.app_id === appId && s.started_at >= since && s.last_screen)
+    if (ofApp(s) && s.started_at >= since && s.last_screen)
       exits.set(s.last_screen, (exits.get(s.last_screen) ?? 0) + 1);
   const by = new Map<string, { views: number; taps: number; sessions: Set<string> }>();
   for (const e of ev) {
@@ -197,13 +199,23 @@ export const demoFetch: typeof fetch = async (input, init) => {
   if (path.startsWith('rpc/')) {
     const body = (await req.json().catch(() => ({}))) as Record<string, string>;
     if (path === 'rpc/recap_role') return json('admin');
-    if (path === 'rpc/recap_screen_stats') return json(screenStats(body.p_app!, body.p_since!));
+    if (path === 'rpc/recap_apps') {
+      const counts = new Map<string, { sessions: number; last_seen: string }>();
+      for (const s of data.sessions) {
+        const c = counts.get(s.app_id) ?? { sessions: 0, last_seen: s.started_at };
+        counts.set(s.app_id, { sessions: c.sessions + 1, last_seen: s.started_at > c.last_seen ? s.started_at : c.last_seen });
+      }
+      return json(
+        [...counts].map(([app_id, c]) => ({ app_id, ...c })).sort((a, b) => b.sessions - a.sessions || (a.app_id < b.app_id ? -1 : 1)),
+      );
+    }
+    if (path === 'rpc/recap_screen_stats') return json(screenStats(body.p_app ?? null, body.p_since!));
     const name = path.slice(4);
     const until = (body.p_until as string | undefined) ?? new Date().toISOString();
     const all = () => local.analyticsEvents(data.sessions, data.events);
     const args = { ...body, p_until: until } as never;
-    if (name === 'recap_event_names') return json(local.eventNames(all(), body.p_app!, body.p_since!, until));
-    if (name === 'recap_event_properties') return json(local.eventProperties(all(), body.p_app!, body.p_since!, until, body.p_event!));
+    if (name === 'recap_event_names') return json(local.eventNames(all(), body.p_app ?? null, body.p_since!, until));
+    if (name === 'recap_event_properties') return json(local.eventProperties(all(), body.p_app ?? null, body.p_since!, until, body.p_event!));
     if (name === 'recap_trend') return json(local.trend(all(), args));
     if (name === 'recap_breakdown') return json(local.breakdown(all(), args));
     if (name === 'recap_funnel') return json(local.funnel(all(), args));

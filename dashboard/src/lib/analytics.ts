@@ -2,6 +2,7 @@
 // supabase/migrations/20261127000000_recap_analytics.sql (the demo answers the same calls from
 // src/demo/analytics.ts). Everything respects the dashboard's sign-in: only team members see data.
 
+import { appArg } from './apps';
 import { db } from './supabase';
 
 export type Interval = 'hour' | 'day' | 'week' | 'month';
@@ -78,13 +79,13 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T[]> {
 const num = (v: unknown) => (v == null ? 0 : Number(v));
 
 export async function eventNames(appId: string, since: string): Promise<EventName[]> {
-  const rows = await rpc<EventName>('recap_event_names', { p_app: appId, p_since: since });
+  const rows = await rpc<EventName>('recap_event_names', { p_app: appArg(appId), p_since: since });
   return rows.map((r) => ({ ...r, events: num(r.events), users: num(r.users) }));
 }
 
 export async function eventProperties(appId: string, since: string, event: string): Promise<PropertyValue[]> {
   const rows = await rpc<PropertyValue>('recap_event_properties', {
-    p_app: appId,
+    p_app: appArg(appId),
     p_since: since,
     p_until: new Date().toISOString(),
     p_event: event,
@@ -98,7 +99,7 @@ export async function trend(
   opts: { event: string | null; measure: Measure; interval: Interval; breakdown: string | null; filters: Filters },
 ): Promise<TrendPoint[]> {
   const rows = await rpc<TrendPoint>('recap_trend', {
-    p_app: appId,
+    p_app: appArg(appId),
     p_since: since,
     p_until: new Date().toISOString(),
     p_event: opts.event,
@@ -117,7 +118,7 @@ export async function breakdown(
   opts: { event: string | null; property: string; filters: Filters },
 ): Promise<BreakdownRow[]> {
   const rows = await rpc<BreakdownRow>('recap_breakdown', {
-    p_app: appId,
+    p_app: appArg(appId),
     p_since: since,
     p_until: new Date().toISOString(),
     p_event: opts.event,
@@ -133,7 +134,7 @@ export async function funnel(
   opts: { steps: string[]; windowMinutes: number; breakdown: string | null; filters: Filters },
 ): Promise<FunnelRow[]> {
   const rows = await rpc<FunnelRow>('recap_funnel', {
-    p_app: appId,
+    p_app: appArg(appId),
     p_since: since,
     p_until: new Date().toISOString(),
     p_steps: opts.steps,
@@ -150,7 +151,7 @@ export async function retention(
   opts: { interval: 'day' | 'week'; startEvent: string; returnEvent: string; filters: Filters },
 ): Promise<RetentionRow[]> {
   const rows = await rpc<RetentionRow>('recap_retention', {
-    p_app: appId,
+    p_app: appArg(appId),
     p_since: since,
     p_until: new Date().toISOString(),
     p_interval: opts.interval,
