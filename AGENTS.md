@@ -398,8 +398,8 @@ that) or build your own views.
 - Hands-on trial on a phone (for people, not agents): `docs/try-it-on-your-phone.md`
 - Database checks against a scratch Postgres: run `supabase/tests/supabase-shim.sql`, then every file in
   `supabase/migrations/` in order, then `security.sql`, `analytics-and-screens.sql`, `recordings.sql`, `dom.sql`,
-  `storage-limits.sql`, `dom-limits.sql`, `recording-limits.sql` and `hardening.sql` from `supabase/tests/`,
-  in that order.
+  `storage-limits.sql`, `dom-limits.sql`, `recording-limits.sql`, `hardening.sql` and `all-apps.sql` from
+  `supabase/tests/`, in that order.
 - Security model, owner checklist and review history: `docs/security.md`. Read it before changing an upload
   function, a policy or the dashboard's headers.
 - Analytics parity (database functions vs the demo's copies):

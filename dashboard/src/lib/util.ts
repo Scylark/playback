@@ -137,3 +137,20 @@ export function writePref(key: string, value: string): void {
     /* private mode */
   }
 }
+
+/** A setting kept only while this tab is open (sessionStorage), so a fresh visit starts from the default. */
+export function readTabPref(key: string): string | null {
+  try {
+    return sessionStorage.getItem(`recap:${key}`);
+  } catch {
+    return null;
+  }
+}
+
+export function writeTabPref(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(`recap:${key}`, value);
+  } catch {
+    /* private mode */
+  }
+}

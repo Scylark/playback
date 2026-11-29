@@ -80,10 +80,11 @@ export { trunc };
 const iso = (ms: number) => new Date(ms).toISOString();
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-function inRange(all: AnalyticsEvent[], app: string, since: string, until: string) {
+/** A null app means every app, as in the database functions. */
+function inRange(all: AnalyticsEvent[], app: string | null, since: string, until: string) {
   const a = Date.parse(since);
   const b = Date.parse(until);
-  return all.filter((e) => e.app_id === app && e.at >= a && e.at < b);
+  return all.filter((e) => (app == null || e.app_id === app) && e.at >= a && e.at < b);
 }
 
 function topSegments(counts: Map<string, number>): Set<string> {
@@ -95,7 +96,7 @@ function topSegments(counts: Map<string, number>): Set<string> {
   );
 }
 
-export function eventNames(all: AnalyticsEvent[], app: string, since: string, until: string): EventName[] {
+export function eventNames(all: AnalyticsEvent[], app: string | null, since: string, until: string): EventName[] {
   const by = new Map<string, { kind: EventName['kind']; n: number; users: Set<string>; last: number }>();
   for (const e of inRange(all, app, since, until)) {
     const b = by.get(e.name) ?? { kind: e.kind, n: 0, users: new Set<string>(), last: 0 };
@@ -112,7 +113,7 @@ export function eventNames(all: AnalyticsEvent[], app: string, since: string, un
 
 const HIDDEN_KEYS = new Set(['name', 'label', 'x', 'y', 'nx', 'ny', 'from']);
 
-export function eventProperties(all: AnalyticsEvent[], app: string, since: string, until: string, event: string): PropertyValue[] {
+export function eventProperties(all: AnalyticsEvent[], app: string | null, since: string, until: string, event: string): PropertyValue[] {
   const counts = new Map<string, Map<string, number>>();
   for (const e of inRange(all, app, since, until)) {
     if (e.name !== event) continue;
@@ -135,7 +136,7 @@ export function eventProperties(all: AnalyticsEvent[], app: string, since: strin
 
 export function trend(
   all: AnalyticsEvent[],
-  a: { p_app: string; p_since: string; p_until: string; p_event: string | null; p_measure: string; p_interval: string; p_breakdown: string | null; p_filters?: Filters },
+  a: { p_app: string | null; p_since: string; p_until: string; p_event: string | null; p_measure: string; p_interval: string; p_breakdown: string | null; p_filters?: Filters },
 ): TrendPoint[] {
   const ev = inRange(all, a.p_app, a.p_since, a.p_until)
     .filter((e) => (a.p_event == null || e.name === a.p_event) && filterOk(a.p_filters, e))
@@ -159,7 +160,7 @@ export function trend(
 
 export function breakdown(
   all: AnalyticsEvent[],
-  a: { p_app: string; p_since: string; p_until: string; p_event: string | null; p_property: string; p_filters?: Filters },
+  a: { p_app: string | null; p_since: string; p_until: string; p_event: string | null; p_property: string; p_filters?: Filters },
 ): BreakdownRow[] {
   const by = new Map<string, { n: number; ids: Set<string> }>();
   for (const e of inRange(all, a.p_app, a.p_since, a.p_until)) {
@@ -178,7 +179,7 @@ export function breakdown(
 
 export function funnel(
   all: AnalyticsEvent[],
-  a: { p_app: string; p_since: string; p_until: string; p_steps: string[]; p_window_minutes?: number; p_breakdown: string | null; p_filters?: Filters },
+  a: { p_app: string | null; p_since: string; p_until: string; p_steps: string[]; p_window_minutes?: number; p_breakdown: string | null; p_filters?: Filters },
 ): FunnelRow[] {
   const steps = a.p_steps;
   const windowMs = (a.p_window_minutes ?? 1440) * 60_000;
@@ -225,7 +226,7 @@ export function funnel(
 
 export function retention(
   all: AnalyticsEvent[],
-  a: { p_app: string; p_since: string; p_until: string; p_interval: string; p_start_event: string; p_return_event: string; p_filters?: Filters },
+  a: { p_app: string | null; p_since: string; p_until: string; p_interval: string; p_start_event: string; p_return_event: string; p_filters?: Filters },
 ): RetentionRow[] {
   const ev = inRange(all, a.p_app, a.p_since, a.p_until).filter(
     (e) => (e.name === a.p_start_event || e.name === a.p_return_event) && filterOk(a.p_filters, e),

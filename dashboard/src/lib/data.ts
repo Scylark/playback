@@ -1,3 +1,4 @@
+import { ALL_APPS, appArg } from './apps';
 import { db } from './supabase';
 import { SETTLE_MAX_MS, pickSnapshot, recordingOrder, settledChanges, type RecordedVisit, type TapRow } from './heatmap';
 import { afterCursor, commonStart, readNewest } from './paging';
@@ -15,12 +16,32 @@ export async function myRole(): Promise<'admin' | 'viewer' | null> {
   return (res.data as 'admin' | 'viewer' | null) ?? null;
 }
 
-export async function listApps(): Promise<string[]> {
-  // Small projects: read app ids from the latest sessions, most recently active first.
+/** Narrows a query to one app's rows, or leaves it alone for "All apps". */
+function onlyApp<Q>(q: Q, appId: string): Q {
+  // Typed loosely: spelling out supabase-js's filter builder here is too deep for TypeScript.
+  return appId === ALL_APPS ? q : (q as unknown as { eq(column: string, value: string): Q }).eq('app_id', appId);
+}
+
+export interface AppList {
+  /** App ids, the one with the most sessions first. */
+  apps: string[];
+  /** False on databases from before the all-apps migration: they show one app at a time. */
+  canShowAll: boolean;
+}
+
+export async function listApps(): Promise<AppList> {
+  const res = await db().rpc('recap_apps');
+  if (!res.error) return { apps: ((res.data ?? []) as { app_id: string }[]).map((r) => r.app_id), canShowAll: true };
+  if (!/PGRST202|42883|could not find the function/i.test(`${res.error.message} ${(res.error as { code?: string }).code ?? ''}`))
+    throw new Error(res.error.message);
+  // Older databases: count the apps of the latest sessions.
   const rows = check(
     await db().from('recap_sessions').select('app_id').order('started_at', { ascending: false }).limit(1000),
   ) as { app_id: string }[];
-  return [...new Set(rows.map((r) => r.app_id))];
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(r.app_id, (counts.get(r.app_id) ?? 0) + 1);
+  const apps = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
+  return { apps, canShowAll: false };
 }
 
 export interface SessionFilter {
@@ -46,7 +67,7 @@ export interface SessionPage {
 
 export async function listSessions(f: SessionFilter): Promise<SessionPage> {
   const run = (withRecording: boolean) => {
-    let q = db().from('recap_sessions').select('*', { count: 'exact' }).eq('app_id', f.appId).gte('started_at', f.since);
+    let q = onlyApp(db().from('recap_sessions').select('*', { count: 'exact' }), f.appId).gte('started_at', f.since);
     if (withRecording && f.order === 'recordings') q = q.order('has_recording', { ascending: false });
     q = q.order('started_at', { ascending: false }).range(f.offset ?? 0, (f.offset ?? 0) + (f.limit ?? 50) - 1);
     if (withRecording && f.recording) q = q.eq('has_recording', f.recording === 'with');
@@ -93,7 +114,7 @@ export async function getEvents(sessionId: string): Promise<EventRow[]> {
 }
 
 export async function screenStats(appId: string, since: string): Promise<ScreenStat[]> {
-  const rows = check(await db().rpc('recap_screen_stats', { p_app: appId, p_since: since })) as ScreenStat[];
+  const rows = check(await db().rpc('recap_screen_stats', { p_app: appArg(appId), p_since: since })) as ScreenStat[];
   return rows.map((r) => ({
     ...r,
     views: Number(r.views),
@@ -113,10 +134,7 @@ export interface Totals {
 
 export async function totals(appId: string, since: string): Promise<Totals> {
   const rows = check(
-    await db()
-      .from('recap_sessions')
-      .select('started_at,last_seen_at,screen_count,tap_count,platform')
-      .eq('app_id', appId)
+    await onlyApp(db().from('recap_sessions').select('started_at,last_seen_at,screen_count,tap_count,platform'), appId)
       .gte('started_at', since)
       .limit(10000),
   ) as Pick<SessionRow, 'started_at' | 'last_seen_at' | 'screen_count' | 'tap_count' | 'platform'>[];
@@ -149,10 +167,7 @@ const usable = (image: string | null | undefined) => !!image && image.length > 4
 
 /** The newest picture of a screen, if the app sends them (`screenshots` in the SDK config). */
 export async function screenshotFor(appId: string, screen: string): Promise<Screenshot | null> {
-  const res = await db()
-    .from('recap_screenshots')
-    .select('image,width,height')
-    .eq('app_id', appId)
+  const res = await onlyApp(db().from('recap_screenshots').select('image,width,height'), appId)
     .eq('screen', screen)
     .order('captured_at', { ascending: false })
     .limit(10);
@@ -164,10 +179,7 @@ export async function screenshotFor(appId: string, screen: string): Promise<Scre
 /** The newest picture of each of these screens, keyed by screen name. */
 export async function screenshotsFor(appId: string, screens: string[]): Promise<Record<string, Screenshot>> {
   if (!screens.length) return {};
-  const res = await db()
-    .from('recap_screenshots')
-    .select('screen,image,width,height,captured_at')
-    .eq('app_id', appId)
+  const res = await onlyApp(db().from('recap_screenshots').select('screen,image,width,height,captured_at'), appId)
     .in('screen', screens)
     .order('captured_at', { ascending: false })
     .limit(200);
@@ -296,10 +308,7 @@ export interface EventSessions {
 /** Sessions in the period that sent this custom event (for "visits that signed up" and the like). */
 export async function sessionsWithEvent(appId: string, name: string, since: string): Promise<EventSessions> {
   const { rows, capped } = await readNewest<{ id: number; at: string; session_id: string }>((after, n) => {
-    let q = db()
-      .from('recap_events')
-      .select('id,at,session_id')
-      .eq('app_id', appId)
+    let q = onlyApp(db().from('recap_events').select('id,at,session_id'), appId)
       .eq('type', 'custom')
       .eq('data->>name', name)
       .gte('at', since);
@@ -312,7 +321,7 @@ export async function sessionsWithEvent(appId: string, name: string, since: stri
 export async function screenActivity(appId: string, screen: string, since: string): Promise<ScreenActivity> {
   const events = <T extends { id: number; at: string }>(type: 'tap' | 'screen' | 'scroll', select: string, max: number) =>
     readNewest<T>((after, n) => {
-      let q = db().from('recap_events').select(select).eq('app_id', appId).eq('type', type).eq('screen', screen).gte('at', since);
+      let q = onlyApp(db().from('recap_events').select(select), appId).eq('type', type).eq('screen', screen).gte('at', since);
       if (after) q = q.or(afterCursor(after));
       return q.order('at', { ascending: false }).order('id', { ascending: false }).limit(n);
     }, max);
