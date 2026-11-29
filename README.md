@@ -436,8 +436,8 @@ If you use the Recap dashboard for a mobile app (see [Mobile apps](#mobile-apps-
 ## Development
 
 ```bash
-git clone https://github.com/tonyarbor/recap-ux.git
-cd recap-ux
+git clone https://github.com/Scylark/recap.git
+cd recap
 npm install
 npm run dev          # Watch mode with example page
 npm test             # Run unit tests

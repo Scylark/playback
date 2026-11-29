@@ -33,7 +33,6 @@ nothing to publish.
 ```bash
 git clone https://github.com/Scylark/recap.git
 cd recap
-git checkout mobile-sdk            # until the pull request is merged
 
 cd examples/expo-test-shop
 cp .env.example .env               # then paste your Project URL and anon key into .env
