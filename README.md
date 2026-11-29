@@ -4,10 +4,10 @@
   <p><strong>Hotjar for AI prototypes.</strong></p>
 
   <p>
-    <a href="https://www.npmjs.com/package/recap-ux"><img src="https://img.shields.io/npm/v/recap-ux?color=0891b2&label=npm" alt="npm version" /></a>
-    <a href="https://bundlephobia.com/package/recap-ux"><img src="https://img.shields.io/bundlephobia/minzip/recap-ux?color=0891b2&label=size" alt="bundle size" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/npm/l/recap-ux?color=0891b2" alt="MIT license" /></a>
-    <a href="https://recap-ux.com"><img src="https://img.shields.io/badge/demo-live-0891b2" alt="live demo" /></a>
+    <a href="https://www.npmjs.com/package/recap-ux"><img src="https://img.shields.io/npm/v/recap-ux?color=131313&label=npm" alt="npm version" /></a>
+    <a href="https://bundlephobia.com/package/recap-ux"><img src="https://img.shields.io/bundlephobia/minzip/recap-ux?color=131313&label=size" alt="bundle size" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/npm/l/recap-ux?color=131313" alt="MIT license" /></a>
+    <a href="https://recap-ux.com"><img src="https://img.shields.io/badge/demo-live-131313" alt="live demo" /></a>
   </p>
 
   <br />
@@ -76,7 +76,12 @@ install Recap: the guide walks it through every step, including Apple and Google
 `dashboard/`. How it's tested: [docs/testing.md](./docs/testing.md). Try it on
 your own phone in about 20 minutes: [docs/try-it-on-your-phone.md](./docs/try-it-on-your-phone.md).
 
-![Recap dashboard](./docs/images/dashboard-session.png)
+![Recap dashboard: a phone session replayed, paused on a tap, with every step listed beside it](./docs/images/dashboard-session.png)
+
+<p>
+  <img src="./docs/images/dashboard-overview.png" alt="Overview: sessions, average length, and how often each screen ends a session" width="49%" />
+  <img src="./docs/images/dashboard-heatmap.png" alt="Heatmap of a web page at full length, with the most tapped elements and dead taps" width="49%" />
+</p>
 
 ## Add Recap to a live website
 
