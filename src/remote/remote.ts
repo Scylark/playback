@@ -11,7 +11,7 @@ import { EXCLUDE_SELECTOR, MASK_SELECTOR } from '../privacy/sanitize.js';
 import { pathExcluded, secretKeyKind, secretKeyMessage } from '../gate.js';
 import { DomCleaner } from './clean-dom.js';
 
-export const REMOTE_SDK_VERSION = 'web-0.3.3';
+export const REMOTE_SDK_VERSION = 'web-0.3.4';
 
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
@@ -308,6 +308,13 @@ function retryable(err: unknown): boolean {
   return status === undefined || status === 408 || status === 429 || status >= 500;
 }
 
+/**
+ * Bytes of keepalive requests still on the way from every sender on this page. The browser's
+ * allowance is for the whole page, and the sender of a session that ended after a pause may still be
+ * sending next to the new one's.
+ */
+let keepaliveBytes = 0;
+
 interface DomItem {
   t: number;
   e: RrwebEvent;
@@ -435,8 +442,12 @@ export class RemoteSink {
   private chain: Promise<void> = Promise.resolve();
   private timer: ReturnType<typeof setInterval> | null = null;
   private stopFns: Array<() => void> = [];
-  /** Bytes of keepalive requests still on the way. */
-  private keepaliveBytes = 0;
+  /** Requests on the way. */
+  private inFlight = 0;
+  /** The session ended after a pause (retire()): this sink only sends what it still holds. */
+  private retired = false;
+  /** Retired, and everything it held is sent: its timer and listeners are gone. */
+  private drained = false;
   // Recording
   private domBuffer: DomItem[] = [];
   private domBytes = 0;
@@ -552,12 +563,65 @@ export class RemoteSink {
   }
 
   /**
+   * The session ended after a pause and a new sink takes over. Stop recording and stop noting
+   * activity, but keep sending what's still waiting (events and recording, under this session's id)
+   * until it has all gone: if the network was down as the session ended, the next attempt gets it
+   * there. Pages that hide or close still send what fits as keepalive. This tab's sessionStorage
+   * belongs to the new session now, so nothing here writes to it.
+   */
+  retire(): void {
+    if (this.retired) return;
+    this.retired = true;
+    this.active = false;
+    this.recordRun++; // events the recorder emits after it stops belong to the page as it was
+    this.stopRecorder();
+    this.stopFns.forEach((f) => f());
+    this.stopFns = [];
+    if (this.timer) clearInterval(this.timer);
+    const send = (): void => void this.flush().then(() => this.settle());
+    this.timer = setInterval(send, this.config.flushIntervalMs ?? 5000);
+    const onVis = (): void => {
+      if (document.visibilityState === 'hidden') this.flushOnExit();
+    };
+    const onHide = (): void => this.flushOnExit();
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onHide);
+    this.stopFns.push(
+      () => document.removeEventListener('visibilitychange', onVis),
+      () => window.removeEventListener('pagehide', onHide),
+    );
+    send();
+  }
+
+  /** Retired and still holding something to send. */
+  draining(): boolean {
+    return this.retired && !this.drained;
+  }
+
+  /** Something is waiting to be sent. Recording chunks count once the session is stored: before that, recap_dom drops them. */
+  private hasPending(): boolean {
+    return this.queue.length > 0 || (this.uploaded && this.domBuffer.length > 0);
+  }
+
+  /** A retired sink that has sent everything stops its timer and listeners. */
+  private settle(): void {
+    if (!this.retired || this.drained || this.inFlight > 0 || this.hasPending()) return;
+    this.drained = true;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.stopFns.forEach((f) => f());
+    this.stopFns = [];
+    this.log(`session ${this.sessionId}: everything sent`);
+  }
+
+  /**
    * The visitor opted out: stop at once and delete everything not yet sent (events and
    * recording). This tab's session and the browser's random id are forgotten too, so a later
    * opt-in starts a new session that can't be linked to earlier visits.
    */
   discard(): void {
     this.active = false;
+    this.drained = true;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.stopFns.forEach((f) => f());
@@ -721,9 +785,10 @@ export class RemoteSink {
     if (!target) return;
     const json = JSON.stringify(this.config.supabase ? { payload: body } : body);
     const size = utf8Bytes(json);
-    const keepalive = this.keepaliveBytes + size <= KEEPALIVE_LIMIT;
+    const keepalive = keepaliveBytes + size <= KEEPALIVE_LIMIT;
     if (exitOnly && !keepalive) throw new Error('Recap: too large to send while the page closes');
-    if (keepalive) this.keepaliveBytes += size;
+    if (keepalive) keepaliveBytes += size;
+    this.inFlight++;
     try {
       const res = await this.fetchFn(target.url, {
         method: 'POST',
@@ -733,7 +798,8 @@ export class RemoteSink {
       });
       if (!res.ok) throw Object.assign(new Error(`Recap: upload failed with HTTP ${res.status}`), { status: res.status });
     } finally {
-      if (keepalive) this.keepaliveBytes -= size;
+      this.inFlight--;
+      if (keepalive) keepaliveBytes -= size;
     }
   }
 
@@ -746,7 +812,7 @@ export class RemoteSink {
   private markUploaded(): void {
     if (this.uploaded) return;
     this.uploaded = true;
-    store('session', KEY_UPLOADED, this.sessionId);
+    if (!this.retired) store('session', KEY_UPLOADED, this.sessionId);
   }
 
   private async sendQueued(): Promise<void> {
@@ -781,10 +847,12 @@ export class RemoteSink {
       () => {
         this.markUploaded();
         this.sendDomOnExit();
+        this.settle();
       },
       () => {
         // Too big for keepalive, or it failed: keep the events for the next flush.
         this.queue.unshift(...events);
+        this.settle();
       },
     );
   }
@@ -793,10 +861,16 @@ export class RemoteSink {
     if (!this.uploaded || !this.domBuffer.length) return;
     // Leave room for the request's own wrapper. A chunk that doesn't fit (a full page snapshot,
     // usually) stays in the buffer for the next normal upload rather than being lost.
-    const room = KEEPALIVE_LIMIT - this.keepaliveBytes - 1_000;
+    const room = KEEPALIVE_LIMIT - keepaliveBytes - 1_000;
     if (room <= 0 || this.domBuffer[0]!.n > room) return;
     const chunk = this.takeDomChunk(room);
-    this.post('dom', this.domPayload(chunk), true).catch(() => this.putBackDom(chunk));
+    this.post('dom', this.domPayload(chunk), true).then(
+      () => this.settle(),
+      () => {
+        this.putBackDom(chunk);
+        this.settle();
+      },
+    );
   }
 
   // ---------------------------------------------------------------- recordings

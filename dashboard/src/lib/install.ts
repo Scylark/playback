@@ -2,9 +2,9 @@
 
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
 export const RECAP_WEB = {
-  version: '1.3.3',
-  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.3/dist/recap.min.js',
-  integrity: 'sha384-1g/jVhC4iQojwjZnDurKRz+eHNiLv2zMhK8mPEMHU9o6VNCxOSTAk/HzsQFMyJ7L',
+  version: '1.3.4',
+  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js',
+  integrity: 'sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc',
 };
 
 export const PLACEHOLDER_URL = 'https://YOUR-PROJECT.supabase.co';

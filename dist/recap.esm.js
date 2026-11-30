@@ -3392,7 +3392,7 @@ class DomCleaner {
     });
   }
 }
-const REMOTE_SDK_VERSION = "web-0.3.3";
+const REMOTE_SDK_VERSION = "web-0.3.4";
 const EDITABLE_SELECTOR = '[contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 const MASK_INPUT_OPTIONS = {
   color: true,
@@ -3503,6 +3503,7 @@ function retryable(err) {
   const status = err.status;
   return status === void 0 || status === 408 || status === 429 || status >= 500;
 }
+let keepaliveBytes = 0;
 function uuid() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -3572,7 +3573,9 @@ class RemoteSink {
     this.chain = Promise.resolve();
     this.timer = null;
     this.stopFns = [];
-    this.keepaliveBytes = 0;
+    this.inFlight = 0;
+    this.retired = false;
+    this.drained = false;
     this.domBuffer = [];
     this.domBytes = 0;
     this.domSending = false;
@@ -3663,12 +3666,61 @@ class RemoteSink {
     void this.flush();
   }
   /**
+   * The session ended after a pause and a new sink takes over. Stop recording and stop noting
+   * activity, but keep sending what's still waiting (events and recording, under this session's id)
+   * until it has all gone: if the network was down as the session ended, the next attempt gets it
+   * there. Pages that hide or close still send what fits as keepalive. This tab's sessionStorage
+   * belongs to the new session now, so nothing here writes to it.
+   */
+  retire() {
+    if (this.retired) return;
+    this.retired = true;
+    this.active = false;
+    this.recordRun++;
+    this.stopRecorder();
+    this.stopFns.forEach((f) => f());
+    this.stopFns = [];
+    if (this.timer) clearInterval(this.timer);
+    const send = () => void this.flush().then(() => this.settle());
+    this.timer = setInterval(send, this.config.flushIntervalMs ?? 5e3);
+    const onVis = () => {
+      if (document.visibilityState === "hidden") this.flushOnExit();
+    };
+    const onHide = () => this.flushOnExit();
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", onHide);
+    this.stopFns.push(
+      () => document.removeEventListener("visibilitychange", onVis),
+      () => window.removeEventListener("pagehide", onHide)
+    );
+    send();
+  }
+  /** Retired and still holding something to send. */
+  draining() {
+    return this.retired && !this.drained;
+  }
+  /** Something is waiting to be sent. Recording chunks count once the session is stored: before that, recap_dom drops them. */
+  hasPending() {
+    return this.queue.length > 0 || this.uploaded && this.domBuffer.length > 0;
+  }
+  /** A retired sink that has sent everything stops its timer and listeners. */
+  settle() {
+    if (!this.retired || this.drained || this.inFlight > 0 || this.hasPending()) return;
+    this.drained = true;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.stopFns.forEach((f) => f());
+    this.stopFns = [];
+    this.log(`session ${this.sessionId}: everything sent`);
+  }
+  /**
    * The visitor opted out: stop at once and delete everything not yet sent (events and
    * recording). This tab's session and the browser's random id are forgotten too, so a later
    * opt-in starts a new session that can't be linked to earlier visits.
    */
   discard() {
     this.active = false;
+    this.drained = true;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.stopFns.forEach((f) => f());
@@ -3820,9 +3872,10 @@ class RemoteSink {
     if (!target) return;
     const json = JSON.stringify(this.config.supabase ? { payload: body } : body);
     const size = utf8Bytes(json);
-    const keepalive = this.keepaliveBytes + size <= KEEPALIVE_LIMIT;
+    const keepalive = keepaliveBytes + size <= KEEPALIVE_LIMIT;
     if (exitOnly && !keepalive) throw new Error("Recap: too large to send while the page closes");
-    if (keepalive) this.keepaliveBytes += size;
+    if (keepalive) keepaliveBytes += size;
+    this.inFlight++;
     try {
       const res = await this.fetchFn(target.url, {
         method: "POST",
@@ -3832,7 +3885,8 @@ class RemoteSink {
       });
       if (!res.ok) throw Object.assign(new Error(`Recap: upload failed with HTTP ${res.status}`), { status: res.status });
     } finally {
-      if (keepalive) this.keepaliveBytes -= size;
+      this.inFlight--;
+      if (keepalive) keepaliveBytes -= size;
     }
   }
   /** Send queued events (and recording chunks). Calls run one after another, never overlapping. */
@@ -3843,7 +3897,7 @@ class RemoteSink {
   markUploaded() {
     if (this.uploaded) return;
     this.uploaded = true;
-    store("session", KEY_UPLOADED, this.sessionId);
+    if (!this.retired) store("session", KEY_UPLOADED, this.sessionId);
   }
   async sendQueued() {
     while (this.queue.length) {
@@ -3875,18 +3929,26 @@ class RemoteSink {
       () => {
         this.markUploaded();
         this.sendDomOnExit();
+        this.settle();
       },
       () => {
         this.queue.unshift(...events);
+        this.settle();
       }
     );
   }
   sendDomOnExit() {
     if (!this.uploaded || !this.domBuffer.length) return;
-    const room = KEEPALIVE_LIMIT - this.keepaliveBytes - 1e3;
+    const room = KEEPALIVE_LIMIT - keepaliveBytes - 1e3;
     if (room <= 0 || this.domBuffer[0].n > room) return;
     const chunk = this.takeDomChunk(room);
-    this.post("dom", this.domPayload(chunk), true).catch(() => this.putBackDom(chunk));
+    this.post("dom", this.domPayload(chunk), true).then(
+      () => this.settle(),
+      () => {
+        this.putBackDom(chunk);
+        this.settle();
+      }
+    );
   }
   // ---------------------------------------------------------------- recordings
   startRecording() {
@@ -4130,6 +4192,7 @@ let _panelStops = [];
 let _config = {};
 let _scriptDefaults = {};
 let _remote = null;
+let _retired = [];
 let _remoteConfig = null;
 let _unsampled = false;
 let _early = [];
@@ -4271,7 +4334,8 @@ function newSession(onPage) {
   const old = _remote;
   if (!old) return;
   if (debugOn()) console.log(`[Recap] session ${old.getSessionId()} ended after a pause; starting a new one`);
-  old.stop();
+  old.retire();
+  _retired = _retired.filter((s) => s.draining()).concat(old);
   endRemoteSession();
   resetSessionId();
   _remote = null;
@@ -4397,7 +4461,7 @@ const Recap = {
   },
   /** Manually flush the event buffer. */
   flush() {
-    return Promise.all([flush(), _remote?.flush()]).then(() => void 0);
+    return Promise.all([flush(), _remote?.flush(), ..._retired.map((s) => s.flush())]).then(() => void 0);
   },
   /** Get the current session ID. */
   getSessionId() {
@@ -4435,6 +4499,8 @@ const Recap = {
     _panelStops = [];
     _remote?.stop();
     _remote = null;
+    _retired.forEach((s) => s.stop());
+    _retired = [];
     _remoteConfig = null;
     _unsampled = false;
     _early = [];
@@ -4456,6 +4522,8 @@ const Recap = {
 function stopAfterOptOut() {
   _remote?.discard();
   _remote = null;
+  _retired.forEach((s) => s.discard());
+  _retired = [];
   _early = [];
   _unsampled = false;
   forgetRemoteSession();

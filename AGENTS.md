@@ -308,8 +308,8 @@ option table.
    `data-app-id` from the mobile app:
    ```html
    <script defer
-     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.3/dist/recap.min.js"
-     integrity="sha384-1g/jVhC4iQojwjZnDurKRz+eHNiLv2zMhK8mPEMHU9o6VNCxOSTAk/HzsQFMyJ7L" crossorigin="anonymous"
+     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
+     integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"
      data-app-id="my-site-web"
      data-supabase-url="https://abcd1234.supabase.co"
      data-supabase-key="sb_publishable_…"

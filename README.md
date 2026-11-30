@@ -104,8 +104,8 @@ logs an error and sends nothing.
 
 ```html
 <script defer
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.3/dist/recap.min.js"
-  integrity="sha384-1g/jVhC4iQojwjZnDurKRz+eHNiLv2zMhK8mPEMHU9o6VNCxOSTAk/HzsQFMyJ7L" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
+  integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"
   data-app-id="my-site"
   data-supabase-url="https://your-project.supabase.co"
   data-supabase-key="sb_publishable_…"
@@ -291,6 +291,15 @@ in your own script:
 ```
 
 The same pattern passes `screenName` or RegExp `excludePaths`.
+
+### Upgrading to 1.3.4
+
+Update the tag's version and its `integrity` hash (above); self-hosted, copy `recap.min.js` from the release
+(`recap-rrweb.min.js` is unchanged).
+
+- Fixed: when a session ended after a pause while uploads were failing (offline, say), the events and
+  recording it hadn't sent yet were lost. Its sender now keeps trying, under that session's id, until they
+  have gone, and `Recap.optOut()` deletes them too. Found by Codex reviewing a real install.
 
 ### Upgrading to 1.3.3
 

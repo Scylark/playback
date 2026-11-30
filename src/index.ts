@@ -55,6 +55,8 @@ let _config: RecapConfig = {};
 /** Settings from the script tag's data-* attributes, under anything init() passes. */
 let _scriptDefaults: RecapConfig = {};
 let _remote: RemoteSink | null = null;
+/** Sinks of sessions that ended after a pause and still hold something to send. */
+let _retired: RemoteSink[] = [];
 let _remoteConfig: RemoteConfig | null = null;
 /** This session was left out by the dashboard's sampleRate: don't try to connect again. */
 let _unsampled = false;
@@ -241,7 +243,9 @@ function newSession(onPage: boolean): void {
   const old = _remote;
   if (!old) return;
   if (debugOn()) console.log(`[Recap] session ${old.getSessionId()} ended after a pause; starting a new one`);
-  old.stop();
+  // It keeps sending what it still holds (the network may have been down), under its own session id.
+  old.retire();
+  _retired = _retired.filter((s) => s.draining()).concat(old);
   endRemoteSession();
   resetSessionId();
   _remote = null;
@@ -388,7 +392,7 @@ export const Recap = {
 
   /** Manually flush the event buffer. */
   flush(): Promise<void> {
-    return Promise.all([flush(), _remote?.flush()]).then(() => undefined);
+    return Promise.all([flush(), _remote?.flush(), ..._retired.map((s) => s.flush())]).then(() => undefined);
   },
 
   /** Get the current session ID. */
@@ -433,6 +437,8 @@ export const Recap = {
     _panelStops = [];
     _remote?.stop();
     _remote = null;
+    _retired.forEach((s) => s.stop());
+    _retired = [];
     _remoteConfig = null;
     _unsampled = false;
     _early = [];
@@ -461,6 +467,8 @@ export const Recap = {
 function stopAfterOptOut(): void {
   _remote?.discard();
   _remote = null;
+  _retired.forEach((s) => s.discard()); // what earlier sessions still held is deleted too
+  _retired = [];
   _early = [];
   _unsampled = false; // a new session after an opt-in is sampled afresh
   forgetRemoteSession();

@@ -2,14 +2,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Recap } from '../../src/index';
 import { readScriptConfig } from '../../src/script-tag';
+import { RemoteSink } from '../../src/remote/remote';
+import type { AnyEvent } from '../../src/types';
 
 interface Sent {
   url: string;
-  payload: { session: { id: string; startedAt: string }; events: { type: string; at: string; screen: string | null }[] };
+  payload: {
+    session: { id: string; startedAt: string };
+    events: { type: string; at: string; screen: string | null }[];
+    /** recap_dom chunks */
+    sessionId?: string;
+  };
 }
 
 describe('sessions end after 30 minutes without activity', () => {
   let bodies: Sent[];
+  /** The network is down: every upload fails. */
+  let failing: boolean;
+  let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     localStorage.clear();
@@ -18,13 +28,13 @@ describe('sessions end after 30 minutes without activity', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-29T08:00:00Z'));
     bodies = [];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string, init: RequestInit) => {
-        bodies.push({ url, ...JSON.parse(String(init.body)) });
-        return { ok: true, status: 200 } as Response;
-      }),
-    );
+    failing = false;
+    fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      if (failing) throw new TypeError('Failed to fetch');
+      bodies.push({ url, ...JSON.parse(String(init.body)) });
+      return { ok: true, status: 200 } as Response;
+    });
+    vi.stubGlobal('fetch', fetchMock);
     Recap.destroy(); // undo the auto-start from importing the module
   });
 
@@ -44,6 +54,24 @@ describe('sessions end after 30 minutes without activity', () => {
       .filter((b) => b.url.endsWith('/rpc/recap_ingest'))
       .flatMap((b) => b.payload.events.map((e) => ({ session: b.payload.session.id, startedAt: b.payload.session.startedAt, ...e })));
   const sessions = () => [...new Set(events().map((e) => e.session))];
+  /** The upload timers run too, from 08:00 (they only run when the test moves them on). */
+  const withTimers = () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-11-29T08:00:00Z'));
+  };
+  /** A session stored, then a tap that waits while the network is down, then a tap after the pause. */
+  async function endWhileOffline(extra: Record<string, unknown> = {}): Promise<{ first: string; second: string }> {
+    start(extra);
+    await Recap.flush();
+    const first = Recap.getSessionId();
+    failing = true;
+    tap();
+    later(31);
+    tap();
+    await Recap.flush();
+    return { first, second: Recap.getSessionId() };
+  }
   function setVisibility(state: 'visible' | 'hidden'): void {
     Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -157,6 +185,81 @@ describe('sessions end after 30 minutes without activity', () => {
     expect(record).toHaveBeenCalledTimes(2);
     expect(stops[0]).toHaveBeenCalled();
     expect(stops[1]).not.toHaveBeenCalled();
+  });
+
+  it("keeps sending the ended session's events if the network was down as it ended", async () => {
+    withTimers();
+    const { first } = await endWhileOffline();
+    expect(events().some((e) => e.session === first && e.type === 'tap')).toBe(false);
+
+    failing = false;
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(events().filter((e) => e.session === first).map((e) => e.type)).toEqual(['screen', 'tap']);
+    expect(Date.parse(events().find((e) => e.session === first && e.type === 'tap')!.at)).toBe(
+      Date.parse('2026-11-29T08:00:00Z'),
+    );
+
+    // Everything sent: it stops trying.
+    const calls = fetchMock.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetchMock.mock.calls.length).toBe(calls);
+  });
+
+  it("keeps sending the ended session's recording too", async () => {
+    withTimers();
+    let emit: ((e: unknown) => void) | null = null;
+    const record = vi.fn((opts: { emit: (e: unknown) => void }) => {
+      emit = opts.emit;
+      return vi.fn();
+    });
+    start({ recordings: { record } });
+    await Recap.flush();
+    const first = Recap.getSessionId();
+    failing = true;
+    emit!({ type: 2, timestamp: Date.now(), data: { node: {} } });
+    later(31);
+    tap();
+    await Recap.flush();
+
+    failing = false;
+    await vi.advanceTimersByTimeAsync(5_000);
+    const chunks = bodies.filter((b) => b.url.endsWith('/rpc/recap_dom') && b.payload.sessionId === first);
+    expect(chunks).toHaveLength(1);
+  });
+
+  it("deletes what an ended session still holds when the visitor opts out", async () => {
+    withTimers();
+    const { first } = await endWhileOffline();
+    Recap.optOut();
+    failing = false;
+    const sent = bodies.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    await Recap.flush();
+    expect(bodies.length).toBe(sent);
+    expect(events().some((e) => e.session === first && e.type === 'tap')).toBe(false);
+  });
+
+  it("leaves the tab's storage to the new session while the ended one is still sending", async () => {
+    withTimers();
+    failing = true; // its first upload fails too, so it's stored only after it ended
+    const sink = new RemoteSink({ appId: 'site', supabase: { url: 'https://x.supabase.co', anonKey: 'sb_publishable_abc' } });
+    sink.start();
+    sink.handle({ type: 'navigation', to: '/', method: 'load' } as AnyEvent);
+    await sink.flush();
+    later(31);
+    sink.retire();
+    // The new session's sink writes these as it starts.
+    sessionStorage.setItem('recap-remote-active', 'new');
+    sessionStorage.setItem('recap-remote-uploaded', 'new');
+
+    setVisibility('hidden');
+    window.dispatchEvent(new Event('pagehide'));
+    failing = false;
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(events().filter((e) => e.session === sink.getSessionId()).map((e) => e.type)).toEqual(['screen']);
+    expect(sessionStorage.getItem('recap-remote-active')).toBe('new');
+    expect(sessionStorage.getItem('recap-remote-uploaded')).toBe('new');
+    expect(sink.draining()).toBe(false);
   });
 
   it('reads the timeout from the script tag, in minutes', () => {

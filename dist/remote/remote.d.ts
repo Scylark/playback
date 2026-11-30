@@ -1,5 +1,5 @@
 import type { AnyEvent } from '../types.js';
-export declare const REMOTE_SDK_VERSION = "web-0.3.3";
+export declare const REMOTE_SDK_VERSION = "web-0.3.4";
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
  * editors) and custom text boxes. Their text is always masked in recordings, like form fields.
@@ -183,8 +183,12 @@ export declare class RemoteSink {
     private chain;
     private timer;
     private stopFns;
-    /** Bytes of keepalive requests still on the way. */
-    private keepaliveBytes;
+    /** Requests on the way. */
+    private inFlight;
+    /** The session ended after a pause (retire()): this sink only sends what it still holds. */
+    private retired;
+    /** Retired, and everything it held is sent: its timer and listeners are gone. */
+    private drained;
     private domBuffer;
     private domBytes;
     private domSending;
@@ -223,6 +227,20 @@ export declare class RemoteSink {
     /** Start sending. Returns false if this session wasn't sampled, or the key is a secret one. */
     start(): boolean;
     stop(): void;
+    /**
+     * The session ended after a pause and a new sink takes over. Stop recording and stop noting
+     * activity, but keep sending what's still waiting (events and recording, under this session's id)
+     * until it has all gone: if the network was down as the session ended, the next attempt gets it
+     * there. Pages that hide or close still send what fits as keepalive. This tab's sessionStorage
+     * belongs to the new session now, so nothing here writes to it.
+     */
+    retire(): void;
+    /** Retired and still holding something to send. */
+    draining(): boolean;
+    /** Something is waiting to be sent. Recording chunks count once the session is stored: before that, recap_dom drops them. */
+    private hasPending;
+    /** A retired sink that has sent everything stops its timer and listeners. */
+    private settle;
     /**
      * The visitor opted out: stop at once and delete everything not yet sent (events and
      * recording). This tab's session and the browser's random id are forgotten too, so a later
