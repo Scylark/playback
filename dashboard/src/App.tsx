@@ -99,7 +99,7 @@ function SignedIn({ email }: { email: string }) {
       />
     );
   else if (page === 'analytics')
-    body = <Analytics appId={appId} since={since} days={days} {...(arg ? { tab: arg } : {})} {...(arg2 ? { arg: decodeURIComponent(arg2) } : {})} />;
+    body = <Analytics appId={appId} apps={appList} since={since} days={days} {...(arg ? { tab: arg } : {})} {...(arg2 ? { arg: decodeURIComponent(arg2) } : {})} />;
   else if (page === 'heatmaps')
     body = <Heatmaps appId={appId} since={since} {...(decoded ? { screen: decoded } : {})} {...(arg2 ? { device: arg2 } : {})} />;
   else body = <Overview appId={appId} since={since} rangeLabel={rangeLabel} />;

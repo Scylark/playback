@@ -62,6 +62,25 @@ export interface PropertyValue {
 
 export const SESSION_STARTED = 'Session started';
 
+/**
+ * The steps a new funnel starts with: "Session started", the three most-used screens, then the custom
+ * event fewest people reach, which is usually the goal (order_completed, say).
+ *
+ * A funnel only works within one app: a website's pages and a phone app's screens are never in the same
+ * session, so a funnel mixing them shows 0%. With several apps, pass the busiest app's events as
+ * `oneApp`. The steps then come from that app alone and begin at its most-used screen, because
+ * "Session started" would count every app's visitors.
+ */
+export function suggestFunnel(names: EventName[], oneApp?: EventName[] | null): string[] {
+  const from = oneApp ?? names;
+  const views = from.filter((n) => n.kind === 'screen').sort((a, b) => b.users - a.users).slice(0, 3);
+  const custom = from.filter((n) => n.kind === 'custom').sort((a, b) => b.users - a.users).slice(-1);
+  const steps = [...(oneApp ? [] : [SESSION_STARTED]), ...views.map((v) => v.name), ...custom.map((c) => c.name)];
+  if (steps.length >= 2) return steps;
+  if (oneApp) return suggestFunnel(names);
+  return [SESSION_STARTED, names.find((n) => n.name !== SESSION_STARTED)?.name ?? SESSION_STARTED];
+}
+
 function tz(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';

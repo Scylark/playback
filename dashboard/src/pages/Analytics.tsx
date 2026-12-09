@@ -8,14 +8,16 @@ import {
   eventProperties,
   funnel,
   retention,
+  suggestFunnel,
   trend,
   type EventName,
   type Filters,
   type Interval,
   type Measure,
 } from '../lib/analytics';
+import { ALL_APPS } from '../lib/apps';
 import { bucketLabel, buckets } from '../lib/time';
-import { formatDateTime, formatDuration, go, useAsync } from '../lib/util';
+import { formatDateTime, formatDuration, go, useAsync, useKeyedAsync } from '../lib/util';
 
 const TABS: { key: string; label: string }[] = [
   { key: 'trends', label: 'Trends' },
@@ -34,14 +36,19 @@ const KIND_LABEL: Record<EventName['kind'], string> = {
 
 interface Props {
   appId: string;
+  /** Every app id, the busiest first. */
+  apps?: string[];
   since: string;
   days: number;
   tab?: string;
   arg?: string;
 }
 
-export function Analytics({ appId, since, days, tab = 'trends', arg }: Props) {
+export function Analytics({ appId, apps = [], since, days, tab = 'trends', arg }: Props) {
   const names = useAsync(() => eventNames(appId, since), [appId, since]);
+  // On all apps, the suggested funnel comes from the busiest app alone (see suggestFunnel).
+  const busiestApp = appId === ALL_APPS && apps.length > 1 ? apps[0]! : null;
+  const busiest = useKeyedAsync(() => (busiestApp ? eventNames(busiestApp, since) : Promise.resolve(null)), [busiestApp, since]);
   const [filters, setFilters] = useState<Filters>({});
   const platforms = useAsync(() => breakdown(appId, since, { event: SESSION_STARTED, property: 'platform', filters: {} }), [appId, since]);
   const versions = useAsync(() => breakdown(appId, since, { event: SESSION_STARTED, property: 'app_version', filters: {} }), [appId, since]);
@@ -98,7 +105,15 @@ export function Analytics({ appId, since, days, tab = 'trends', arg }: Props) {
         </div>
       )}
       {list.length > 0 && tab === 'trends' && <Trends appId={appId} since={since} days={days} names={list} filters={filters} initial={arg} />}
-      {list.length > 0 && tab === 'funnels' && <Funnels appId={appId} since={since} names={list} filters={filters} />}
+      {list.length > 0 && tab === 'funnels' && (
+        <Funnels
+          appId={appId}
+          since={since}
+          names={list}
+          suggested={busiestApp && busiest.loading ? null : suggestFunnel(list, busiest.data)}
+          filters={filters}
+        />
+      )}
       {list.length > 0 && tab === 'retention' && <Retention appId={appId} since={since} days={days} names={list} filters={filters} />}
       {list.length > 0 && tab === 'breakdowns' && <Breakdowns appId={appId} since={since} names={list} filters={filters} initial={arg} />}
       {list.length > 0 && tab === 'events' && <Events appId={appId} since={since} names={list} selected={arg} />}
@@ -319,13 +334,6 @@ function Trends({
 
 // ---------------------------------------------------------------- funnels
 
-function defaultSteps(names: EventName[]): string[] {
-  const views = names.filter((n) => n.kind === 'screen').sort((a, b) => b.users - a.users).slice(0, 3);
-  const custom = names.filter((n) => n.kind === 'custom').sort((a, b) => b.users - a.users).slice(-1);
-  const steps = [SESSION_STARTED, ...views.map((v) => v.name), ...custom.map((c) => c.name)];
-  return steps.length >= 2 ? steps : [SESSION_STARTED, names.find((n) => n.name !== SESSION_STARTED)?.name ?? SESSION_STARTED];
-}
-
 const WINDOWS = [
   { m: 30, label: '30 minutes' },
   { m: 60, label: '1 hour' },
@@ -334,8 +342,26 @@ const WINDOWS = [
   { m: 43200, label: '30 days' },
 ];
 
-function Funnels({ appId, since, names, filters }: { appId: string; since: string; names: EventName[]; filters: Filters }) {
-  const [steps, setSteps] = useState<string[]>(() => defaultSteps(names));
+function Funnels({
+  appId,
+  since,
+  names,
+  suggested,
+  filters,
+}: {
+  appId: string;
+  since: string;
+  names: EventName[];
+  /** Null while it loads. */
+  suggested: string[] | null;
+  filters: Filters;
+}) {
+  // The steps follow the suggestion until someone edits them. Edits stay with the app they were made
+  // for, so picking another app from the menu shows that app's own suggestion.
+  const [edited, setEdited] = useState<Record<string, string[]>>({});
+  const chosen = edited[appId] ?? suggested;
+  const steps = chosen ?? [];
+  const setSteps = (next: string[]) => setEdited((e) => ({ ...e, [appId]: next }));
   const [windowMinutes, setWindow] = useState(1440);
   const [by, setBy] = useState<string | null>(null);
   const ready = steps.length >= 2 && by !== 'prop:';
@@ -352,6 +378,7 @@ function Funnels({ appId, since, names, filters }: { appId: string; since: strin
   const usersAt = (step: number) => (data.data ?? []).filter((r) => r.step === step).reduce((a, r) => a + r.users, 0);
   const totalStart = usersAt(1);
   const end = usersAt(steps.length);
+  if (!chosen) return <p className="muted">Loading…</p>;
 
   return (
     <>
