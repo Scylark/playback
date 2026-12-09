@@ -5,6 +5,7 @@ on:
     paths: ['sdk-react-native/**', 'dashboard/**', 'supabase/**', 'scripts/**', 'src/analysis/**', 'src/types.ts', '.github/workflows/mobile.yml']
   pull_request:
     paths: ['sdk-react-native/**', 'dashboard/**', 'supabase/**', 'scripts/**', 'src/analysis/**', 'src/types.ts', '.github/workflows/mobile.yml']
+  workflow_dispatch: # run it by hand: gh workflow run mobile.yml
 
 jobs:
   sdk:
