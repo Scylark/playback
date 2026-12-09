@@ -396,6 +396,7 @@ that) or build your own views.
 
 - SDK: `cd sdk-react-native && npm install && npm test && npm run typecheck`
 - Dashboard: `cd dashboard && npm install && npm test && npm run build` (`npm run demo` runs it with sample data, no database)
+- Public demo (https://recap-dashboard-demo.vercel.app): `scripts/deploy-demo.sh` rebuilds it with sample data and deploys it
 - End-to-end test and a working example app: `examples/expo-test-shop/` (see its README)
 - What is and isn't tested yet: `docs/testing.md`
 - Hands-on trial on a phone (for people, not agents): `docs/try-it-on-your-phone.md`

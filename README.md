@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./assets/recap-logo-full.png" alt="Recap" width="280" />
   <h1>Recap</h1>
-  <p><strong>Hotjar for AI prototypes.</strong></p>
+  <p><strong>Open-source session replay, heatmaps and product analytics for websites and React Native apps, running in your own Supabase.</strong></p>
   <p>Created by <a href="https://github.com/colourandcode1">Tony Craig</a> and <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
 
   <p>
@@ -10,14 +10,18 @@
   </p>
 
   <br />
-  <!-- TODO: record and add demo GIF -->
-  <img src="./assets/recap-demo.gif" alt="Recap researcher panel showing a heatmap overlay" width="720" />
-  <br /><br />
+  <img src="./assets/recap-demo.gif" alt="The Recap dashboard: a phone session replaying with each tap listed beside it, then a tap heatmap and a funnel" width="800" />
+  <p><a href="https://recap-dashboard-demo.vercel.app"><strong>Open the live demo</strong></a> · sample data, no sign-up</p>
 </div>
 
 ## Try the live demo
 
-Try the original, browser-only Recap on a live prototype at **[recap-ux.com](https://recap-ux.com)**. The site itself is instrumented with Recap, so click around, then press `Alt+Shift+Y` to see your own session as a heatmap. For the dashboard, run `npm run demo` in `dashboard/`: it opens with sample data and needs no database.
+**[recap-dashboard-demo.vercel.app](https://recap-dashboard-demo.vercel.app)** is the whole dashboard with sample
+data from a made-up shop app and website: replays, heatmaps, funnels and the Install page. Nothing you do there
+is saved. To run it yourself, run `npm run demo` in `dashboard/`.
+
+The original, browser-only Recap for testing prototypes is at [recap-ux.com](https://recap-ux.com): click
+around, then press `Alt+Shift+Y` to see your own session as a heatmap.
 
 ## Get started
 
@@ -37,13 +41,26 @@ data hides in recordings, storage sizes, opt-out, Capacitor apps and store label
 
 ## Why Recap
 
-**One line of HTML.** No accounts, no keys, no dashboards to configure. Add the script tag and you're recording.
+**Your data stays in your database.** There's no Recap server, account or fee. Sessions go from your site or
+app straight to your own Supabase project, where the free plan is enough, and only the people you add to the
+dashboard can see them.
 
-**Privacy by design.** Recap sets no cookies and sends nothing by default. Data stays on the test device until you export it. Exports can still contain personal data, so treat them like any research data.
+**Websites and phone apps in one place.** One script tag for a website, and an SDK for React Native and Expo
+apps on iOS and Android. Both send to the same dashboard, with replays, heatmaps and the same analytics.
 
-**AI-ready.** Exports a structured session summary that Claude or ChatGPT can actually reason about — not just raw coordinates, but a narrative of hesitation, frustration, backtracking, and friction points. Comes with a ready-to-use prompt template.
+**Private by default.** Form fields are always masked, typed text is never sent, and anything you mark private
+is left out of recordings. Recap sets no cookies, stores no IP addresses and respects Global Privacy Control.
+Storage limits keep it inside Supabase's free 500 MB, and old data is deleted after 90 days.
 
-**One script tag.** Drops into Claude artefacts, Vercel previews, Framer sites, plain HTML — anywhere a `<script>` tag works.
+**AI-ready.** **Copy AI summary** turns any session into notes that Claude or ChatGPT can reason about: where
+people hesitated, tapped repeatedly or went back and forth, not just raw coordinates. Recap itself sends
+nothing to any AI service.
+
+**Your coding agent can install it.** [AGENTS.md](./AGENTS.md) walks Claude Code, Cursor, Codex or Copilot
+through every step, including the privacy questions, and the dashboard's Install page writes the prompt for you.
+
+**Still one line for prototypes.** Leave the database out and Recap works the original way: one script tag in a
+Claude artefact, Vercel preview, Framer site or plain HTML, with nothing leaving the browser until you export it.
 
 ## What Recap captures
 
@@ -71,8 +88,8 @@ review real user sessions in a dashboard they host themselves.
 
 There is no Recap server, account or fee. Point your coding agent at [AGENTS.md](./AGENTS.md) and ask it to
 install Recap: the guide walks it through every step, including Apple and Google privacy disclosures
-([docs/mobile-privacy.md](./docs/mobile-privacy.md)). To look around first, run `npm run demo` in
-`dashboard/`. How it's tested: [docs/testing.md](./docs/testing.md). Try it on
+([docs/mobile-privacy.md](./docs/mobile-privacy.md)). To look around first, open the [live demo](https://recap-dashboard-demo.vercel.app) or run
+`npm run demo` in `dashboard/`. How it's tested: [docs/testing.md](./docs/testing.md). Try it on
 your own phone in about 20 minutes: [docs/try-it-on-your-phone.md](./docs/try-it-on-your-phone.md).
 
 ![Recap dashboard: a phone session replayed, paused on a tap, with every step listed beside it](./docs/images/dashboard-session.png)
