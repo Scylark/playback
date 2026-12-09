@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   PLACEHOLDER_KEY,
   PLACEHOLDER_URL,
+  RECAP_WEB,
   agentPrompt,
   cleanAppId,
   hostsValue,
@@ -230,7 +231,7 @@ export function Install({ appId }: { appId: string }) {
             ))}
             <details>
               <summary>React, Next.js, Vue or another app with a bundler</summary>
-              <pre className="code">{`npm install recap-ux
+              <pre className="code">{`npm install github:Scylark/recap#v${RECAP_WEB.version}
 
 // once, when the app starts (in the browser)
 import Recap from 'recap-ux';

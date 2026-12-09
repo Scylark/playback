@@ -16,6 +16,12 @@ describe('install page helpers', () => {
     expect(readme).toContain(`src="${RECAP_WEB.src}"`);
     expect(readme).toContain(`integrity="${RECAP_WEB.integrity}"`);
     expect(RECAP_WEB.src).toContain(`@v${RECAP_WEB.version}/`);
+    // Every copy of the script tag, and every "install it from GitHub" line, names this release.
+    const agents = readFileSync(join(path!, '..', 'AGENTS.md'), 'utf8');
+    for (const doc of [readme, agents]) {
+      for (const [, v] of doc.matchAll(/Scylark\/recap[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(RECAP_WEB.version);
+      expect(doc).toContain(`npm install github:Scylark/recap#v${RECAP_WEB.version}`);
+    }
   });
 
   it('cleans names and addresses', () => {

@@ -2,12 +2,11 @@
   <img src="./assets/recap-logo-full.png" alt="Recap" width="280" />
   <h1>Recap</h1>
   <p><strong>Hotjar for AI prototypes.</strong></p>
+  <p>Created by <a href="https://github.com/colourandcode1">Tony Craig</a> and <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
 
   <p>
-    <a href="https://www.npmjs.com/package/recap-ux"><img src="https://img.shields.io/npm/v/recap-ux?color=131313&label=npm" alt="npm version" /></a>
-    <a href="https://bundlephobia.com/package/recap-ux"><img src="https://img.shields.io/bundlephobia/minzip/recap-ux?color=131313&label=size" alt="bundle size" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/npm/l/recap-ux?color=131313" alt="MIT license" /></a>
-    <a href="https://recap-ux.com"><img src="https://img.shields.io/badge/demo-live-131313" alt="live demo" /></a>
+    <a href="https://github.com/Scylark/recap/tags"><img src="https://img.shields.io/github/v/tag/Scylark/recap?color=131313&label=release" alt="latest release" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-131313" alt="MIT license" /></a>
   </p>
 
   <br />
@@ -18,7 +17,7 @@
 
 ## Try the live demo
 
-Try Recap on a live prototype at **[recap-ux.com](https://recap-ux.com)**. The site itself is instrumented with Recap, so click around, then press `Alt+Shift+Y` to see your own session as a heatmap.
+Try the original, browser-only Recap on a live prototype at **[recap-ux.com](https://recap-ux.com)**. The site itself is instrumented with Recap, so click around, then press `Alt+Shift+Y` to see your own session as a heatmap. For the dashboard, run `npm run demo` in `dashboard/`: it opens with sample data and needs no database.
 
 ## Get started
 
@@ -254,8 +253,9 @@ stop for that session, so mark large parts `data-recap-private`. Recordings need
 
 ### With a bundler
 
-`npm install recap-ux` (which installs rrweb 2.2.2 with it). Importing the module starts nothing until you
-call `Recap.init()`:
+`npm install github:Scylark/recap#v1.3.4` (which installs rrweb 2.2.2 with it). It installs as `recap-ux`, the
+package's name. (`npm install recap-ux` from the npm registry gets an older, browser-only release.) Importing the
+module starts nothing until you call `Recap.init()`:
 
 ```js
 import Recap from 'recap-ux';
@@ -350,7 +350,8 @@ recorder is now checked against a hash built into `recap.min.js`, and an older o
 Add one line to any prototype:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/recap-ux@1/dist/recap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
+  integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"></script>
 ```
 
 That's it. Recap starts recording silently. When you're ready to review, press `Alt+Shift+Y` to open the researcher panel.
@@ -478,7 +479,8 @@ Contributions welcome. Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before
 
 ## Licence
 
-MIT © [Tony Craig](https://www.npmjs.com/~tonyarbor)
+MIT © [Tony Craig](https://github.com/colourandcode1) and [James Vickers](https://manual-focus.co.uk). Tony built the
+original browser-only Recap; James added the dashboard, the database, the phone SDK and sending from live sites.
 
 ---
 

@@ -3,6 +3,17 @@
   "version": "0.3.1",
   "description": "Recap for React Native and Expo apps. Self-hosted, privacy-first session analytics: taps, screens, scroll depth and AI-ready session summaries, stored in your own database.",
   "license": "MIT",
+  "author": "Tony Craig and James Vickers",
+  "contributors": [
+    {
+      "name": "Tony Craig",
+      "url": "https://github.com/colourandcode1"
+    },
+    {
+      "name": "James Vickers",
+      "url": "https://manual-focus.co.uk"
+    }
+  ],
   "main": "src/index.ts",
   "types": "src/index.ts",
   "react-native": "src/index.ts",
@@ -41,5 +52,9 @@
     "react-native": "^0.81.4",
     "typescript": "~5.9.0",
     "vitest": "^4.1.12"
+  },
+  "homepage": "https://github.com/Scylark/recap/tree/main/sdk-react-native#readme",
+  "bugs": {
+    "url": "https://github.com/Scylark/recap/issues"
   }
 }

@@ -43,19 +43,26 @@
     "analytics",
     "gdpr"
   ],
-  "author": {
-    "name": "Tony Craig",
-    "url": "https://www.npmjs.com/~tonyarbor"
-  },
   "license": "MIT",
+  "author": "Tony Craig and James Vickers",
+  "contributors": [
+    {
+      "name": "Tony Craig",
+      "url": "https://github.com/colourandcode1"
+    },
+    {
+      "name": "James Vickers",
+      "url": "https://manual-focus.co.uk"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/colourandcode1/recap.git"
+    "url": "git+https://github.com/Scylark/recap.git"
   },
   "bugs": {
-    "url": "https://github.com/colourandcode1/recap/issues"
+    "url": "https://github.com/Scylark/recap/issues"
   },
-  "homepage": "https://recap-ux.com",
+  "homepage": "https://github.com/Scylark/recap#readme",
   "engines": {
     "node": ">=18"
   },

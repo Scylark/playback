@@ -317,7 +317,8 @@ option table.
      data-exclude-paths="/account,/admin"
      data-recordings="true"></script>
    ```
-   With a bundler: `npm install recap-ux` (it brings `rrweb@2.2.2`) and call, once at start-up,
+   With a bundler: `npm install github:Scylark/recap#v1.3.4` (it installs as `recap-ux` and brings `rrweb@2.2.2`;
+   `npm install recap-ux` from the registry is an older, browser-only release) and call, once at start-up,
    `Recap.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate, excludePaths } })`
    with `import { record } from 'rrweb'`. Importing the module starts nothing until `init()`.
    Once sessions go to the dashboard, the researcher panel, its shortcut and three-finger hold are off for

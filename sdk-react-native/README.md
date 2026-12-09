@@ -80,4 +80,4 @@ npm test
 npm run typecheck
 ```
 
-MIT licensed. Based on [Recap](https://github.com/colourandcode1/recap) by Tony Craig.
+MIT licensed. Part of [Recap](https://github.com/Scylark/recap), created by [Tony Craig](https://github.com/colourandcode1) and [James Vickers](https://manual-focus.co.uk).
