@@ -8,6 +8,9 @@
     <a href="https://github.com/Scylark/recap/tags"><img src="https://img.shields.io/github/v/tag/Scylark/recap?color=131313&label=release" alt="latest release" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-131313" alt="MIT license" /></a>
   </p>
+  <p>
+    <a href="https://www.producthunt.com/products/recap-10?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-recap-10"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1352288&amp;theme=light" alt="Recap on Product Hunt" width="200" height="43" /></a>
+  </p>
 
   <br />
   <img src="./assets/recap-demo.gif" alt="The Recap dashboard: a phone session replaying with each tap listed beside it, then a tap heatmap and a funnel" width="800" />
