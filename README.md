@@ -1,3 +1,5 @@
+<p align="center"><a href="README.md">English</a> | <a href="README.ar.md">العربية</a></p>
+
 <div align="center">
   <img src="./assets/recap-logo-full.png" alt="Recap" width="280" />
   <h1>Recap</h1>
