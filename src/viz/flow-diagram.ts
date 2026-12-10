@@ -4,6 +4,12 @@
 
 import type { NavigationEvent } from '../types.js';
 import { buildFilename, downloadText } from '../storage/export.js';
+import { BRAND } from '../brand.js';
+
+/** The footer's address: the home page without its scheme or #part, e.g. github.com/owner/repo. */
+function homeLabel(): string {
+  return BRAND.homeUrl.replace(/^https?:\/\//, '').replace(/#.*$/, '').replace(/\/$/, '');
+}
 
 // Black and white, with blue outlines and forward journeys, and orange for backtracks.
 const COLOUR = {
@@ -194,7 +200,7 @@ export function generateFlowSVG(navEvents: NavigationEvent[]): string {
   // Legend and Recap mention
   const legendY = top + BOX_H + belowDepth + 40;
   svg += `<text x="${svgW / 2}" y="${legendY}" text-anchor="middle" fill="${COLOUR.muted}" font-size="12">Blue = forward · Orange dashed = went back · Number = step order</text>`;
-  svg += `<text x="${svgW - 16}" y="${svgH - 14}" text-anchor="end" fill="${COLOUR.muted}" font-size="11">www.recap-ux.com</text>`;
+  svg += `<text x="${svgW - 16}" y="${svgH - 14}" text-anchor="end" fill="${COLOUR.muted}" font-size="11">${escapeXml(homeLabel())}</text>`;
 
   svg += '</svg>';
   return svg;
@@ -202,6 +208,6 @@ export function generateFlowSVG(navEvents: NavigationEvent[]): string {
 
 export function downloadFlowDiagram(navEvents: NavigationEvent[], sessionName?: string): boolean {
   const svg = generateFlowSVG(navEvents);
-  const name = sessionName ? `recap-flow-${sessionName}` : 'recap-flow';
+  const name = sessionName ? `${BRAND.slug}-flow-${sessionName}` : `${BRAND.slug}-flow`;
   return downloadText(svg, 'image/svg+xml', buildFilename(name, 'svg'));
 }

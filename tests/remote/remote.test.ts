@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RemoteSink, maskTextSelectorFor, type RrwebEvent } from '../../src/remote/remote';
+import { MASK_SELECTOR } from '../../src/privacy/sanitize';
 import type { AnyEvent } from '../../src/types';
 
 type Call = { url: string; body: { payload: Record<string, unknown> }; keepalive: boolean };
@@ -367,9 +368,13 @@ describe('RemoteSink recordings text masking', () => {
     return (record.mock.calls[0] as unknown as [Record<string, unknown>])[0];
   }
 
-  // The mask marker: data-recap-mask and recap-mask, and the older ut-mask; and editable regions.
-  const MASK =
-    '[data-recap-mask], .recap-mask, .ut-mask, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
+  // The mask marker: data-recap-mask and recap-mask (and under earlier names), the older ut-mask; and
+  // editable regions.
+  const MASK = `${MASK_SELECTOR}, [contenteditable]:not([contenteditable="false"]), [role="textbox"]`;
+  it('the mask marker selector has the marker and the older ut-mask', () => {
+    expect(MASK_SELECTOR.startsWith('[data-recap-mask], .recap-mask')).toBe(true);
+    expect(MASK_SELECTOR).toContain('.ut-mask');
+  });
   const FIELDS = { maskInputOptions: { text: true, email: true, hidden: true } };
 
   it('masks the mask marker by default, all text with maskText: true, or a selector', () => {

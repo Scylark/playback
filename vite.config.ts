@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { integrityOf } from './scripts/rrweb-integrity.mjs';
+import { BRAND } from './src/brand';
+
+// The built names come from src/brand.ts: window.Recap, window.RecapRrweb, recap.min.js and the rest.
+const GLOBAL = BRAND.global;
+const SLUG = BRAND.slug;
 
 export default defineConfig(({ command, mode }) => {
   if (command === 'serve') {
@@ -18,7 +23,7 @@ export default defineConfig(({ command, mode }) => {
       resolve: {
         alias: {
           // Map the CDN script reference to local source so changes hot-reload
-          'recap-ux': resolve(__dirname, 'src/index.ts'),
+          [BRAND.package]: resolve(__dirname, 'src/index.ts'),
         },
       },
     };
@@ -41,7 +46,7 @@ export default defineConfig(({ command, mode }) => {
       // shape, the pattern simply stops matching and the file is bigger, never broken.
       plugins: [
         {
-          name: 'recap-rrweb-pure-postcss',
+          name: `${SLUG}-rrweb-pure-postcss`,
           transform(code: string, id: string) {
             if (!/[\\/]rrweb[\\/]dist[\\/]rrweb\.js$/.test(id)) return null;
             return code.replace(
@@ -55,9 +60,9 @@ export default defineConfig(({ command, mode }) => {
         emptyOutDir: false,
         lib: {
           entry: resolve(__dirname, 'src/rrweb-record.ts'),
-          name: 'RecapRrweb',
+          name: `${GLOBAL}Rrweb`,
           formats: ['iife'],
-          fileName: () => 'recap-rrweb.min.js',
+          fileName: () => `${SLUG}-rrweb.min.js`,
         },
         rollupOptions: {
           treeshake: { propertyReadSideEffects: false },
@@ -79,12 +84,12 @@ export default defineConfig(({ command, mode }) => {
       emptyOutDir: !scriptTag, // the second pass adds to the first one's output
       lib: {
         entry: resolve(__dirname, scriptTag ? 'src/browser.ts' : 'src/index.ts'),
-        name: 'Recap',
+        name: GLOBAL,
         formats: scriptTag ? ['umd'] : ['es', 'cjs'],
         fileName: (format) => {
-          if (format === 'umd') return 'recap.min.js';
-          if (format === 'es') return 'recap.esm.js';
-          return 'recap.cjs.js';
+          if (format === 'umd') return `${SLUG}.min.js`;
+          if (format === 'es') return `${SLUG}.esm.js`;
+          return `${SLUG}.cjs.js`;
         },
       },
       rollupOptions: {

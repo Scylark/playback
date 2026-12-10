@@ -14,6 +14,8 @@
 // the number of items, the quantity, the total and the currency. Never the customer's name, email,
 // address, phone, order number or discount codes.
 
+import { SLUGS } from './brand';
+
 /** The pixel's own version, sent as the batch's sdkVersion. */
 export const PIXEL_VERSION = 'shopify-pixel-1';
 
@@ -21,14 +23,25 @@ export interface PixelSettings {
   appId: string;
   url: string;
   key: string;
+  /**
+   * The storefront script's storage names, current first (recap for recap-session-id). Defaults to
+   * the product's current and earlier names, so the pixel follows a storefront script from before or
+   * after a rename, and an opt-out saved under any of them stops it.
+   */
+  names?: readonly string[];
 }
 
 /** The pixel's code, with this dashboard's database address, key and app name filled in. */
-export function shopifyPixel({ appId, url, key }: PixelSettings): string {
+export function shopifyPixel({ appId, url, key, names = SLUGS }: PixelSettings): string {
   const settings = JSON.stringify({ appId, url, key, sessionTimeoutMinutes: 30, debug: false }, null, 2);
   return `// Recap checkout pixel (${PIXEL_VERSION}), from your Recap dashboard's Install page.
 // Counts checkout steps and orders in Recap. Sends no names, emails, addresses or order numbers.
 const RECAP = ${settings};
+
+// The storefront script's storage names, current first. Read under each, written under each, so the
+// checkout continues the storefront's session whichever version the theme has. An opt-out under
+// any of them stops the pixel.
+const NAMES = ${JSON.stringify(names)};
 
 const STEPS = [
   'checkout_started',
@@ -80,31 +93,47 @@ const pathOf = (e) => {
   return loc.pathname || '';
 };
 
+const keys = (k) => NAMES.map((n) => n + '-' + k);
+async function read(store, k) {
+  for (const key of keys(k)) {
+    const v = await store.getItem(key);
+    if (v !== null && v !== undefined) return v;
+  }
+  return null;
+}
+async function write(store, k, v) {
+  for (const key of keys(k)) await store.setItem(key, v);
+}
+async function optedOut(store) {
+  for (const key of keys('consent')) if ((await store.getItem(key)) === 'denied') return true;
+  return false;
+}
+
 // This tab's Recap session: the storefront's, unless it went quiet too long ago. null: send nothing.
 async function session() {
   if (!allowed || navigator.globalPrivacyControl === true) return null;
   const s = browser.sessionStorage;
   const l = browser.localStorage;
-  if ((await l.getItem('recap-consent')) === 'denied') return null;
+  if (await optedOut(l)) return null;
   const now = Date.now();
-  let id = await s.getItem('recap-session-id');
-  let start = Number(await s.getItem('recap-remote-start'));
-  const last = Number(await s.getItem('recap-remote-active'));
+  let id = await read(s, 'session-id');
+  let start = Number(await read(s, 'remote-start'));
+  const last = Number(await read(s, 'remote-active'));
   if (!id || !(start > 0) || (last > 0 && now - last > RECAP.sessionTimeoutMinutes * 60000)) {
     id = uuid();
     start = now;
-    await s.setItem('recap-session-id', id);
-    await s.setItem('recap-remote-start', String(start));
-    await s.setItem('recap-remote-sampled', '1');
-    await s.removeItem('recap-remote-uploaded');
-  } else if ((await s.getItem('recap-remote-sampled')) === '0') {
+    await write(s, 'session-id', id);
+    await write(s, 'remote-start', String(start));
+    await write(s, 'remote-sampled', '1');
+    for (const key of keys('remote-uploaded')) await s.removeItem(key);
+  } else if ((await read(s, 'remote-sampled')) === '0') {
     return null; // the storefront left this session out (sampleRate)
   }
-  await s.setItem('recap-remote-active', String(now));
-  let anon = await l.getItem('recap-remote-anon');
+  await write(s, 'remote-active', String(now));
+  let anon = await read(l, 'remote-anon');
   if (!anon) {
     anon = uuid();
-    await l.setItem('recap-remote-anon', anon);
+    await write(l, 'remote-anon', anon);
   }
   return { id, start, anon };
 }

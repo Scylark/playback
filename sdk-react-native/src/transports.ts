@@ -1,4 +1,5 @@
 import type { FramesPayload, IngestBatch, ScreenshotPayload, Transport } from './types';
+import { BRAND } from './brand';
 
 type FetchLike = (
   url: string,
@@ -12,7 +13,7 @@ async function postJSON(url: string, headers: Record<string, string>, body: unkn
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`Recap: upload failed with HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`${BRAND.name}: upload failed with HTTP ${res.status}`);
 }
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -62,7 +63,7 @@ export function secretKeyKind(key: unknown): 'service_role' | 'sb_secret' | null
 export function secretKeyMessage(kind: 'service_role' | 'sb_secret'): string {
   const name = kind === 'service_role' ? 'the service_role key' : 'a secret key (sb_secret_…)';
   return (
-    `[Recap] Not starting: the Supabase key given is ${name}. It gives full access to your database ` +
+    `[${BRAND.name}] Not starting: the Supabase key given is ${name}. It gives full access to your database ` +
     'and must never be in an app, so Recap records and sends nothing. Use the anon or publishable key ' +
     '(Supabase: Project Settings, API keys). If a build with this key has left your machine, rotate the key now: ' +
     'anyone with the app can read it.'
@@ -78,7 +79,7 @@ export function supabaseTransport(opts: { url: string; anonKey: string }): Trans
   const secret = secretKeyKind(opts.anonKey);
   if (secret) {
     console.error(secretKeyMessage(secret));
-    const refuse = () => Promise.reject(new Error('Recap: refusing to send with a secret Supabase key'));
+    const refuse = () => Promise.reject(new Error(`${BRAND.name}: refusing to send with a secret Supabase key`));
     return { send: refuse, sendScreenshot: refuse, sendFrames: refuse };
   }
   const base = opts.url.replace(/\/+$/, '');

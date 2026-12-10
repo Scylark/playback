@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { generateFlowSVG } from '../../src/viz/flow-diagram.js';
+import { BRAND } from '../../src/brand.js';
 import type { NavigationEvent } from '../../src/types.js';
 
 function nav(ts: number, from: string, to: string, method: NavigationEvent['method'] = 'pushState'): NavigationEvent {
@@ -59,7 +60,8 @@ describe('flow diagram', () => {
     const svg = generateFlowSVG(session);
     expect(svg).toContain('fill="#09090b"');
     expect(svg).toContain('fill="#fafafa"');
-    expect(svg).toContain('>www.recap-ux.com</text>');
+    const home = BRAND.homeUrl.replace(/^https?:\/\//, '').replace(/#.*$/, '').replace(/\/$/, '');
+    expect(svg).toContain(`>${home}</text>`);
     expect(svg).toContain('text-anchor="end"');
   });
 

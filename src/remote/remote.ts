@@ -10,6 +10,9 @@ import { getSessionId } from '../capture/session.js';
 import { EXCLUDE_SELECTOR, MASK_SELECTOR } from '../privacy/sanitize.js';
 import { pathExcluded, secretKeyKind, secretKeyMessage } from '../gate.js';
 import { DomCleaner } from './clean-dom.js';
+import { LOG, RRWEB_GLOBALS } from '../names.js';
+import { BRAND } from '../brand.js';
+import { readKey, removeKey, writeKey } from '../storage/keys.js';
 
 export const REMOTE_SDK_VERSION = 'web-0.4.0';
 
@@ -126,9 +129,14 @@ function pageRecord(): RrwebRecord | undefined {
   return (globalThis as unknown as { rrweb?: { record?: RrwebRecord } }).rrweb?.record;
 }
 
-/** The recorder recap-rrweb.min.js sets up: window.RecapRrweb.record. */
+/** The recorder recap-rrweb.min.js sets up: window.RecapRrweb.record (or an older build's name for it). */
 function ownRecord(): RrwebRecord | undefined {
-  return (globalThis as unknown as { RecapRrweb?: { record?: RrwebRecord } }).RecapRrweb?.record;
+  const g = globalThis as unknown as Record<string, { record?: RrwebRecord } | undefined>;
+  for (const name of RRWEB_GLOBALS) {
+    const record = g[name]?.record;
+    if (record) return record;
+  }
+  return undefined;
 }
 
 /** rrweb's `record` function. Pass `import { record } from 'rrweb'`, or load rrweb with a script tag. */
@@ -252,13 +260,14 @@ interface IngestEvent {
 
 type FetchFn = typeof fetch;
 
-const KEY_START = 'recap-remote-start';
-const KEY_UPLOADED = 'recap-remote-uploaded';
-const KEY_SAMPLED = 'recap-remote-sampled';
-const KEY_ANON = 'recap-remote-anon';
-const KEY_REC = 'recap-remote-rec';
+// Storage keys, as suffixes of the name: 'remote-start' is recap-remote-start (src/storage/keys.ts).
+const KEY_START = 'remote-start';
+const KEY_UPLOADED = 'remote-uploaded';
+const KEY_SAMPLED = 'remote-sampled';
+const KEY_ANON = 'remote-anon';
+const KEY_REC = 'remote-rec';
 /** When this tab last saw activity (epoch ms), so a page loaded after a long pause starts a new session. */
-const KEY_ACTIVE = 'recap-remote-active';
+const KEY_ACTIVE = 'remote-active';
 
 /** A session ends after this long without activity, as in most analytics tools. */
 export const DEFAULT_SESSION_TIMEOUT_MS = 30 * 60_000;
@@ -330,14 +339,11 @@ function uuid(): string {
   });
 }
 
+/** Read a key (under the current name or an older one), or write it and return what was written. */
 function store(kind: 'session' | 'local', key: string, value?: string): string | null {
-  try {
-    const s = kind === 'session' ? sessionStorage : localStorage;
-    if (value !== undefined) s.setItem(key, value);
-    return s.getItem(key);
-  } catch {
-    return value ?? null;
-  }
+  if (value === undefined) return readKey(kind, key);
+  writeKey(kind, key, value);
+  return value;
 }
 
 function browserInfo(): { model: string | null; os: string | null } {
@@ -371,11 +377,7 @@ function browserInfo(): { model: string | null; os: string | null } {
  */
 export function forgetRemoteSession(): void {
   endRemoteSession();
-  try {
-    localStorage.removeItem(KEY_ANON);
-  } catch {
-    // storage blocked: nothing was kept
-  }
+  removeKey('local', KEY_ANON); // under every name, so an older one doesn't bring it back
 }
 
 /**
@@ -383,13 +385,7 @@ export function forgetRemoteSession(): void {
  * sink starts a new one, sampled afresh. The browser's random id stays, so it's the same visitor.
  */
 export function endRemoteSession(): void {
-  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC, KEY_ACTIVE]) {
-    try {
-      sessionStorage.removeItem(key);
-    } catch {
-      // storage blocked: nothing was kept
-    }
-  }
+  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC, KEY_ACTIVE]) removeKey('session', key);
 }
 
 /** Whether this tab's session went quiet for longer than the timeout (say, before the page was reloaded). */
@@ -416,14 +412,14 @@ function recordingSelectors(o: RemoteRecordingOptions): RecordingSelectors | nul
   for (const [option, value] of own) {
     if (value === undefined || value === null) continue;
     if (typeof value !== 'string' || (value.trim() && !isValidSelector(value))) {
-      console.error(`[Recap] recordings are off for this page: ${option} is not a valid CSS selector: ${String(value)}`);
+      console.error(`${LOG} recordings are off for this page: ${option} is not a valid CSS selector: ${String(value)}`);
       return null;
     }
   }
   const block = [EXCLUDE_SELECTOR, o.blockSelector?.trim()].filter(Boolean).join(', ');
   const mask = maskTextSelectorFor(o.maskText);
   if (!isValidSelector(block) || !isValidSelector(mask)) {
-    console.error('[Recap] recordings are off for this page: this browser does not accept the privacy selectors');
+    console.error(`${LOG} recordings are off for this page: this browser does not accept the privacy selectors`);
     return null;
   }
   return { block, mask };
@@ -477,8 +473,8 @@ export class RemoteSink {
   private activeSaved = 0;
 
   constructor(config: RemoteConfig, fetchFn: FetchFn = (...a) => fetch(...a), opts: SinkOptions = {}) {
-    if (!config.appId) throw new Error('Recap: remote.appId is required');
-    if (!config.supabase && !config.endpoint) throw new Error('Recap: remote needs supabase or endpoint');
+    if (!config.appId) throw new Error(`${BRAND.name}: remote.appId is required`);
+    if (!config.supabase && !config.endpoint) throw new Error(`${BRAND.name}: remote needs supabase or endpoint`);
     this.config = config;
     this.fetchFn = fetchFn;
     this.opts = opts;
@@ -786,7 +782,7 @@ export class RemoteSink {
     const json = JSON.stringify(this.config.supabase ? { payload: body } : body);
     const size = utf8Bytes(json);
     const keepalive = keepaliveBytes + size <= KEEPALIVE_LIMIT;
-    if (exitOnly && !keepalive) throw new Error('Recap: too large to send while the page closes');
+    if (exitOnly && !keepalive) throw new Error(`${BRAND.name}: too large to send while the page closes`);
     if (keepalive) keepaliveBytes += size;
     this.inFlight++;
     try {
@@ -796,7 +792,7 @@ export class RemoteSink {
         body: json,
         keepalive,
       });
-      if (!res.ok) throw Object.assign(new Error(`Recap: upload failed with HTTP ${res.status}`), { status: res.status });
+      if (!res.ok) throw Object.assign(new Error(`${BRAND.name}: upload failed with HTTP ${res.status}`), { status: res.status });
     } finally {
       this.inFlight--;
       if (keepalive) keepaliveBytes -= size;
@@ -1048,7 +1044,7 @@ export class RemoteSink {
       this.log(`full snapshot: ${Math.round(n / 1000)} KB`);
       if (this.config.debug && n > DOM_SNAPSHOT_WARN_BYTES && n <= DOM_EVENT_MAX_BYTES) {
         console.warn(
-          `[Recap] full snapshot is ${(n / 1e6).toFixed(1)} MB, close to the ${DOM_EVENT_MAX_BYTES / 1e6} MB limit: ` +
+          `${LOG} full snapshot is ${(n / 1e6).toFixed(1)} MB, close to the ${DOM_EVENT_MAX_BYTES / 1e6} MB limit: ` +
             'above it, recordings stop for the session. Mark large parts data-recap-private, or trim inline images and styles.',
         );
       }
@@ -1135,7 +1131,7 @@ export class RemoteSink {
 
   private log(msg: string, err?: unknown): void {
     if (!this.config.debug) return;
-    if (err) console.warn(`[Recap] ${msg}`, err);
-    else console.log(`[Recap] ${msg}`);
+    if (err) console.warn(`${LOG} ${msg}`, err);
+    else console.log(`${LOG} ${msg}`);
   }
 }

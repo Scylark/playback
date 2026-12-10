@@ -3,6 +3,7 @@
 import type { NavigationEvent } from '../types.js';
 import { getSessionId, getTimestamp } from './session.js';
 import { pageName as sanitizeUrl } from '../privacy/sanitize.js';
+import { LOG } from '../names.js';
 
 type NavHandler = (event: NavigationEvent) => void;
 
@@ -34,7 +35,7 @@ function emit(from: string, to: string, method: NavigationEvent['method']): void
     };
     _handler(event);
   } catch (err) {
-    console.error('[Recap] Navigation event error:', err);
+    console.error(`${LOG} Navigation event error:`, err);
   }
 }
 
@@ -65,7 +66,7 @@ function onPopState(): void {
     _currentUrl = location.href;
     emit(from, to, 'popstate');
   } catch (err) {
-    console.error('[Recap] popstate handler error:', err);
+    console.error(`${LOG} popstate handler error:`, err);
   }
 }
 
@@ -76,7 +77,7 @@ function onHashChange(): void {
     _currentUrl = location.href;
     emit(from, to, 'hashchange');
   } catch (err) {
-    console.error('[Recap] hashchange handler error:', err);
+    console.error(`${LOG} hashchange handler error:`, err);
   }
 }
 

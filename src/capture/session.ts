@@ -1,7 +1,11 @@
 // Session ID generation — sessionStorage UUID, no cookies, no fingerprinting.
 
-const SESSION_KEY = 'recap-session-id';
-const NAME_KEY = 'recap-session-name';
+import { LOG } from '../names.js';
+import { readKey, removeKey, writeKey } from '../storage/keys.js';
+
+// sessionStorage keys, as suffixes of the name: recap-session-id, recap-session-name.
+const SESSION_KEY = 'session-id';
+const NAME_KEY = 'session-name';
 
 function generateUUID(): string {
   // Use crypto.randomUUID() if available (modern browsers), else fallback
@@ -43,17 +47,18 @@ export function getSessionId(): string {
   }
 
   try {
-    const stored = sessionStorage.getItem(SESSION_KEY);
+    const stored = readKey('session', SESSION_KEY);
     if (stored) {
       _sessionId = stored;
     } else {
       if (!_sessionId) _sessionId = generateUUID();
-      sessionStorage.setItem(SESSION_KEY, _sessionId);
+      // Blocked storage reads as empty and refuses the write: the catch below.
+      if (!writeKey('session', SESSION_KEY, _sessionId)) throw new Error('sessionStorage unavailable');
     }
   } catch {
     // sessionStorage unavailable (e.g. some private browsing modes)
     // Generate a per-page-load UUID — tracking works, just no cross-page linking
-    console.warn('[Recap] sessionStorage unavailable — session ID will reset on each page load');
+    console.warn(`${LOG} sessionStorage unavailable — session ID will reset on each page load`);
     if (!_sessionId) _sessionId = generateUUID();
   }
   _kept = true;
@@ -68,29 +73,17 @@ export function getSessionId(): string {
 export function resetSessionId(): void {
   _sessionId = null;
   _kept = false;
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // storage blocked: nothing was kept
-  }
+  removeKey('session', SESSION_KEY);
 }
 
 export function setSessionName(name: string): void {
   _sessionName = name;
-  try {
-    sessionStorage.setItem(NAME_KEY, name);
-  } catch {
-    // ignore
-  }
+  writeKey('session', NAME_KEY, name);
 }
 
 export function getSessionName(): string | null {
   if (_sessionName) return _sessionName;
-  try {
-    _sessionName = sessionStorage.getItem(NAME_KEY);
-  } catch {
-    // ignore
-  }
+  _sessionName = readKey('session', NAME_KEY);
   return _sessionName;
 }
 

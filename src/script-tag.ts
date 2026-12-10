@@ -5,13 +5,14 @@
 import type { RecapConfig, RemoteRecordingOptions } from './types.js';
 import { Recap, setScriptDefaults } from './index.js';
 import { setDefaultRrwebSrc } from './remote/remote.js';
+import { PACKAGES, RRWEB_FILE, SCRIPT_ATTRS, SLUGS, escapeRegExp } from './names.js';
 
-/** Recap's own built file names: recap.js, recap.min.js, recap.umd.js. */
-const OWN_FILE = /(^|\/)recap(\.min|\.umd)?\.js$/i;
-/** The package itself on a CDN, e.g. https://unpkg.com/recap-ux@1.2.0 */
-const OWN_PACKAGE = /(^|\/)recap-ux(@[^/]*)?\/?$/i;
-/** rrweb's recorder, built next to recap.min.js. */
-const RRWEB_FILE = 'recap-rrweb.min.js';
+/** Recap's own built file names: recap.js, recap.min.js, recap.umd.js (and the earlier names'). */
+const OWN_FILE = new RegExp(`(^|/)(${SLUGS.map(escapeRegExp).join('|')})(\\.min|\\.umd)?\\.js$`, 'i');
+/** The package itself on a CDN, e.g. https://unpkg.com/recap-ux@1.2.0 (and the earlier names'). */
+const OWN_PACKAGE = new RegExp(`(^|/)(${PACKAGES.map(escapeRegExp).join('|')})(@[^/]*)?/?$`, 'i');
+/** A selector for the script tag's own marker attribute under every name: script[data-recap]. */
+const TAGGED = SCRIPT_ATTRS.map((a) => `script[${a}]`).join(', ');
 
 /** Set by the script-tag build (vite.config.ts): the sha384 hash of the recap-rrweb.min.js built with it. */
 declare const __RECAP_RRWEB_INTEGRITY__: string | undefined;
@@ -27,9 +28,10 @@ export const RRWEB_INTEGRITY: string =
  * Whether a script tag loads Recap: it has a data-recap attribute, or its file is one of Recap's
  * own. Other scripts with "recap" in their address (Google's recaptcha__en.js) don't count, and
  * neither do the privacy markers (data-recap-private, data-recap-mask): they are other attributes.
+ * The attribute, file and package names are also recognised under the product's earlier names.
  */
 export function isRecapScript(s: HTMLScriptElement): boolean {
-  if (s.hasAttribute('data-recap')) return true;
+  if (SCRIPT_ATTRS.some((a) => s.hasAttribute(a))) return true;
   const src = s.getAttribute('src');
   if (!src) return false;
   let path: string;
@@ -45,7 +47,7 @@ export function isRecapScript(s: HTMLScriptElement): boolean {
 export function findRecapScript(doc: Document = document): HTMLScriptElement | null {
   const current = doc.currentScript;
   if (current && current.tagName === 'SCRIPT') return current as HTMLScriptElement;
-  const tagged = doc.querySelector<HTMLScriptElement>('script[data-recap]');
+  const tagged = doc.querySelector<HTMLScriptElement>(TAGGED);
   if (tagged) return tagged;
   for (const s of Array.from(doc.querySelectorAll<HTMLScriptElement>('script[src]'))) {
     if (isRecapScript(s)) return s;
@@ -56,7 +58,8 @@ export function findRecapScript(doc: Document = document): HTMLScriptElement | n
 /**
  * Where recap-rrweb.min.js is, next to the Recap script: the same folder
  * (…/dist/recap.min.js → …/dist/recap-rrweb.min.js), or the package's dist folder when the tag
- * loads the package root (https://unpkg.com/recap-ux@1.3.0).
+ * loads the package root (https://unpkg.com/recap-ux@1.3.0). A copy kept under one of the earlier
+ * file names looks for the recorder under that name too (…/vendor/<old>.min.js → <old>-rrweb.min.js).
  */
 export function rrwebNextTo(script: HTMLScriptElement | null): string | null {
   const src = script?.getAttribute('src');
@@ -66,7 +69,8 @@ export function rrwebNextTo(script: HTMLScriptElement | null): string | null {
     if (OWN_PACKAGE.test(url.pathname)) {
       return `${url.origin}${url.pathname.replace(/\/?$/, '')}/dist/${RRWEB_FILE}`;
     }
-    return new URL(RRWEB_FILE, url).href;
+    const own = OWN_FILE.exec(url.pathname)?.[2];
+    return new URL(own ? `${own}-rrweb.min.js` : RRWEB_FILE, url).href;
   } catch {
     return null;
   }

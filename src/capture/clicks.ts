@@ -10,6 +10,7 @@ import {
   interactiveTarget,
   getLabelMode,
 } from '../privacy/sanitize.js';
+import { LOG } from '../names.js';
 
 // --- CSS selector generation ---
 
@@ -228,7 +229,7 @@ function onDocumentClick(e: MouseEvent): void {
 
     _handler(event);
   } catch (err) {
-    console.error('[Recap] Click capture error:', err);
+    console.error(`${LOG} Click capture error:`, err);
   }
 }
 

@@ -2,7 +2,7 @@
   <img src="./assets/recap-logo-full.png" alt="Recap" width="280" />
   <h1>Recap</h1>
   <p><strong>Open-source session replay, heatmaps and product analytics for websites and React Native apps, running in your own Supabase.</strong></p>
-  <p>Created by <a href="https://github.com/colourandcode1">Tony Craig</a> and <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+  <p>Maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
 
   <p>
     <a href="https://github.com/Scylark/recap/tags"><img src="https://img.shields.io/github/v/tag/Scylark/recap?color=131313&label=release" alt="latest release" /></a>
@@ -17,14 +17,18 @@
   <p><a href="https://recap-dashboard-demo.vercel.app"><strong>Open the live demo</strong></a> · sample data, no sign-up</p>
 </div>
 
+<!-- rename:note -->
+
 ## Try the live demo
 
 **[recap-dashboard-demo.vercel.app](https://recap-dashboard-demo.vercel.app)** is the whole dashboard with sample
 data from a made-up shop app and website: replays, heatmaps, funnels and the Install page. Nothing you do there
 is saved. To run it yourself, run `npm run demo` in `dashboard/`.
 
+<!-- rename:drop-start -->
 The original, browser-only Recap for testing prototypes is at [recap-ux.com](https://recap-ux.com): click
 around, then press `Alt+Shift+Y` to see your own session as a heatmap.
+<!-- rename:drop-end -->
 
 ## Get started
 
@@ -276,7 +280,7 @@ stop for that session, so mark large parts `data-recap-private`. Recordings need
 ### With a bundler
 
 `npm install github:Scylark/recap#v1.4.0` (which installs rrweb 2.2.2 with it). It installs as `recap-ux`, the
-package's name. (`npm install recap-ux` from the npm registry gets an older, browser-only release.) Importing the
+package's name.<!-- rename:drop --> (`npm install recap-ux` from the npm registry gets an older, browser-only release.)<!-- /rename:drop --> Importing the
 module starts nothing until you call `Recap.init()`:
 
 ```js
@@ -321,6 +325,8 @@ in your own script:
 
 The same pattern passes `screenName` or RegExp `excludePaths`.
 
+<!-- rename:upgrade -->
+<!-- rename:keep-start: earlier releases, under the old names -->
 ### Upgrading to 1.4.0
 
 Update the tag's version and its `integrity` hash (above); self-hosted, copy `recap.min.js` from the release
@@ -383,6 +389,7 @@ recorder is now checked against a hash built into `recap.min.js`, and an older o
 - With the script tag, `window.Recap` is now the API itself, so `Recap.init()`, `Recap.optIn()` and
   `Recap.status()` work as written here. `Recap.Recap` and `Recap.default` still work too.
 - Recorded page addresses no longer include the query string (unless `stripQueryParams: false`) or the hash.
+<!-- rename:keep-end -->
 
 ## Quick start
 
@@ -519,8 +526,7 @@ Contributions welcome. Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before
 
 ## Licence
 
-MIT © [Tony Craig](https://github.com/colourandcode1) and [James Vickers](https://manual-focus.co.uk). Tony built the
-original browser-only Recap; James added the dashboard, the database, the phone SDK and sending from live sites.
+MIT. See [LICENSE](./LICENSE).
 
 ---
 

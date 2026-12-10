@@ -2,6 +2,7 @@
 // Pure TypeScript with no React Native imports, so it runs (and is tested) anywhere.
 
 import { endpointTransport, secretKeyKind, secretKeyMessage, supabaseTransport } from './transports';
+import { BRAND, LEGACY } from './brand';
 import type {
   DeviceInfo,
   FramesPayload,
@@ -19,10 +20,22 @@ import type {
 
 export const SDK_VERSION = '0.3.1';
 
-const KEY_QUEUE = 'recap:queue';
-const KEY_CONSENT = 'recap:consent';
-const KEY_INSTALL = 'recap:install';
-const KEY_SHOTS = 'recap:shots';
+/** The console prefix, e.g. "[Recap]". */
+const LOG = `[${BRAND.name}]`;
+
+/** Every lower-case name, current first (src/brand.ts). Storage is read under each. */
+const SLUGS: readonly string[] = [BRAND.slug, ...LEGACY.slugs.filter((s) => s !== BRAND.slug)];
+
+/** A storage key under every name, current first: keysFor('consent') is ["recap:consent", …]. */
+function keysFor(suffix: string): string[] {
+  return SLUGS.map((s) => `${s}:${suffix}`);
+}
+
+// Storage keys, as suffixes of the name: 'queue' is recap:queue.
+const KEY_QUEUE = 'queue';
+const KEY_CONSENT = 'consent';
+const KEY_INSTALL = 'install';
+const KEY_SHOTS = 'shots';
 
 /** A label arriving this close to a tap (either side) is attached to that tap. */
 const LABEL_WINDOW_MS = 600;
@@ -167,7 +180,7 @@ export class RecapCore {
   // ---------------------------------------------------------------- setup
 
   async init(config: RecapConfig, device: Partial<DeviceInfo> = {}): Promise<void> {
-    if (!config.appId) throw new Error('Recap: appId is required');
+    if (!config.appId) throw new Error(`${BRAND.name}: appId is required`);
     this.config = config;
     this.storage = config.storage ?? null;
     this.device = {
@@ -204,23 +217,26 @@ export class RecapCore {
     if (this.storage) {
       try {
         const choices = this.consentChoices;
-        const saved = await this.storage.getItem(KEY_CONSENT);
-        const install = await this.storage.getItem(KEY_INSTALL);
+        const saved = await this.readConsent();
+        const install = await this.readKey(KEY_INSTALL);
         // An optIn() or optOut() made while this loaded is newer than what was saved.
         if (this.consentChoices === choices) {
           if (saved === 'granted' || saved === 'denied') this.consent = saved;
           if (install) this.anonymousId = install;
-          else await this.storage.setItem(KEY_INSTALL, this.anonymousId);
+          else await this.writeKey(KEY_INSTALL, this.anonymousId);
         }
         if (this.session) this.session = { ...this.session, anonymousId: this.anonymousId };
-        const shots = await this.storage.getItem(KEY_SHOTS);
+        const shots = await this.readKey(KEY_SHOTS);
         if (shots) for (const k of JSON.parse(shots) as string[]) this.shots.add(k);
-        const raw = await this.storage.getItem(KEY_QUEUE);
+        // A queue saved under an earlier name is moved to the current one.
+        const raw = await this.readKey(KEY_QUEUE, true);
         // After an opt-out nothing unsent is kept, even if it was read before the opt-out saved.
         if (raw && this.consent !== 'denied') {
           const parsed = JSON.parse(raw) as { queue?: QueuedEvent[]; sessions?: SessionInfo[] };
           for (const s of parsed.sessions ?? []) this.sessions.set(s.id, s);
           this.queue = (parsed.queue ?? []).filter((e) => this.sessions.has(e.sessionId));
+        } else if (raw && this.consent === 'denied') {
+          await this.removeKey(KEY_QUEUE);
         }
       } catch (err) {
         this.log('could not restore saved state', err);
@@ -270,8 +286,8 @@ export class RecapCore {
     this.consentChoices++;
     this.consent = 'granted';
     if (wasDenied && this.session) this.restartSession();
-    await this.storage?.setItem(KEY_INSTALL, this.anonymousId);
-    await this.storage?.setItem(KEY_CONSENT, 'granted');
+    await this.writeKey(KEY_INSTALL, this.anonymousId);
+    await this.writeConsent('granted');
   }
 
   /** Stops recording and deletes anything not yet uploaded. */
@@ -284,8 +300,8 @@ export class RecapCore {
     // Forget the install id too, so a later opt-in can't be linked to earlier sessions.
     this.anonymousId = this.newId();
     if (this.session) this.session = { ...this.session, anonymousId: this.anonymousId };
-    await this.storage?.removeItem(KEY_INSTALL);
-    await this.storage?.setItem(KEY_CONSENT, 'denied');
+    await this.removeKey(KEY_INSTALL); // under every name, so an earlier one doesn't bring it back
+    await this.writeConsent('denied');
     await this.persist();
   }
 
@@ -550,7 +566,7 @@ export class RecapCore {
       });
       this.shots.add(key);
       this.log(`screenshot of ${name} saved`);
-      await this.storage?.setItem(KEY_SHOTS, JSON.stringify([...this.shots].slice(-500)));
+      await this.writeKey(KEY_SHOTS, JSON.stringify([...this.shots].slice(-500)));
     } catch (err) {
       this.log(`screenshot of ${name} failed`, err);
     } finally {
@@ -729,7 +745,7 @@ export class RecapCore {
       if (this.weakIdsWarned || !this.config?.debug) return;
       this.weakIdsWarned = true;
       console.warn(
-        '[Recap] This JavaScript engine has no crypto.randomUUID or crypto.getRandomValues, so session ' +
+        `${LOG} This JavaScript engine has no crypto.randomUUID or crypto.getRandomValues, so session ` +
           'ids fall back to Math.random, which is predictable. Install react-native-get-random-values ' +
           "and add `import 'react-native-get-random-values';` as the first line of your app's entry file.",
       );
@@ -773,17 +789,63 @@ export class RecapCore {
     if (!this.storage) return;
     try {
       this.pruneSessions();
-      await this.storage.setItem(
-        KEY_QUEUE,
-        JSON.stringify({ queue: this.queue, sessions: [...this.sessions.values()] }),
-      );
+      await this.writeKey(KEY_QUEUE, JSON.stringify({ queue: this.queue, sessions: [...this.sessions.values()] }));
     } catch (err) {
       this.log('could not save queue', err);
     }
   }
 
   private log(...args: unknown[]): void {
-    if (this.config?.debug) console.log('[Recap]', ...args);
+    if (this.config?.debug) console.log(LOG, ...args);
+  }
+
+  // ---------------------------------------------------------------- storage keys
+
+  /**
+   * A saved value under the current name, or else under an earlier one, which is then copied to the
+   * current name (and, with `move`, removed from the earlier one).
+   */
+  private async readKey(suffix: string, move = false): Promise<string | null> {
+    if (!this.storage) return null;
+    const [current, ...older] = keysFor(suffix);
+    const v = await this.storage.getItem(current!);
+    if (v !== null) return v;
+    for (const k of older) {
+      const old = await this.storage.getItem(k);
+      if (old === null) continue;
+      await this.storage.setItem(current!, old);
+      if (move) await this.storage.removeItem(k);
+      return old;
+    }
+    return null;
+  }
+
+  private async writeKey(suffix: string, value: string): Promise<void> {
+    await this.storage?.setItem(keysFor(suffix)[0]!, value);
+  }
+
+  /** Remove under every name, so nothing saved under an earlier one comes back. */
+  private async removeKey(suffix: string): Promise<void> {
+    if (!this.storage) return;
+    for (const k of keysFor(suffix)) await this.storage.removeItem(k);
+  }
+
+  /** The saved consent choice. "denied" under any name wins, so an opt-out is never lost to a rename. */
+  private async readConsent(): Promise<ConsentState> {
+    if (!this.storage) return 'unknown';
+    let granted = false;
+    for (const k of keysFor(KEY_CONSENT)) {
+      const v = await this.storage.getItem(k);
+      if (v === 'denied') return 'denied';
+      if (v === 'granted') granted = true;
+    }
+    return granted ? 'granted' : 'unknown';
+  }
+
+  /** Save the consent choice under every name, so an app that goes back to an older SDK still sees it. */
+  private async writeConsent(value: 'granted' | 'denied'): Promise<void> {
+    if (!this.storage) return;
+    for (const k of keysFor(KEY_CONSENT)) await this.storage.setItem(k, value);
   }
 }
 

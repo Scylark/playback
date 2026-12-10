@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
+import { BRAND } from './src/brand';
 
 // Separate build config for the React wrapper sub-export (recap-ux/react).
 // Produces dist/recap-react.esm.js and dist/recap-react.cjs.js.
@@ -8,7 +9,7 @@ export default defineConfig({
   build: {
     lib: {
       entry: resolve(__dirname, 'src/react.tsx'),
-      name: 'RecapReact',
+      name: `${BRAND.global}React`,
       formats: ['es', 'cjs'],
       fileName: (format) => (format === 'es' ? 'react.esm.js' : 'react.cjs.js'),
     },
@@ -20,11 +21,11 @@ export default defineConfig({
       external: ['react', 'react-dom', './index.js'],
       output: {
         exports: 'named',
-        paths: { './index.js': 'recap-ux' },
+        paths: { './index.js': BRAND.package },
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
-          'recap-ux': 'Recap',
+          [BRAND.package]: BRAND.global,
         },
       },
     },

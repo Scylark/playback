@@ -24,11 +24,16 @@ import { pauseScrollCapture, resumeScrollCapture } from '../capture/scroll.js';
 import { buildTimelineHTML, TIMELINE_STYLES } from './timeline-view.js';
 import { escapeHtml } from './escape.js';
 import { eventsInVisit, generateTimeline, visitWindowMs } from '../analysis/timeline.js';
+import { LOG, SLUGS } from '../names.js';
+import { BRAND } from '../brand.js';
+import { readKey, writeKey } from '../storage/keys.js';
 
-const PREFIX = 'recap-panel';
-const PARTICIPANT_GUIDANCE_METRICS_KEY = 'recap-participant-guidance-metrics';
-const PARTICIPANT_GUIDANCE_EVENT = 'recap:participant-guidance';
-const RECAP_DOCS_URL = 'https://www.recap-ux.com';
+const PREFIX = `${BRAND.slug}-panel`;
+/** localStorage key, as a suffix of the name: recap-participant-guidance-metrics. */
+const PARTICIPANT_GUIDANCE_METRICS_KEY = 'participant-guidance-metrics';
+/** The event a page can listen for, under every name: recap:participant-guidance. */
+const PARTICIPANT_GUIDANCE_EVENTS = SLUGS.map((s) => `${s}:participant-guidance`);
+const RECAP_DOCS_URL = BRAND.homeUrl;
 
 type ParticipantGuidanceAction =
   | 'tooltip_opened'
@@ -611,19 +616,11 @@ let _moreFormatsExpanded = false;
 let _minimised = false;
 
 function readStorage(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return readKey('local', key);
 }
 
 function writeStorage(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // ignore storage failures in private browsing modes
-  }
+  writeKey('local', key, value); // storage failures in private browsing modes are ignored
 }
 
 function trackParticipantGuidance(action: ParticipantGuidanceAction): void {
@@ -643,11 +640,13 @@ function trackParticipantGuidance(action: ParticipantGuidanceAction): void {
   metrics[action] += 1;
   writeStorage(PARTICIPANT_GUIDANCE_METRICS_KEY, JSON.stringify(metrics));
 
-  window.dispatchEvent(
-    new CustomEvent(PARTICIPANT_GUIDANCE_EVENT, {
-      detail: { action, metrics, timestamp: Date.now() },
-    })
-  );
+  for (const name of PARTICIPANT_GUIDANCE_EVENTS) {
+    window.dispatchEvent(
+      new CustomEvent(name, {
+        detail: { action, metrics, timestamp: Date.now() },
+      })
+    );
+  }
 }
 
 function openParticipantTab(): void {
@@ -801,8 +800,8 @@ export async function openPanel(): Promise<void> {
   // Build panel DOM
   _panelRoot = document.createElement('div');
   _panelRoot.className = `${PREFIX}-root`;
-  _panelRoot.setAttribute('data-recap-panel', 'true');
-  _panelRoot.setAttribute('data-recap-private', '');
+  _panelRoot.setAttribute(`data-${BRAND.slug}-panel`, 'true');
+  _panelRoot.setAttribute(`data-${BRAND.slug}-private`, '');
 
   render(_panelRoot, _sessions);
   document.body.appendChild(_panelRoot);
@@ -894,7 +893,7 @@ function render(
   root.classList.toggle(`${PREFIX}-minimised`, _minimised);
   root.innerHTML = `
     <div class="${PREFIX}-header">
-      <span class="${PREFIX}-title"><span class="${PREFIX}-title-icon">${LOGO_MARK}</span>Recap</span>
+      <span class="${PREFIX}-title"><span class="${PREFIX}-title-icon">${LOGO_MARK}</span>${escapeHtml(BRAND.name)}</span>
       <div style="display:flex;align-items:center;gap:4px;">
         <button class="${PREFIX}-minimise" id="${PREFIX}-btn-minimise" aria-label="${_minimised ? 'Expand panel' : 'Minimise panel'}">${_minimised ? ICONS.expand : ICONS.minimise}</button>
         <button class="${PREFIX}-close" aria-label="Close panel">${ICONS.close}</button>
@@ -925,7 +924,7 @@ function render(
                      class="${PREFIX}-docs-link-btn"
                      id="${PREFIX}-btn-docs-link"
                      type="button"
-                     aria-label="Open Recap UX docs"
+                     aria-label="Open ${escapeHtml(BRAND.name)} docs"
                    >Help</button>
                  </div>
                  <select class="${PREFIX}-select" id="${PREFIX}-session-select">
@@ -1182,7 +1181,7 @@ function bindEvents(root: HTMLDivElement): void {
   root
     .querySelector<HTMLButtonElement>(`#${PREFIX}-btn-clear`)
     ?.addEventListener('click', async () => {
-      if (!confirm('Clear all Recap session data? This cannot be undone.')) return;
+      if (!confirm(`Clear all ${BRAND.name} session data? This cannot be undone.`)) return;
       try {
         await clearAllSessions();
         clearBuffer();
@@ -1194,7 +1193,7 @@ function bindEvents(root: HTMLDivElement): void {
         render(root, _sessions);
         showToast('All session data cleared.');
       } catch (err) {
-        console.error('[Recap] Clear error:', err);
+        console.error(`${LOG} Clear error:`, err);
       }
     });
 }

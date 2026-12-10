@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { BRAND } from '../../src/brand.js';
 
 vi.mock('../../src/storage/idb.js', () => ({
   getAllSessions: vi.fn(async () => [
@@ -115,6 +116,6 @@ describe('participant guidance in panel', () => {
     await openPanel();
     (document.querySelector('#recap-panel-btn-docs-link') as HTMLButtonElement).click();
 
-    expect(openSpy).toHaveBeenCalledWith('https://www.recap-ux.com', '_blank', 'noopener,noreferrer');
+    expect(openSpy).toHaveBeenCalledWith(BRAND.homeUrl, '_blank', 'noopener,noreferrer');
   });
 });

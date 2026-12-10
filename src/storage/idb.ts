@@ -1,8 +1,14 @@
 // IndexedDB thin wrapper — one object store, indexes by sessionId/timestamp/type.
 
 import type { AnyEvent } from '../types.js';
+import { LOG } from '../names.js';
 
+// The local copy's database keeps its first name across renames, like the database's recap_*
+// tables: a new name would hide what this browser already kept (IndexedDB has no rename), and sites
+// that delete it by name (a settings switch) would miss it. Nobody sees it outside developer tools.
+// rename:keep-start
 const DB_NAME = 'recap-sessions';
+// rename:keep-end
 const DB_VERSION = 1;
 const STORE_NAME = 'events';
 const RETENTION_DAYS = 30;
@@ -55,7 +61,7 @@ async function getDB(): Promise<IDBDatabase | null> {
       })
       .catch(() => {
         _unavailable = true;
-        console.warn('[Recap] IndexedDB unavailable — events stored in memory only');
+        console.warn(`${LOG} IndexedDB unavailable — events stored in memory only`);
         return null;
       })
       .finally(() => {

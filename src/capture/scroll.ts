@@ -3,6 +3,11 @@
 import type { ScrollEvent } from '../types.js';
 import { getSessionId, getTimestamp } from './session.js';
 import { pageName, isExcluded } from '../privacy/sanitize.js';
+import { LOG } from '../names.js';
+import { BRAND } from '../brand.js';
+
+/** Marks the invisible elements that report scroll milestones: data-recap-sentinel. */
+const SENTINEL_ATTR = `data-${BRAND.slug}-sentinel`;
 
 type ScrollHandler = (event: ScrollEvent) => void;
 
@@ -59,7 +64,7 @@ function emitScroll(depth: number): void {
   try {
     _handler(event);
   } catch (err) {
-    console.error('[Recap] Scroll event error:', err);
+    console.error(`${LOG} Scroll event error:`, err);
   }
 }
 
@@ -74,7 +79,7 @@ function createSentinels(): void {
   _sentinels = MILESTONES.map((pct) => {
     const el = document.createElement('div');
     el.setAttribute('aria-hidden', 'true');
-    el.setAttribute('data-recap-sentinel', String(pct));
+    el.setAttribute(SENTINEL_ATTR, String(pct));
     Object.assign(el.style, {
       position: 'absolute',
       height: '1px',
@@ -114,7 +119,7 @@ function setupObserver(): void {
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const pct = Number(entry.target.getAttribute('data-recap-sentinel'));
+        const pct = Number(entry.target.getAttribute(SENTINEL_ATTR));
         // Only count a milestone the user has actually reached right now. After an SPA
         // navigation the old scroll position can still be in effect when the observer
         // fires, and that would credit the new visit with depth it never scrolled to.
@@ -145,7 +150,7 @@ function startContinuousTracking(): void {
             emitScroll(depth);
           }
         } catch (err) {
-          console.error('[Recap] rAF scroll error:', err);
+          console.error(`${LOG} rAF scroll error:`, err);
         }
         ticking = false;
       });
@@ -165,7 +170,7 @@ function onResize(): void {
     try {
       recalculateSentinelPositions();
     } catch (err) {
-      console.error('[Recap] Resize recalculate error:', err);
+      console.error(`${LOG} Resize recalculate error:`, err);
     }
   }, 500);
 }
@@ -188,7 +193,7 @@ export function initScrollCapture(handler: ScrollHandler, stripQuery = true): ()
         createSentinels();
         setupObserver();
       } catch (err) {
-        console.error('[Recap] Scroll sentinel setup error:', err);
+        console.error(`${LOG} Scroll sentinel setup error:`, err);
       }
     }, 0);
   };
@@ -234,7 +239,7 @@ export function refreshScrollCapture(): void {
       createSentinels();
       setupObserver();
     } catch (err) {
-      console.error('[Recap] refreshScrollCapture error:', err);
+      console.error(`${LOG} refreshScrollCapture error:`, err);
     }
   }, 0);
 }

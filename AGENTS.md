@@ -4,6 +4,8 @@ You are a coding agent (Claude Code, Cursor, Codex, Copilot or similar) and a de
 add Recap to their app. This file tells you everything you need. Follow it in order, ask the developer the
 questions marked **Ask**, and do not skip the privacy steps.
 
+<!-- rename:note -->
+
 ## What Recap is
 
 Recap is free, open-source (MIT) session analytics for mobile apps. It records which screens people visit,
@@ -317,8 +319,8 @@ option table.
      data-exclude-paths="/account,/admin"
      data-recordings="true"></script>
    ```
-   With a bundler: `npm install github:Scylark/recap#v1.4.0` (it installs as `recap-ux` and brings `rrweb@2.2.2`;
-   `npm install recap-ux` from the registry is an older, browser-only release) and call, once at start-up,
+   With a bundler: `npm install github:Scylark/recap#v1.4.0` (it installs as `recap-ux` and brings `rrweb@2.2.2`<!-- rename:drop -->; `npm install recap-ux` from the registry is an older, browser-only release<!-- /rename:drop -->)
+   and call, once at start-up,
    `Recap.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate, excludePaths } })`
    with `import { record } from 'rrweb'`. Importing the module starts nothing until `init()`.
    Once sessions go to the dashboard, the researcher panel, its shortcut and three-finger hold are off for

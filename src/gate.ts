@@ -1,6 +1,9 @@
 // The live-site gate: the checks that decide whether Recap runs on a page at all. Recap.init()
 // puts them together (src/index.ts); this file only holds the pieces, so each can be tested alone.
 
+import { LOG, SLUGS } from './names.js';
+import { readKey, removeKey, writeKey } from './storage/keys.js';
+
 /** Why Recap is or isn't running on this page. See Recap.status(). */
 export type RecapStatusReason =
   /** Started and capturing. */
@@ -42,10 +45,12 @@ export interface RecapStatus {
  * A tester's switch for this tab, from `?recap=` in the address and remembered in sessionStorage:
  * `'on'` runs here whatever `hosts` says, with debug logging; `'record'` is the same and also
  * records this tab's page; `'off'` stops Recap in this tab; `?recap=auto` clears the switch.
+ * The parameter is read under every name the product has had (src/brand.ts), current first.
  */
 export type TabSwitch = 'on' | 'record' | 'off' | null;
 
-const KEY_SWITCH = 'recap-switch';
+/** sessionStorage key, as a suffix of the name: recap-switch. */
+const KEY_SWITCH = 'switch';
 
 function isSwitch(v: unknown): v is 'on' | 'record' | 'off' {
   return v === 'on' || v === 'record' || v === 'off';
@@ -55,33 +60,25 @@ function isSwitch(v: unknown): v is 'on' | 'record' | 'off' {
 export function readTabSwitch(search: string): TabSwitch {
   let asked: string | null = null;
   try {
-    asked = new URLSearchParams(search).get('recap');
+    const params = new URLSearchParams(search);
+    for (const name of SLUGS) {
+      asked = params.get(name);
+      if (asked !== null) break;
+    }
   } catch {
     asked = null;
   }
   const v = asked?.trim().toLowerCase();
   if (isSwitch(v)) {
-    try {
-      sessionStorage.setItem(KEY_SWITCH, v);
-    } catch {
-      // storage blocked: the switch holds for this page only
-    }
+    writeKey('session', KEY_SWITCH, v); // if storage is blocked, the switch holds for this page only
     return v;
   }
   if (v === 'auto') {
-    try {
-      sessionStorage.removeItem(KEY_SWITCH);
-    } catch {
-      // nothing was kept
-    }
+    removeKey('session', KEY_SWITCH);
     return null;
   }
-  try {
-    const saved = sessionStorage.getItem(KEY_SWITCH);
-    return isSwitch(saved) ? saved : null;
-  } catch {
-    return null;
-  }
+  const saved = readKey('session', KEY_SWITCH);
+  return isSwitch(saved) ? saved : null;
 }
 
 // --- hosts ---
@@ -181,7 +178,7 @@ export function secretKeyKind(key: unknown): 'service_role' | 'sb_secret' | null
 export function secretKeyMessage(kind: 'service_role' | 'sb_secret'): string {
   const name = kind === 'service_role' ? 'the service_role key' : 'a secret key (sb_secret_…)';
   return (
-    `[Recap] Not starting: the Supabase key given is ${name}. It gives full access to your database ` +
+    `${LOG} Not starting: the Supabase key given is ${name}. It gives full access to your database ` +
     'and must never be in a web page, so Recap sends nothing. Use the anon or publishable key ' +
     '(Supabase: Project Settings, API keys), and rotate this secret key now: anyone who loaded the page can read it.'
   );

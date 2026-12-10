@@ -1,5 +1,7 @@
 // Privacy sanitization — URL stripping, element masking, PII guards.
 
+import { LOG, markerSelectors } from '../names.js';
+
 /**
  * Strip query params and hash from a URL (they often contain tokens/PII).
  * Returns pathname only.
@@ -38,17 +40,19 @@ export function sanitizeHref(rawUrl: string, stripQuery = true): string {
 /**
  * The privacy marker: elements (and everything inside them) that are never tracked. No taps are
  * counted there, they are left out of recordings, and on <html> or <body> scroll depth stops too.
- * `data-recap-private` and `class="recap-private"` are the documented names; `data-ut-no-track`
- * and `ut-block` are older names that keep working. (The script tag's own `data-recap`
- * attribute is a different attribute and marks nothing.)
+ * `data-recap-private` and `class="recap-private"` are the documented names; the same markers
+ * under the product's earlier names (src/brand.ts), `data-ut-no-track` and `ut-block` are older
+ * names that keep working. (The script tag's own `data-recap` attribute is a different attribute
+ * and marks nothing.)
  */
-export const EXCLUDE_SELECTOR = '[data-recap-private], .recap-private, [data-ut-no-track], .ut-block';
+export const EXCLUDE_SELECTOR = [...markerSelectors('private'), '[data-ut-no-track]', '.ut-block'].join(', ');
 
 /**
  * Text that is never used: not in tap labels or headings, and replaced with * in recordings.
- * `data-recap-mask` and `class="recap-mask"` are the documented names; `ut-mask` keeps working.
+ * `data-recap-mask` and `class="recap-mask"` are the documented names; the same markers under the
+ * product's earlier names and `ut-mask` keep working.
  */
-export const MASK_SELECTOR = '[data-recap-mask], .recap-mask, .ut-mask';
+export const MASK_SELECTOR = [...markerSelectors('mask'), '.ut-mask'].join(', ');
 
 /**
  * Return true if an element should be completely excluded from tracking: it, or an element around
@@ -204,7 +208,7 @@ export function pageName(rawUrl: string, stripQuery = true): string {
     const named = _screenNamer(path);
     return typeof named === 'string' && named.trim() ? named.trim() : path;
   } catch (err) {
-    console.error('[Recap] screenName threw; using the path:', err);
+    console.error(`${LOG} screenName threw; using the path:`, err);
     return path;
   }
 }

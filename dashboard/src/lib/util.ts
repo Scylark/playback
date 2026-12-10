@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SLUGS } from './brand';
 
 export function formatDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec));
@@ -122,9 +123,23 @@ export function useKeyedAsync<T>(fn: () => Promise<T>, deps: unknown[]): { data:
   return { data: fresh ? state.data : null, error: fresh ? state.error : null, loading: !fresh, reload: () => setTick((t) => t + 1) };
 }
 
+/** A dashboard setting's key under the current name, then the earlier ones: recap:<key>. */
+function prefKeys(key: string): string[] {
+  return SLUGS.map((s) => `${s}:${key}`);
+}
+
+/** The first value saved under any of the names, current first. */
+function readFrom(store: Storage, key: string): string | null {
+  for (const k of prefKeys(key)) {
+    const v = store.getItem(k);
+    if (v !== null) return v;
+  }
+  return null;
+}
+
 export function readPref(key: string, fallback: string): string {
   try {
-    return localStorage.getItem(`recap:${key}`) ?? fallback;
+    return readFrom(localStorage, key) ?? fallback;
   } catch {
     return fallback;
   }
@@ -132,7 +147,7 @@ export function readPref(key: string, fallback: string): string {
 
 export function writePref(key: string, value: string): void {
   try {
-    localStorage.setItem(`recap:${key}`, value);
+    localStorage.setItem(prefKeys(key)[0]!, value);
   } catch {
     /* private mode */
   }
@@ -141,7 +156,7 @@ export function writePref(key: string, value: string): void {
 /** A setting kept only while this tab is open (sessionStorage), so a fresh visit starts from the default. */
 export function readTabPref(key: string): string | null {
   try {
-    return sessionStorage.getItem(`recap:${key}`);
+    return readFrom(sessionStorage, key);
   } catch {
     return null;
   }
@@ -149,7 +164,7 @@ export function readTabPref(key: string): string | null {
 
 export function writeTabPref(key: string, value: string): void {
   try {
-    sessionStorage.setItem(`recap:${key}`, value);
+    sessionStorage.setItem(prefKeys(key)[0]!, value);
   } catch {
     /* private mode */
   }

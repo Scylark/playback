@@ -50,17 +50,7 @@
     "open-source"
   ],
   "license": "MIT",
-  "author": "Tony Craig and James Vickers",
-  "contributors": [
-    {
-      "name": "Tony Craig",
-      "url": "https://github.com/colourandcode1"
-    },
-    {
-      "name": "James Vickers",
-      "url": "https://manual-focus.co.uk"
-    }
-  ],
+  "author": "James Vickers (https://manual-focus.co.uk)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Scylark/recap.git"

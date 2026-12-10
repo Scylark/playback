@@ -4,15 +4,18 @@ import { deleteSessions, listSessions } from '../lib/data';
 import { pageState, toggle, togglePage } from '../lib/selection';
 import { formatDateTime, formatDuration, go, sessionSeconds, useAsync } from '../lib/util';
 import { Empty } from './Overview';
+import { SLUGS } from '../lib/brand';
 
 const PAGE = 50;
-const ORDER_KEY = 'recap-sessions-order';
+/** The saved order's key under the current name, then the earlier ones: recap-sessions-order. */
+const ORDER_KEYS = SLUGS.map((s) => `${s}-sessions-order`);
 
 type Order = 'recordings' | 'newest';
 
 function savedOrder(): Order {
   try {
-    return localStorage.getItem(ORDER_KEY) === 'newest' ? 'newest' : 'recordings';
+    const saved = ORDER_KEYS.map((k) => localStorage.getItem(k)).find((v) => v !== null);
+    return saved === 'newest' ? 'newest' : 'recordings';
   } catch {
     return 'recordings';
   }
@@ -110,7 +113,7 @@ export function Sessions({
     setOrder(next);
     setPage(0);
     try {
-      localStorage.setItem(ORDER_KEY, next);
+      localStorage.setItem(ORDER_KEYS[0]!, next);
     } catch {
       // Not saved for next time; the list still changes.
     }

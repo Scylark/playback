@@ -5,8 +5,9 @@ import type { AnyEvent } from '../types.js';
 import { generateTimeline, type PageVisit, type PageVisitTag } from '../analysis/timeline.js';
 import { getSessionId } from '../capture/session.js';
 import { escapeHtml } from './escape.js';
+import { BRAND } from '../brand.js';
 
-const PREFIX = 'recap-panel';
+const PREFIX = `${BRAND.slug}-panel`;
 
 // Tag display config: label text, bg colour, text colour.
 // Neutral tags reuse the panel's --secondary/--muted-foreground badge look;

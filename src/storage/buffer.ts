@@ -1,6 +1,7 @@
 // In-memory event buffer with auto-flush logic.
 
 import type { AnyEvent } from '../types.js';
+import { LOG } from '../names.js';
 
 type FlushTarget = (events: AnyEvent[]) => Promise<void>;
 
@@ -28,7 +29,7 @@ export async function flush(): Promise<void> {
   } catch (err) {
     // Put events back on failure (prepend so order is maintained)
     _buffer.unshift(...batch);
-    console.error('[Recap] Buffer flush error:', err);
+    console.error(`${LOG} Buffer flush error:`, err);
   } finally {
     _isFlushing = false;
   }

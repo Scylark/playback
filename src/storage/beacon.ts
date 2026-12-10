@@ -1,6 +1,7 @@
 // Optional remote transport via navigator.sendBeacon().
 
 import type { AnyEvent } from '../types.js';
+import { LOG } from '../names.js';
 
 let _endpoint: string | null = null;
 
@@ -25,7 +26,7 @@ export async function sendBeaconBatch(events: AnyEvent[]): Promise<void> {
       });
     }
   } catch (err) {
-    console.error('[Recap] Beacon send error:', err);
+    console.error(`${LOG} Beacon send error:`, err);
   }
 }
 

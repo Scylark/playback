@@ -1,5 +1,7 @@
 // Pure helpers for the Install page (no React, no Supabase), so they can be unit tested.
 
+import { BRAND } from './brand';
+
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
 export const RECAP_WEB = {
   version: '1.4.0',
@@ -75,7 +77,7 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 /** The script tag to paste into every page's <head>. */
 export function scriptTag(o: WebInstall, url: string, key: string): string {
   const lines = [
-    `<script defer data-recap`,
+    `<script defer data-${BRAND.slug}`,
     `  src="${RECAP_WEB.src}"`,
     `  integrity="${RECAP_WEB.integrity}" crossorigin="anonymous"`,
     `  data-app-id="${attr(cleanAppId(o.appId) || 'my-site')}"`,

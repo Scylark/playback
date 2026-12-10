@@ -1,8 +1,10 @@
 // Export utilities — JSON download, CSV, clipboard.
 
 import type { AnyEvent, ClickEvent, ScrollEvent, NavigationEvent } from '../types.js';
+import { LOG } from '../names.js';
+import { BRAND } from '../brand.js';
 
-const DEFAULT_DOWNLOAD_PREFIX = 'recap-export';
+const DEFAULT_DOWNLOAD_PREFIX = `${BRAND.slug}-export`;
 const FALLBACK_DOWNLOAD_EXT = 'txt';
 
 function sanitizeFilenamePart(value: string): string {
@@ -34,7 +36,7 @@ function triggerDownload(dataUrl: string, filename: string): boolean {
     document.body.removeChild(anchor);
     return true;
   } catch (err) {
-    console.error('[Recap] Download failed:', err);
+    console.error(`${LOG} Download failed:`, err);
     if (anchor.parentElement) anchor.parentElement.removeChild(anchor);
     return false;
   }
@@ -54,7 +56,7 @@ export function downloadBlob(blob: Blob, filename: string): boolean {
     anchor.click();
     return true;
   } catch (err) {
-    console.error('[Recap] Download failed:', err);
+    console.error(`${LOG} Download failed:`, err);
     return false;
   } finally {
     setTimeout(() => {
@@ -86,7 +88,7 @@ export function exportJSON(events: AnyEvent[], sessionName?: string): boolean {
     sessionName,
     events,
   };
-  const name = sessionName ? `recap-${sessionName}` : 'recap-session';
+  const name = sessionName ? `${BRAND.slug}-${sessionName}` : `${BRAND.slug}-session`;
   return triggerDownload(
     `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(payload, null, 2))}`,
     buildFilename(name, 'json')
@@ -163,7 +165,7 @@ export function exportCSV(events: AnyEvent[], sessionName?: string): boolean {
     .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
     .join('\n');
 
-  const name = sessionName ? `recap-${sessionName}` : 'recap-session';
+  const name = sessionName ? `${BRAND.slug}-${sessionName}` : `${BRAND.slug}-session`;
   return triggerDownload(
     `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`,
     buildFilename(name, 'csv')
@@ -176,7 +178,7 @@ export async function copyToClipboard(events: AnyEvent[]): Promise<void> {
 }
 
 export function exportSummaryJSON(summary: object, sessionName?: string): boolean {
-  const name = sessionName ? `recap-ai-${sessionName}` : 'recap-ai-summary';
+  const name = sessionName ? `${BRAND.slug}-ai-${sessionName}` : `${BRAND.slug}-ai-summary`;
   return triggerDownload(
     `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(summary, null, 2))}`,
     buildFilename(name, 'json')

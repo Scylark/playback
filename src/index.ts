@@ -37,12 +37,18 @@ import {
   type TabSwitch,
 } from './gate.js';
 import { watchShopifyConsent } from './shopify.js';
+import { LOG } from './names.js';
+import { BRAND } from './brand.js';
+import { consentKeys, readConsent, writeConsent, type ConsentChoice } from './storage/keys.js';
 
 // --- State ---
 
-/** The visitor's choice, kept in this browser: 'granted' after optIn(), 'denied' after optOut(). */
-const KEY_CONSENT = 'recap-consent';
-type Consent = 'granted' | 'denied' | 'unknown';
+/**
+ * The visitor's choice, kept in this browser under recap-consent: 'granted' after optIn(), 'denied'
+ * after optOut(). Saved under every name the product has had, and 'denied' under any of them wins
+ * (src/storage/keys.ts), so an opt-out made before a rename still holds.
+ */
+type Consent = ConsentChoice;
 
 /** init() has been called, so the settings are known. */
 let _initialized = false;
@@ -80,14 +86,7 @@ let _shopifyAllowed: boolean | null = null;
 let _shopifyStop: (() => void) | null = null;
 
 function consent(): Consent {
-  if (_consent === null) {
-    try {
-      const saved = localStorage.getItem(KEY_CONSENT);
-      _consent = saved === 'granted' || saved === 'denied' ? saved : 'unknown';
-    } catch {
-      _consent = 'unknown';
-    }
-  }
+  if (_consent === null) _consent = readConsent();
   return _consent;
 }
 
@@ -111,11 +110,7 @@ setSessionKeeping(mayKeep);
 
 function saveConsent(value: 'granted' | 'denied'): void {
   _consent = value;
-  try {
-    localStorage.setItem(KEY_CONSENT, value);
-  } catch {
-    // Storage blocked: the choice holds for this page only.
-  }
+  writeConsent(value); // if storage is blocked, the choice holds for this page only
 }
 
 // --- The live-site gate ---
@@ -187,22 +182,22 @@ function currentStatus(): RecapStatus {
 function explain(reason: RecapStatusReason): string {
   switch (reason) {
     case 'switched-off':
-      return '?recap=off is set for this tab; open the page with ?recap=auto to clear it';
+      return `?${BRAND.slug}=off is set for this tab; open the page with ?${BRAND.slug}=auto to clear it`;
     case 'in-frame':
       return 'the page is inside an iframe; set allowInFrames: true to run there';
     case 'secret-key':
       return 'the Supabase key is a secret key; use the anon or publishable key';
     case 'host-not-listed':
-      return `${location.hostname} is not in hosts; add ?recap=on to the address to test here`;
+      return `${location.hostname} is not in hosts; add ?${BRAND.slug}=on to the address to test here`;
     case 'excluded-path':
       return `${location.pathname} matches excludePaths`;
     case 'gpc':
       return 'this browser sends Global Privacy Control (respectGPC)';
     case 'opted-out':
-      return 'Recap.optOut() was called in this browser; Recap.optIn() undoes it';
+      return `${BRAND.global}.optOut() was called in this browser; ${BRAND.global}.optIn() undoes it`;
     case 'consent-needed':
       return _config.requireConsent && consent() !== 'granted'
-        ? 'requireConsent is on and Recap.optIn() has not been called'
+        ? `requireConsent is on and ${BRAND.global}.optIn() has not been called`
         : _shopifyAllowed === false
           ? "shopifyConsent is on and the store's cookie banner doesn't allow analytics for this visitor"
           : "shopifyConsent is on and Shopify's Customer Privacy API hasn't answered yet";
@@ -218,9 +213,9 @@ function reportStatus(): void {
   if (reason === _loggedReason) return;
   _loggedReason = reason;
   if (reason === 'running') {
-    console.log(`[Recap] running: ${connected() ? 'sending sessions to the dashboard' : 'keeping data in this browser'}`);
+    console.log(`${LOG} running: ${connected() ? 'sending sessions to the dashboard' : 'keeping data in this browser'}`);
   } else {
-    console.log(`[Recap] not running: ${reason} (${explain(reason)})`);
+    console.log(`${LOG} not running: ${reason} (${explain(reason)})`);
   }
 }
 
@@ -257,7 +252,7 @@ function capture(e: AnyEvent): void {
 function newSession(onPage: boolean): void {
   const old = _remote;
   if (!old) return;
-  if (debugOn()) console.log(`[Recap] session ${old.getSessionId()} ended after a pause; starting a new one`);
+  if (debugOn()) console.log(`${LOG} session ${old.getSessionId()} ended after a pause; starting a new one`);
   // It keeps sending what it still holds (the network may have been down), under its own session id.
   old.retire();
   _retired = _retired.filter((s) => s.draining()).concat(old);
@@ -315,7 +310,7 @@ function connectIfAllowed(): void {
     for (const e of _early) sink.handle(e);
     _early = [];
   } catch (err) {
-    console.error('[Recap] Could not connect:', err);
+    console.error(`${LOG} Could not connect:`, err);
   }
 }
 
@@ -348,7 +343,7 @@ export const Recap = {
     // API already), later, or change while the page is open.
     if (_capturing && _config.shopifyConsent === true && !_shopifyStop) {
       _shopifyStop = watchShopifyConsent(onShopifyConsent, (m) => {
-        if (debugOn()) console.log(`[Recap] ${m}`);
+        if (debugOn()) console.log(`${LOG} ${m}`);
       });
     }
     reportStatus();
@@ -528,7 +523,7 @@ function onShopifyConsent(ok: boolean): void {
  * made in one tab stops this one too (and it doesn't recreate what that tab deleted).
  */
 function onConsentChangedElsewhere(e: StorageEvent): void {
-  if (e.key !== KEY_CONSENT && e.key !== null) return; // null: storage cleared
+  if (e.key !== null && !consentKeys().includes(e.key)) return; // null: storage cleared
   const was = _capturing && allowed();
   _consent = null; // read it again
   if (consent() === 'denied') stopAfterOptOut();
