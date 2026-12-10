@@ -1,9 +1,9 @@
 # Security
 
-Recap has no server of its own: sites and apps write straight into the owner's Supabase project, and the
-dashboard is a static site that reads it. This page says what that means, what Recap does about it, and the
+Playback has no server of its own: sites and apps write straight into the owner's Supabase project, and the
+dashboard is a static site that reads it. This page says what that means, what Playback does about it, and the
 few settings an owner should check. Found a problem? Open a private
-[security advisory](https://github.com/Scylark/recap/security/advisories/new) rather than an issue.
+[security advisory](https://github.com/Scylark/playback/security/advisories/new) rather than an issue.
 
 ## How it fits together
 
@@ -24,7 +24,7 @@ shortens it before you paste it into an AI assistant.
 1. **Only ever use the publishable (or anon) key.** Never the secret or `service_role` key, in a site, an app
    or the dashboard. The web library, the React Native SDK and the dashboard's Install page all refuse one.
    If one has been shipped, rotate it in Supabase straight away.
-2. **Keep "Confirm email" on** (Supabase → Authentication → Sign In / Providers → Email). Recap ignores
+2. **Keep "Confirm email" on** (Supabase → Authentication → Sign In / Providers → Email). Playback ignores
    unconfirmed emails, but it's the first line of defence.
 3. **Turn off new sign-ups once your team has signed in** (Authentication → Sign In / Providers → "Allow new
    users to sign up"). Invite later members from Supabase (Authentication → Users → Invite) and add them on
@@ -32,15 +32,15 @@ shortens it before you paste it into an AI assistant.
    reason to let them in.
 4. **Set the Site URL and Redirect URLs** (Authentication → URL Configuration) to the dashboard's address only.
 5. **Leave the storage limits on** (Storage page). They are what stop someone with the public key filling your
-   database: on Supabase's free plan a full database makes the whole project read-only. Recap counts real
+   database: on Supabase's free plan a full database makes the whole project read-only. Playback counts real
    bytes and checks the limit on every upload.
-6. **Use a separate Supabase project for Recap**, so a problem with analytics can never touch your app's data.
+6. **Use a separate Supabase project for Playback**, so a problem with analytics can never touch your app's data.
 7. **If your Supabase project uses a custom domain,** add it to `connect-src` in `dashboard/vercel.json` (or
    `netlify.toml`), or the dashboard can't reach it.
 
 ## What someone with the public key can do
 
-These are limits of a design where anyone can upload, not bugs. Recap keeps their cost bounded.
+These are limits of a design where anyone can upload, not bugs. Playback keeps their cost bounded.
 
 - **Send made-up visits** to any app id, until the daily limit (if you set one) or the storage limits stop
   them. Sampling (`session_sample`, `replay_sample`) is a cost control, not a defence: the sender picks the
@@ -60,9 +60,9 @@ These are limits of a design where anyone can upload, not bugs. Recap keeps thei
   (CSRF) are blanked.
 - Recorded addresses lose their query and hash, including links back to the same page, so reset and sign-in
   tokens in URLs don't reach the database.
-- `data-recap-private` keeps an element out of recordings and taps. If one of your own selectors is invalid,
-  Recap refuses to record rather than silently dropping the markers.
-- The recorder (`recap-rrweb.min.js`) is checked against its hash when Recap loads it from beside itself.
+- `data-playback-private` keeps an element out of recordings and taps. If one of your own selectors is invalid,
+  Playback refuses to record rather than silently dropping the markers.
+- The recorder (`playback-rrweb.min.js`) is checked against its hash when Playback loads it from beside itself.
 
 ## Review history
 

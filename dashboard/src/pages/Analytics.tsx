@@ -710,7 +710,7 @@ function Events({ appId, since, names, selected }: { appId: string; since: strin
         </table>
         {customCount === 0 && (
           <p className="muted small">
-            No custom events yet. Send your own with <code>recap.track('order_completed', {'{'} value: 89 {'}'})</code> and they show up here, ready for
+            No custom events yet. Send your own with <code>playback.track('order_completed', {'{'} value: 89 {'}'})</code> and they show up here, ready for
             trends and funnels.
           </p>
         )}

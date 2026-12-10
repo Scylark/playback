@@ -1,7 +1,7 @@
-# Try Recap on your phone
+# Try Playback on your phone
 
 About 20 minutes. You'll run a small test shop app on your phone, tap around, and watch your own session
-appear in the Recap dashboard. Everything runs on free tiers.
+appear in the Playback dashboard. Everything runs on free tiers.
 
 You need: a phone, a computer on the same Wi-Fi with [Node.js](https://nodejs.org) 20 or newer, and a free
 [Supabase](https://supabase.com) account.
@@ -31,8 +31,8 @@ nothing to publish.
 ## 3. Start the test shop on your computer
 
 ```bash
-git clone https://github.com/Scylark/recap.git
-cd recap
+git clone https://github.com/Scylark/playback.git
+cd playback
 
 cd examples/expo-test-shop
 cp .env.example .env               # then paste your Project URL and anon key into .env
@@ -53,7 +53,7 @@ Try sending the app to the background and coming back. Wait about ten seconds so
 
 ## 5. Open the dashboard
 
-In a second terminal window, from the `recap` folder:
+In a second terminal window, from the `playback` folder:
 
 ```bash
 cd dashboard
@@ -75,7 +75,7 @@ at the tap heatmap, and try **Copy AI summary** into Claude.
 
 ## If something doesn't show up
 
-- In `examples/expo-test-shop/App.js` the SDK runs with `debug: true`. Messages starting `[Recap]` in the
+- In `examples/expo-test-shop/App.js` the SDK runs with `debug: true`. Messages starting `[Playback]` in the
   terminal running `npm start` show each upload or error.
 - "upload failed" usually means the URL or key in `.env` is wrong. Restart `npm start` after fixing it.
 - Signed in but "No access yet"? The email you signed in with must match the one in step 1.3 exactly.

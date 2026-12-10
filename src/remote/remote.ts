@@ -1,9 +1,9 @@
-// Recap remote mode: sends the web tracker's events to your own Supabase project (or any endpoint),
+// Playback remote mode: sends the web tracker's events to your own Supabase project (or any endpoint),
 // in the same format as the React Native SDK, so web sessions sit next to iOS and Android ones in the
-// Recap dashboard. Optional page recordings for replay use rrweb: passed in, already on the page, or
-// loaded on demand from recap-rrweb.min.js for tabs sampled in.
+// Playback dashboard. Optional page recordings for replay use rrweb: passed in, already on the page, or
+// loaded on demand from playback-rrweb.min.js for tabs sampled in.
 //
-// Without `remote` in the config none of this runs and Recap keeps everything in the browser.
+// Without `remote` in the config none of this runs and Playback keeps everything in the browser.
 
 import type { AnyEvent } from '../types.js';
 import { getSessionId } from '../capture/session.js';
@@ -80,9 +80,9 @@ let _defaultRrwebSrc: string | null = null;
 let _defaultRrwebIntegrity: string | null = null;
 
 /**
- * Where to load recap-rrweb.min.js from when recordings.src isn't set, and its subresource
- * integrity hash. The script-tag build sets them to the folder recap.min.js was loaded from and the
- * hash of the recap-rrweb.min.js built with it.
+ * Where to load playback-rrweb.min.js from when recordings.src isn't set, and its subresource
+ * integrity hash. The script-tag build sets them to the folder playback.min.js was loaded from and the
+ * hash of the playback-rrweb.min.js built with it.
  * @internal
  */
 export function setDefaultRrwebSrc(src: string | null, integrity: string | null = null): void {
@@ -124,12 +124,12 @@ export function loadScript(src: string, integrity?: string): Promise<void> {
   return p;
 }
 
-/** window.rrweb.record: rrweb loaded by the page itself (or by an older recap-rrweb.min.js). */
+/** window.rrweb.record: rrweb loaded by the page itself (or by an older playback-rrweb.min.js). */
 function pageRecord(): RrwebRecord | undefined {
   return (globalThis as unknown as { rrweb?: { record?: RrwebRecord } }).rrweb?.record;
 }
 
-/** The recorder recap-rrweb.min.js sets up: window.RecapRrweb.record (or an older build's name for it). */
+/** The recorder playback-rrweb.min.js sets up: window.PlaybackRrweb.record (or an older build's name for it). */
 function ownRecord(): RrwebRecord | undefined {
   const g = globalThis as unknown as Record<string, { record?: RrwebRecord } | undefined>;
   for (const name of RRWEB_GLOBALS) {
@@ -156,25 +156,25 @@ export interface RrwebEvent {
 
 export interface RemoteRecordingOptions {
   /**
-   * rrweb's record function (`import { record } from 'rrweb'`, version 2.2.2). Without it Recap
-   * loads recap-rrweb.min.js from `src` (or uses `window.rrweb.record` with `useGlobalRrweb`).
+   * rrweb's record function (`import { record } from 'rrweb'`, version 2.2.2). Without it Playback
+   * loads playback-rrweb.min.js from `src` (or uses `window.rrweb.record` with `useGlobalRrweb`).
    */
   record?: RrwebRecord;
   /**
-   * Use `window.rrweb.record` when the page already has rrweb, instead of loading Recap's own
+   * Use `window.rrweb.record` when the page already has rrweb, instead of loading Playback's own
    * recorder. Only for an rrweb 2.2.2 you load yourself: another version may not mask the same way.
    * Default false: rrweb already on the page is ignored.
    */
   useGlobalRrweb?: boolean;
   /**
-   * Address of recap-rrweb.min.js (rrweb's recorder as a plain script), loaded only for tabs sampled
+   * Address of playback-rrweb.min.js (rrweb's recorder as a plain script), loaded only for tabs sampled
    * in for recordings and only when `record` isn't given. The script-tag build defaults to the folder
-   * recap.min.js came from; module builds need this or `record`. Script tag: data-recordings-src.
+   * playback.min.js came from; module builds need this or `record`. Script tag: data-recordings-src.
    */
   src?: string;
   /**
    * Subresource integrity hash for `src`, e.g. "sha384-…". The script-tag build checks its own
-   * recap-rrweb.min.js (the one next to recap.min.js) against the hash it was built with; this
+   * playback-rrweb.min.js (the one next to playback.min.js) against the hash it was built with; this
    * replaces that. Script tag: data-recordings-integrity.
    */
   integrity?: string;
@@ -187,14 +187,14 @@ export interface RemoteRecordingOptions {
    */
   canvas?: boolean | number;
   /**
-   * Extra CSS selector for parts of the page never recorded. The privacy marker (`data-recap-private`,
-   * `.recap-private`) always is. If it isn't a valid selector, nothing is recorded (an error says why).
+   * Extra CSS selector for parts of the page never recorded. The privacy marker (`data-playback-private`,
+   * `.playback-private`) always is. If it isn't a valid selector, nothing is recorded (an error says why).
    */
   blockSelector?: string;
   /**
    * Text to replace with `*` in recordings, keeping the layout: `true` for all text on the page, or
    * a CSS selector for the parts to mask (and everything inside them). Text inside the mask marker
-   * (`data-recap-mask`, `.recap-mask`) is always masked, and so is text in contenteditable regions
+   * (`data-playback-mask`, `.playback-mask`) is always masked, and so is text in contenteditable regions
    * and `role="textbox"`. Form fields are always masked, whatever this says. Default: only those.
    * If the selector isn't valid, nothing is recorded (an error says why).
    */
@@ -205,7 +205,7 @@ export interface RemoteRecordingOptions {
    * `/player/42` and `/player.html`) or RegExps, matched like `excludePaths`. Visits, taps, scrolling
    * and custom events there are still sent. In a single-page app the recording pauses on those pages
    * and starts again, from a fresh snapshot, when the app leaves them. For pages that must never be
-   * recorded for privacy, use `data-recap-private` or the top-level `excludePaths` instead. Script
+   * recorded for privacy, use `data-playback-private` or the top-level `excludePaths` instead. Script
    * tag: data-record-exclude-paths.
    */
   excludePaths?: Array<string | RegExp>;
@@ -214,7 +214,7 @@ export interface RemoteRecordingOptions {
 export interface RemoteConfig {
   /** A short name for this site or app, e.g. "my-shop-web". */
   appId: string;
-  /** Send to the Recap tables in your own Supabase project. */
+  /** Send to the Playback tables in your own Supabase project. */
   supabase?: { url: string; anonKey: string };
   /** Or POST batches to any endpoint you run (same body as the mobile SDK's endpoint transport). */
   endpoint?: { url: string; headers?: Record<string, string>; recordingsUrl?: string };
@@ -238,11 +238,11 @@ export interface RemoteConfig {
    * least one minute.
    */
   sessionTimeoutMs?: number;
-  /** Log what Recap is doing to the console. */
+  /** Log what Playback is doing to the console. */
   debug?: boolean;
 }
 
-/** How the web tracker starts a sink in a tab with a test switch (?recap=on or ?recap=record). */
+/** How the web tracker starts a sink in a tab with a test switch (?playback=on or ?playback=record). */
 export interface SinkOptions {
   /** Send this session whatever `sampleRate` says. */
   sampleIn?: boolean;
@@ -260,7 +260,7 @@ interface IngestEvent {
 
 type FetchFn = typeof fetch;
 
-// Storage keys, as suffixes of the name: 'remote-start' is recap-remote-start (src/storage/keys.ts).
+// Storage keys, as suffixes of the name: 'remote-start' is playback-remote-start (src/storage/keys.ts).
 const KEY_START = 'remote-start';
 const KEY_UPLOADED = 'remote-uploaded';
 const KEY_SAMPLED = 'remote-sampled';
@@ -926,7 +926,7 @@ export class RemoteSink {
     }
   }
 
-  /** Start rrweb, loading Recap's recorder first if needed. */
+  /** Start rrweb, loading Playback's recorder first if needed. */
   private loadAndRecord(): void {
     const o = this.recOpts;
     const selectors = this.recSelectors;
@@ -942,11 +942,11 @@ export class RemoteSink {
       if (!src) {
         this.log(
           "recordings are on but rrweb isn't loaded: pass recordings.record (import { record } from 'rrweb'), " +
-            'recordings.src with the address of recap-rrweb.min.js, or useGlobalRrweb: true to use rrweb already on the page',
+            'recordings.src with the address of playback-rrweb.min.js, or useGlobalRrweb: true to use rrweb already on the page',
         );
         return;
       }
-      // Recap's own recorder, next to recap.min.js, is checked against the hash it was built with.
+      // Playback's own recorder, next to playback.min.js, is checked against the hash it was built with.
       const integrity = o.integrity ?? (o.src ? undefined : (_defaultRrwebIntegrity ?? undefined));
       this.log(`loading the recorder from ${src}${integrity ? ' (integrity checked)' : ''}`);
       loadScript(src, integrity).then(
@@ -1045,7 +1045,7 @@ export class RemoteSink {
       if (this.config.debug && n > DOM_SNAPSHOT_WARN_BYTES && n <= DOM_EVENT_MAX_BYTES) {
         console.warn(
           `${LOG} full snapshot is ${(n / 1e6).toFixed(1)} MB, close to the ${DOM_EVENT_MAX_BYTES / 1e6} MB limit: ` +
-            'above it, recordings stop for the session. Mark large parts data-recap-private, or trim inline images and styles.',
+            'above it, recordings stop for the session. Mark large parts data-playback-private, or trim inline images and styles.',
         );
       }
     }

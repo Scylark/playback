@@ -1,5 +1,5 @@
-import type { RecapConfig } from './types.js';
-export interface RecapProps extends RecapConfig {
+import type { PlaybackConfig } from './types.js';
+export interface PlaybackProps extends PlaybackConfig {
     onExport?: (data: object) => void;
 }
 /**
@@ -7,10 +7,12 @@ export interface RecapProps extends RecapConfig {
  *
  * @example
  * ```tsx
- * import { Recap } from 'recap-ux/react';
- * <Recap showPanel sessionName="participant-01" />
+ * import { Playback } from 'playback-ux/react';
+ * <Playback showPanel sessionName="participant-01" />
  * ```
  */
-export declare function RecapComponent({ onExport: _onExport, ...config }: RecapProps): null;
-export { RecapComponent as Recap };
-export default RecapComponent;
+export declare function PlaybackComponent({ onExport: _onExport, ...config }: PlaybackProps): null;
+export { PlaybackComponent as Playback };
+export default PlaybackComponent;
+export type { PlaybackProps as RecapProps };
+export { PlaybackComponent as RecapComponent, PlaybackComponent as Recap };

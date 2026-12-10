@@ -113,15 +113,15 @@ const checkout = {
 
 const CHECKOUT = '/checkouts/cn/Z2NwLWV1cm9wZS13ZXN0NDowMUhZ';
 const storefront = (minutesAgo = 1) => ({
-  'recap-session-id': '7d1c2b4a-0000-4000-8000-00000000abcd',
-  'recap-remote-start': String(Date.now() - 20 * 60000),
-  'recap-remote-active': String(Date.now() - minutesAgo * 60000),
-  'recap-remote-sampled': '1',
+  'playback-session-id': '7d1c2b4a-0000-4000-8000-00000000abcd',
+  'playback-remote-start': String(Date.now() - 20 * 60000),
+  'playback-remote-active': String(Date.now() - minutesAgo * 60000),
+  'playback-remote-sampled': '1',
 });
 
 describe('the Shopify checkout pixel', () => {
   it('continues the storefront session through checkout to the order', async () => {
-    const p = pixel({ session: storefront(), local: { 'recap-remote-anon': 'visitor-1' } });
+    const p = pixel({ session: storefront(), local: { 'playback-remote-anon': 'visitor-1' } });
     await p.emit('page_viewed', `${CHECKOUT}/information`);
     await p.emit('checkout_started', `${CHECKOUT}/information`, checkout);
     await p.emit('payment_info_submitted', `${CHECKOUT}/payment`, checkout);
@@ -146,7 +146,7 @@ describe('the Shopify checkout pixel', () => {
     });
     expect(p.events().at(-1)!.data).toEqual({ source: 'shopify', items: 2, quantity: 3, value: 24.5, currency: 'GBP', name: 'checkout_completed' });
     expect(p.events()[3]!.data).toEqual({ from: '/checkout', method: 'pageload', source: 'shopify' });
-    expect(Number(p.ss.get('recap-remote-active'))).toBeGreaterThan(Date.now() - 5000);
+    expect(Number(p.ss.get('playback-remote-active'))).toBeGreaterThan(Date.now() - 5000);
   });
 
   it("never sends the customer's details, the checkout token or the order number", async () => {
@@ -170,9 +170,9 @@ describe('the Shopify checkout pixel', () => {
     expect(ids.size).toBe(1);
     const id = [...ids][0]!;
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(p.ss.get('recap-session-id')).toBe(id);
-    expect(p.ss.get('recap-remote-sampled')).toBe('1');
-    expect(p.ls.get('recap-remote-anon')).toBe(p.sent[0]!.body.payload.session.anonymousId);
+    expect(p.ss.get('playback-session-id')).toBe(id);
+    expect(p.ss.get('playback-remote-sampled')).toBe('1');
+    expect(p.ls.get('playback-remote-anon')).toBe(p.sent[0]!.body.payload.session.anonymousId);
   });
 
   it('starts a new session after the storefront one went quiet for over 30 minutes', async () => {
@@ -182,15 +182,15 @@ describe('the Shopify checkout pixel', () => {
   });
 
   it('sends nothing for a session the storefront left out, an opted-out visitor or Global Privacy Control', async () => {
-    const sampledOut = pixel({ session: { ...storefront(), 'recap-remote-sampled': '0' } });
-    const optedOut = pixel({ session: storefront(), local: { 'recap-consent': 'denied' } });
+    const sampledOut = pixel({ session: { ...storefront(), 'playback-remote-sampled': '0' } });
+    const optedOut = pixel({ session: storefront(), local: { 'playback-consent': 'denied' } });
     const gpc = pixel({ session: storefront(), gpc: true });
     for (const p of [sampledOut, optedOut, gpc]) {
       await p.emit('page_viewed', `${CHECKOUT}/information`);
       await p.emit('checkout_completed', `${CHECKOUT}/thank-you`, checkout);
       expect(p.sent).toHaveLength(0);
     }
-    expect(optedOut.ss.get('recap-session-id')).toBe('7d1c2b4a-0000-4000-8000-00000000abcd');
+    expect(optedOut.ss.get('playback-session-id')).toBe('7d1c2b4a-0000-4000-8000-00000000abcd');
   });
 
   it("follows the store's cookie banner", async () => {

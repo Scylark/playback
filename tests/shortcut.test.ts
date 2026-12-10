@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Stub everything that touches IndexedDB, network or the DOM panel so the test
-// only exercises the keyboard shortcut path through Recap.init().
+// only exercises the keyboard shortcut path through Playback.init().
 const panel = vi.hoisted(() => ({
   openPanel: vi.fn(),
   closePanel: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock('../src/capture/scroll.js', () => ({
 vi.mock('../src/capture/navigation.js', () => ({ initNavigationCapture: vi.fn(() => () => {}) }));
 vi.mock('../src/capture/touch-trigger.js', () => ({ initTouchTrigger: vi.fn(() => () => {}) }));
 
-import { Recap } from '../src/index.js';
+import { Playback } from '../src/index.js';
 
 // Option+Shift+Y on macOS: e.key can be a composed character, so the shortcut must match on e.code (the physical key).
 function altShiftY(overrides: Partial<KeyboardEventInit> = {}): KeyboardEvent {
@@ -49,11 +49,11 @@ function altShiftY(overrides: Partial<KeyboardEventInit> = {}): KeyboardEvent {
 
 describe('Alt+Shift+Y shortcut', () => {
   beforeEach(() => {
-    Recap.init({ showPanel: false });
+    Playback.init({ showPanel: false });
   });
 
   afterEach(() => {
-    Recap.destroy();
+    Playback.destroy();
     vi.clearAllMocks();
     panel.isPanelOpen.mockReturnValue(false);
   });

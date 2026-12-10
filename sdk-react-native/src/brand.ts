@@ -6,9 +6,9 @@
 
 export const BRAND = {
   /** Shown to developers: console messages and errors. */
-  name: 'Recap',
-  /** Lower case, letters and digits only: the storage keys, recap:consent. */
-  slug: 'recap',
+  name: 'Playback',
+  /** Lower case, letters and digits only: the storage keys, playback:consent. */
+  slug: 'playback',
 } as const;
 
 /**
@@ -17,5 +17,5 @@ export const BRAND = {
  * opt-out saved under a name that is no longer listed is forgotten.
  */
 export const LEGACY: { readonly slugs: readonly string[] } = {
-  slugs: [],
+  slugs: ['recap'],
 };

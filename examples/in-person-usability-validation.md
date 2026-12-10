@@ -4,7 +4,7 @@ Use this script to validate whether researchers can discover how to add a second
 
 ## Test setup
 
-1. Open an instrumented prototype with Recap enabled.
+1. Open an instrumented prototype with Playback enabled.
 2. Ask a researcher to "add a second participant session."
 3. Observe without prompting.
 
@@ -31,7 +31,7 @@ Use this script to validate whether researchers can discover how to add a second
 Use browser console listeners during sessions:
 
 ```js
-window.addEventListener('recap:participant-guidance', (event) => {
+window.addEventListener('playback:participant-guidance', (event) => {
   console.log('participant-guidance', event.detail);
 });
 ```

@@ -1,8 +1,8 @@
 // rename:keep-file
 // The product's name, in one place. Everything a site or a visitor's browser sees is built from
-// these values: the script tag's global (window.Recap), the privacy markers (data-recap-private),
-// the test switch (?recap=on), the browser storage keys (recap-consent), the console prefix
-// ([Recap]) and the built file names (recap.min.js).
+// these values: the script tag's global (window.Playback), the privacy markers (data-playback-private),
+// the test switch (?playback=on), the browser storage keys (playback-consent), the console prefix
+// ([Playback]) and the built file names (playback.min.js).
 //
 // scripts/rename.mjs rewrites BRAND and moves the values it replaces into LEGACY, so sites set up
 // under an earlier name keep working. Edit by hand only to fix a value; to rename, run the script.
@@ -10,18 +10,18 @@
 
 export const BRAND = {
   /** Shown to people: console messages, the researcher panel. */
-  name: 'Recap',
-  /** The script tag's browser global, window.Recap. A JavaScript identifier. */
-  global: 'Recap',
+  name: 'Playback',
+  /** The script tag's browser global, window.Playback. A JavaScript identifier. */
+  global: 'Playback',
   /**
-   * Lower case, letters and digits only: data-recap-private, ?recap=on, recap-consent,
-   * recap.min.js, recap-rrweb.min.js.
+   * Lower case, letters and digits only: data-playback-private, ?playback=on, playback-consent,
+   * playback.min.js, playback-rrweb.min.js.
    */
-  slug: 'recap',
-  /** The npm package name, also recognised in a script tag's address (unpkg.com/recap-ux@1). */
-  package: 'recap-ux',
+  slug: 'playback',
+  /** The npm package name, also recognised in a script tag's address (unpkg.com/playback-ux@1). */
+  package: 'playback-ux',
   /** Where the researcher panel's help button and the journey diagram's footer point. */
-  homeUrl: 'https://www.recap-ux.com',
+  homeUrl: 'https://github.com/Scylark/playback#readme',
 } as const;
 
 /**
@@ -37,7 +37,7 @@ export const LEGACY: {
   readonly slugs: readonly string[];
   readonly packages: readonly string[];
 } = {
-  globals: [],
-  slugs: [],
-  packages: [],
+  globals: ['Recap'],
+  slugs: ['recap'],
+  packages: ['recap-ux'],
 };

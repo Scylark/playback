@@ -73,4 +73,4 @@ jobs:
         run: npm ci && npx vitest run tests/analytics-parity.test.ts
         env:
           TZ: UTC
-          RECAP_TEST_PG: postgresql://postgres:postgres@localhost:5432/postgres
+          PLAYBACK_TEST_PG: postgresql://postgres:postgres@localhost:5432/postgres

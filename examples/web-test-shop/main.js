@@ -1,13 +1,13 @@
-// Recap web test shop: a small single-page shop with dropdowns, a popover menu, chips, steppers,
+// Playback web test shop: a small single-page shop with dropdowns, a popover menu, chips, steppers,
 // an accordion, a promo code that always fails and a validated checkout form. Every page view, tap
-// and scroll goes to your Recap dashboard, and the page itself is recorded for replay with rrweb.
+// and scroll goes to your Playback dashboard, and the page itself is recorded for replay with rrweb.
 
-import Recap from 'recap-ux';
+import Playback from 'playback-ux';
 import { record } from 'rrweb';
 
-Recap.init({
+Playback.init({
   appId: 'web-test-shop',
-  supabase: { url: import.meta.env.VITE_RECAP_SUPABASE_URL, anonKey: import.meta.env.VITE_RECAP_SUPABASE_ANON_KEY },
+  supabase: { url: import.meta.env.VITE_PLAYBACK_SUPABASE_URL, anonKey: import.meta.env.VITE_PLAYBACK_SUPABASE_ANON_KEY },
   recordings: { record },
   appVersion: '1.0.0',
   debug: true,
@@ -127,7 +127,7 @@ function product(id) {
   const sizeEl = app.querySelector('#size');
   sizeEl.onchange = () => {
     app.querySelector('#size-error').hidden = true;
-    if (sizeEl.value) Recap.track('size_selected', { sku: p.id, size: sizeEl.value });
+    if (sizeEl.value) Playback.track('size_selected', { sku: p.id, size: sizeEl.value });
   };
   app.querySelectorAll('[data-colour]').forEach(
     (b) =>
@@ -145,7 +145,7 @@ function product(id) {
       return;
     }
     state.basket.push({ sku: p.id, name: p.name, price: p.price, size: sizeEl.value, colour, qty });
-    Recap.track('added_to_basket', { sku: p.id, size: sizeEl.value, colour, qty, value: p.price * qty });
+    Playback.track('added_to_basket', { sku: p.id, size: sizeEl.value, colour, qty, value: p.price * qty });
     updateCount();
     go('/basket');
   };
@@ -186,7 +186,7 @@ function basket() {
     const msg = app.querySelector('#promo-msg');
     msg.hidden = false;
     msg.textContent = 'That code has expired.';
-    Recap.track('promo_failed');
+    Playback.track('promo_failed');
   };
   app.querySelector('#checkout').onclick = () => go('/checkout');
 }
@@ -195,7 +195,7 @@ function checkout() {
   const total = state.basket.reduce((n, i) => n + i.price * i.qty, 0);
   app.innerHTML = `
     <h1>Checkout</h1>
-    <form id="form" novalidate class="recap-form">
+    <form id="form" novalidate class="playback-form">
       <label class="label" for="name">Full name</label><input id="name" autocomplete="name" />
       <label class="label" for="email">Email</label><input id="email" type="email" autocomplete="email" />
       <label class="label" for="postcode">Postcode</label><input id="postcode" autocomplete="postal-code" />
@@ -220,10 +220,10 @@ function checkout() {
     if (err) {
       el.hidden = false;
       el.textContent = err;
-      Recap.track('checkout_error', { reason: err });
+      Playback.track('checkout_error', { reason: err });
       return;
     }
-    Recap.track('order_completed', {
+    Playback.track('order_completed', {
       value: total,
       items: state.basket.length,
       delivery: app.querySelector('#delivery').value,
@@ -251,7 +251,7 @@ function confirmation() {
         const n = Number(b.dataset.star);
         app.querySelectorAll('[data-star]').forEach((x) => x.classList.toggle('on', Number(x.dataset.star) <= n));
         app.querySelector('#thanks').hidden = false;
-        Recap.track('rating', { stars: n });
+        Playback.track('rating', { stars: n });
       }),
   );
 }

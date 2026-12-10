@@ -1,15 +1,15 @@
 # Architecture
 
-Recap is organised into three layers: **capture**, **storage**, and **visualisation**. Each layer has a clear boundary and can be understood independently.
+Playback is organised into three layers: **capture**, **storage**, and **visualisation**. Each layer has a clear boundary and can be understood independently.
 
 ## Module structure
 
 ```
 src/
   index.ts              # Public API, init (re-runnable settings), panel shortcut, consent. Entry for the ES/CJS builds: starts nothing on import
-  browser.ts            # Entry for the script-tag build (dist/recap.min.js): same API, starts itself
-  script-tag.ts         # Finds Recap's own <script> tag and reads its data-* settings
-  react.tsx             # React component wrapper (separate sub-export: recap-ux/react)
+  browser.ts            # Entry for the script-tag build (dist/playback.min.js): same API, starts itself
+  script-tag.ts         # Finds Playback's own <script> tag and reads its data-* settings
+  react.tsx             # React component wrapper (separate sub-export: playback-ux/react)
   types.ts              # Shared TypeScript types
   capture/
     clicks.ts           # Click event listener, CSS selector generation, element labelling
@@ -30,9 +30,9 @@ src/
   analysis/
     summarize.ts        # Generates AI-readable session-summary.json
   privacy/
-    sanitize.ts         # Privacy marker (data-recap-private), mask marker (data-recap-mask), labels, URLs
-  gate.ts               # Live-site gate: hosts, excludePaths, ?recap= switches, GPC, frames, secret keys
-  rrweb-record.ts       # Entry for dist/recap-rrweb.min.js (rrweb's record, loaded on demand)
+    sanitize.ts         # Privacy marker (data-playback-private), mask marker (data-playback-mask), labels, URLs
+  gate.ts               # Live-site gate: hosts, excludePaths, ?playback= switches, GPC, frames, secret keys
+  rrweb-record.ts       # Entry for dist/playback-rrweb.min.js (rrweb's record, loaded on demand)
 ```
 
 ## Three-layer architecture
@@ -73,8 +73,8 @@ The panel shortcut defaults to `Alt+Shift+Y` (`config.shortcut` or `data-shortcu
 - No network requests are made unless `endpoint`, `supabase`, `remote` or `connect()` is set.
 - Once sessions go to a dashboard, the panel is off, Global Privacy Control is respected, nothing runs in an iframe and a secret Supabase key is refused (`src/gate.ts`, put together in `src/index.ts`).
 - Form input values are never captured — the capture layer ignores all `input`, `textarea`, and `select` value changes.
-- Elements with the privacy marker (`data-recap-private`, `.recap-private`, or the older `data-ut-no-track`, `.ut-block`) are skipped entirely at capture time and left out of recordings.
-- Text inside the mask marker (`data-recap-mask`, `.recap-mask`, or the older `.ut-mask`) is never used in labels and is replaced with `*` in recordings.
+- Elements with the privacy marker (`data-playback-private`, `.playback-private`, or the older `data-ut-no-track`, `.ut-block`) are skipped entirely at capture time and left out of recordings.
+- Text inside the mask marker (`data-playback-mask`, `.playback-mask`, or the older `.ut-mask`) is never used in labels and is replaced with `*` in recordings.
 - Recording addresses (rrweb Meta events) keep only origin and path, like page views.
 - Session data is stored in IndexedDB, scoped to the origin, and auto-purged after 30 days.
 - No cookies. Session identity uses `sessionStorage` (cleared when the tab closes).
@@ -85,9 +85,9 @@ Two Vite configs produce six output files:
 
 | Config | Output |
 |--------|--------|
-| `vite.config.ts` | `dist/recap.esm.js`, `dist/recap.cjs.js`; `--mode script-tag`: `dist/recap.min.js` (UMD); `--mode rrweb`: `dist/recap-rrweb.min.js` (rrweb's `record` as a plain script, loaded on demand) |
+| `vite.config.ts` | `dist/playback.esm.js`, `dist/playback.cjs.js`; `--mode script-tag`: `dist/playback.min.js` (UMD); `--mode rrweb`: `dist/playback-rrweb.min.js` (rrweb's `record` as a plain script, loaded on demand) |
 | `vite.react.config.ts` | `dist/react.esm.js`, `dist/react.cjs.js` |
 
 TypeScript declarations are emitted separately via `tsc --emitDeclarationOnly` after both Vite builds complete (to avoid Vite's `emptyOutDir` deleting the generated `.d.ts` files).
 
-The React build externalises `recap-ux` (the main package) using Rollup's `external` + `output.paths` pattern — it does not bundle the core library inline.
+The React build externalises `playback-ux` (the main package) using Rollup's `external` + `output.paths` pattern — it does not bundle the core library inline.

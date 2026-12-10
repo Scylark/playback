@@ -3,7 +3,7 @@ import type { Frame, Screenshot } from '../lib/data';
 import type { EventRow } from '../lib/types';
 
 /**
- * Plays a session back like a screen recording, built from the events Recap already has:
+ * Plays a session back like a screen recording, built from the events Playback already has:
  * the picture of each screen, taps rippling in where and when they happened, scroll depth,
  * screen changes, custom events and time spent away from the app.
  */

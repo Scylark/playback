@@ -5,9 +5,9 @@ const BASE = 'http://localhost:8099';
   const out = [];
   async function user(name, { offlineFirst = false } = {}) {
     const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
-    await ctx.addInitScript(() => { window.__RECAP_E2E__ = { url: 'http://localhost:8099', anonKey: 'e2e-anon-key' }; });
+    await ctx.addInitScript(() => { window.__PLAYBACK_E2E__ = { url: 'http://localhost:8099', anonKey: 'e2e-anon-key' }; });
     const page = await ctx.newPage();
-    page.on('console', (m) => { if (m.text().includes('[Recap]')) out.push(`${name}: ${m.text()}`); });
+    page.on('console', (m) => { if (m.text().includes('[Playback]')) out.push(`${name}: ${m.text()}`); });
     if (offlineFirst) await page.route('**/rest/v1/rpc/recap_ingest', (r) => r.abort('internetdisconnected'));
     await page.goto(BASE);
     await page.getByTestId('shop-now').waitFor();

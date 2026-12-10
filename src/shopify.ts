@@ -68,7 +68,7 @@ export function watchShopifyConsent(onChange: (allowed: boolean) => void, log: (
   } else {
     const s = shopify();
     if (typeof s?.loadFeatures !== 'function') {
-      log("shopifyConsent is on, but this page has no Shopify Customer Privacy API (window.Shopify), so Recap waits");
+      log("shopifyConsent is on, but this page has no Shopify Customer Privacy API (window.Shopify), so Playback waits");
     } else {
       const load = (i: number): void => {
         const version = VERSIONS[i];
@@ -77,13 +77,13 @@ export function watchShopifyConsent(onChange: (allowed: boolean) => void, log: (
           s.loadFeatures!([{ name: FEATURE, version }], (error) => {
             if (error && shopifyAnalyticsAllowed() === null) {
               if (i + 1 < VERSIONS.length) return load(i + 1);
-              log(`could not load Shopify's Customer Privacy API, so Recap waits: ${String(error)}`);
+              log(`could not load Shopify's Customer Privacy API, so Playback waits: ${String(error)}`);
               return;
             }
             report(shopifyAnalyticsAllowed());
           });
         } catch (err) {
-          log(`could not load Shopify's Customer Privacy API, so Recap waits: ${String(err)}`);
+          log(`could not load Shopify's Customer Privacy API, so Playback waits: ${String(err)}`);
         }
       };
       load(0);

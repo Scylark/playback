@@ -1,18 +1,18 @@
 {
-  "name": "recap-ux",
-  "version": "1.4.0",
+  "name": "playback-ux",
+  "version": "2.0.0",
   "description": "Open-source session replay, heatmaps and product analytics for websites and React Native apps, running in your own Supabase. Without a database it keeps data in the browser, for testing prototypes.",
   "type": "module",
-  "main": "./dist/recap.cjs.js",
-  "module": "./dist/recap.esm.js",
-  "browser": "./dist/recap.min.js",
+  "main": "./dist/playback.cjs.js",
+  "module": "./dist/playback.esm.js",
+  "browser": "./dist/playback.min.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/recap.esm.js",
-      "require": "./dist/recap.cjs.js",
-      "default": "./dist/recap.min.js"
+      "import": "./dist/playback.esm.js",
+      "require": "./dist/playback.cjs.js",
+      "default": "./dist/playback.min.js"
     },
     "./react": {
       "types": "./dist/react.d.ts",
@@ -53,12 +53,12 @@
   "author": "James Vickers (https://manual-focus.co.uk)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Scylark/recap.git"
+    "url": "git+https://github.com/Scylark/playback.git"
   },
   "bugs": {
-    "url": "https://github.com/Scylark/recap/issues"
+    "url": "https://github.com/Scylark/playback/issues"
   },
-  "homepage": "https://github.com/Scylark/recap#readme",
+  "homepage": "https://github.com/Scylark/playback#readme",
   "engines": {
     "node": ">=18"
   },

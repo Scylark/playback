@@ -83,7 +83,7 @@ export function Members({ isAdmin, me }: { isAdmin: boolean; me: string }) {
 
           <h3>Delete a user's data</h3>
           <p className="muted small">
-            For data deletion requests. Enter the user id your app passes to <code>recap.setUserId()</code>.
+            For data deletion requests. Enter the user id your app passes to <code>playback.setUserId()</code>.
           </p>
           <form className="row" onSubmit={doForget}>
             <input required placeholder="user id" value={forget} onChange={(e) => setForget(e.target.value)} />

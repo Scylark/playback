@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Recap } from '../../src/index';
+import { Playback } from '../../src/index';
 import { readScriptConfig } from '../../src/script-tag';
 
 type Body = { url: string; payload: { events?: { type: string; data: Record<string, unknown> }[] } };
@@ -51,9 +51,9 @@ function shopifyStore({ allowed = false, loaded = false, failVersions = [] as st
 }
 
 const stored = () => ({
-  session: sessionStorage.getItem('recap-session-id'),
-  start: sessionStorage.getItem('recap-remote-start'),
-  anon: localStorage.getItem('recap-remote-anon'),
+  session: sessionStorage.getItem('playback-session-id'),
+  start: sessionStorage.getItem('playback-remote-start'),
+  anon: localStorage.getItem('playback-remote-anon'),
 });
 
 describe('shopifyConsent', () => {
@@ -64,7 +64,7 @@ describe('shopifyConsent', () => {
   });
 
   afterEach(() => {
-    Recap.destroy();
+    Playback.destroy();
     vi.unstubAllGlobals();
     delete (window as unknown as { Shopify?: unknown }).Shopify;
   });
@@ -72,18 +72,18 @@ describe('shopifyConsent', () => {
   it("loads Shopify's Customer Privacy API and keeps nothing until it answers", async () => {
     const { bodies, events } = stubFetch();
     const store = shopifyStore({ allowed: true });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
 
     expect(store.Shopify.loadFeatures).toHaveBeenCalledWith([{ name: 'consent-tracking-api', version: '1.0' }], expect.any(Function));
-    expect(Recap.status().reason).toBe('consent-needed');
-    Recap.track('too_early');
-    expect(Recap.getSessionId()).toBeTruthy();
+    expect(Playback.status().reason).toBe('consent-needed');
+    Playback.track('too_early');
+    expect(Playback.getSessionId()).toBeTruthy();
     expect(stored()).toEqual({ session: null, start: null, anon: null });
     expect(bodies).toHaveLength(0);
 
     await tick(); // the API loads: this visitor is in a region where no consent is needed
-    expect(Recap.status().reason).toBe('running');
-    await Recap.flush();
+    expect(Playback.status().reason).toBe('running');
+    await Playback.flush();
     expect(events().map((e) => e.type)).toEqual(['screen']);
     expect(stored().anon).not.toBeNull();
   });
@@ -91,92 +91,92 @@ describe('shopifyConsent', () => {
   it('starts at once when the theme has loaded the API already', async () => {
     const { events } = stubFetch();
     const store = shopifyStore({ allowed: true, loaded: true });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
     expect(store.Shopify.loadFeatures).not.toHaveBeenCalled();
-    expect(Recap.isRecording()).toBe(true);
-    await Recap.flush();
+    expect(Playback.isRecording()).toBe(true);
+    await Playback.flush();
     expect(events().map((e) => e.type)).toEqual(['screen']);
   });
 
   it('waits for the visitor to accept in the banner, then starts on the page they are on', async () => {
     const { bodies, events } = stubFetch();
     const store = shopifyStore({ allowed: false, loaded: true });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
     (document.getElementById('b') as HTMLElement).click();
-    Recap.track('before_choice');
-    await Recap.flush();
-    expect(Recap.status().reason).toBe('consent-needed');
+    Playback.track('before_choice');
+    await Playback.flush();
+    expect(Playback.status().reason).toBe('consent-needed');
     expect(bodies).toHaveLength(0);
     expect(stored()).toEqual({ session: null, start: null, anon: null });
 
     store.choose(true);
-    expect(Recap.isRecording()).toBe(true);
-    Recap.track('added_to_cart');
-    await Recap.flush();
+    expect(Playback.isRecording()).toBe(true);
+    Playback.track('added_to_cart');
+    await Playback.flush();
     await tick();
-    await Recap.flush();
+    await Playback.flush();
     expect(events().map((e) => e.type)).toEqual(['screen', 'custom']);
     expect(events()[1]!.data['name']).toBe('added_to_cart');
-    // Shopify keeps the choice: Recap doesn't save one of its own.
-    expect(localStorage.getItem('recap-consent')).toBeNull();
+    // Shopify keeps the choice: Playback doesn't save one of its own.
+    expect(localStorage.getItem('playback-consent')).toBeNull();
   });
 
   it('stops and deletes what is waiting when the visitor withdraws consent', async () => {
     const { events } = stubFetch();
     const store = shopifyStore({ allowed: true, loaded: true });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
-    await Recap.flush();
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
+    await Playback.flush();
     const sent = events().length;
     expect(stored().anon).not.toBeNull();
 
-    Recap.track('queued_before_withdrawing');
+    Playback.track('queued_before_withdrawing');
     store.choose(false);
-    Recap.track('after_withdrawing');
-    await Recap.flush();
+    Playback.track('after_withdrawing');
+    await Playback.flush();
     await tick();
 
     expect(events().length).toBe(sent);
-    expect(Recap.isRecording()).toBe(false);
+    expect(Playback.isRecording()).toBe(false);
     expect(stored()).toEqual({ session: null, start: null, anon: null });
-    expect(localStorage.getItem('recap-consent')).toBeNull();
+    expect(localStorage.getItem('playback-consent')).toBeNull();
   });
 
   it('deletes what an earlier page kept when the store says no on this one', () => {
     stubFetch();
-    sessionStorage.setItem('recap-session-id', '9b2f3c1e-0000-4000-8000-000000000001');
-    sessionStorage.setItem('recap-remote-start', String(Date.now()));
-    localStorage.setItem('recap-remote-anon', 'a-visitor');
+    sessionStorage.setItem('playback-session-id', '9b2f3c1e-0000-4000-8000-000000000001');
+    sessionStorage.setItem('playback-remote-start', String(Date.now()));
+    localStorage.setItem('playback-remote-anon', 'a-visitor');
     shopifyStore({ allowed: false, loaded: true });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
     expect(stored()).toEqual({ session: null, start: null, anon: null });
   });
 
-  it('a Recap.optOut() still holds when the store allows analytics', async () => {
-    Recap.optOut();
+  it('a Playback.optOut() still holds when the store allows analytics', async () => {
+    Playback.optOut();
     const { bodies } = stubFetch();
     shopifyStore({ allowed: true, loaded: true });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
-    await Recap.flush();
-    expect(Recap.status().reason).toBe('opted-out');
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
+    await Playback.flush();
+    expect(Playback.status().reason).toBe('opted-out');
     expect(bodies).toHaveLength(0);
   });
 
   it('tries the earlier API version if the current one fails to load', async () => {
     stubFetch();
     const store = shopifyStore({ allowed: true, failVersions: ['1.0'] });
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true });
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true });
     await tick();
     await tick();
     expect(store.Shopify.loadFeatures.mock.calls.map((c) => (c[0] as Array<{ version: string }>)[0]!.version)).toEqual(['1.0', '0.1']);
-    expect(Recap.isRecording()).toBe(true);
+    expect(Playback.isRecording()).toBe(true);
   });
 
   it('waits, and says why, on a page without Shopify', async () => {
     const { bodies } = stubFetch();
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    Recap.init({ appId: 'shop', supabase, shopifyConsent: true, debug: true });
-    await Recap.flush();
-    expect(Recap.status().reason).toBe('consent-needed');
+    Playback.init({ appId: 'shop', supabase, shopifyConsent: true, debug: true });
+    await Playback.flush();
+    expect(Playback.status().reason).toBe('consent-needed');
     expect(bodies).toHaveLength(0);
     expect(log.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(/no Shopify Customer Privacy API/);
     log.mockRestore();
@@ -185,15 +185,15 @@ describe('shopifyConsent', () => {
   it('is off by default: a store page without the setting is recorded as before', async () => {
     const { events } = stubFetch();
     shopifyStore({ allowed: false, loaded: true });
-    Recap.init({ appId: 'shop', supabase });
-    await Recap.flush();
-    expect(Recap.isRecording()).toBe(true);
+    Playback.init({ appId: 'shop', supabase });
+    await Playback.flush();
+    expect(Playback.isRecording()).toBe(true);
     expect(events().map((e) => e.type)).toEqual(['screen']);
   });
 
   it('is read from data-shopify-consent on the script tag', () => {
     const el = document.createElement('script');
-    el.src = '/recap.min.js';
+    el.src = '/playback.min.js';
     el.dataset['shopifyConsent'] = 'true';
     expect(readScriptConfig(el).shopifyConsent).toBe(true);
     el.dataset['shopifyConsent'] = 'false';

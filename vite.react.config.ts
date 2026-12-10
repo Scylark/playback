@@ -2,8 +2,8 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { BRAND } from './src/brand';
 
-// Separate build config for the React wrapper sub-export (recap-ux/react).
-// Produces dist/recap-react.esm.js and dist/recap-react.cjs.js.
+// Separate build config for the React wrapper sub-export (playback-ux/react).
+// Produces dist/playback-react.esm.js and dist/playback-react.cjs.js.
 // No UMD — React consumers always use a bundler.
 export default defineConfig({
   build: {
@@ -15,8 +15,8 @@ export default defineConfig({
     },
     emptyOutDir: false, // Don't wipe the main build output
     rollupOptions: {
-      // Mark './index.js' external so the main recap-ux code isn't bundled in.
-      // The paths map rewrites it to 'recap-ux' in the output so consumers
+      // Mark './index.js' external so the main playback-ux code isn't bundled in.
+      // The paths map rewrites it to 'playback-ux' in the output so consumers
       // resolve it correctly from the installed package.
       external: ['react', 'react-dom', './index.js'],
       output: {

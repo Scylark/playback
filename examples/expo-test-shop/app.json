@@ -1,1 +1,1 @@
-{ "expo": { "name": "Recap Test Shop", "slug": "recap-test-shop", "version": "1.0.0", "platforms": ["ios", "android", "web"], "web": { "bundler": "metro", "output": "single" } } }
+{ "expo": { "name": "Playback Test Shop", "slug": "playback-test-shop", "version": "1.0.0", "platforms": ["ios", "android", "web"], "web": { "bundler": "metro", "output": "single" } } }

@@ -37,8 +37,8 @@ export function Login() {
   return (
     <div className="centre">
       <form className="card login with-mascot" onSubmit={submit}>
-        <img className="login-mascot" src="./mascot.png" alt="" width={210} height={224} />
-        <h1 className="login-title">Recap</h1>
+        <img className="login-mascot" src="./mascot.png" alt="" width={210} height={209} />
+        <h1 className="login-title">Playback</h1>
         <p className="label">Replays · Heatmaps · Analytics</p>
         <p className="muted">Sign in to see how people use your site and app.</p>
         <label>
@@ -77,13 +77,13 @@ export function NotMember({ email, onSignOut }: { email: string; onSignOut: () =
       <div className="card login">
         <h1>No access yet</h1>
         <p>
-          You're signed in as <strong>{email}</strong>, but this email isn't on the Recap team list, or it hasn't been
+          You're signed in as <strong>{email}</strong>, but this email isn't on the Playback team list, or it hasn't been
           confirmed yet. If you signed up with a password, open the confirmation email first.
         </p>
         {hasAdmin.data === false ? (
           <>
             <p className="muted">
-              This team has no admin yet. If you're setting Recap up, run this in the Supabase SQL editor to make yourself
+              This team has no admin yet. If you're setting Playback up, run this in the Supabase SQL editor to make yourself
               the first admin:
             </p>
             <pre className="code">{`insert into public.recap_members (email, role)\nvalues ('${sqlEmail}', 'admin');`}</pre>
@@ -109,7 +109,7 @@ export function NotConfigured() {
         <pre className="code">{`VITE_SUPABASE_URL=https://<project-ref>.supabase.co\nVITE_SUPABASE_ANON_KEY=<public anon key>`}</pre>
         <p className="muted">
           Both are under Project Settings, API in Supabase. The full guide is in AGENTS.md at the root of the
-          Recap repository.
+          Playback repository.
         </p>
       </div>
     </div>

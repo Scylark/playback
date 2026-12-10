@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { RecapCore } from '../src/core';
+import { PlaybackCore } from '../src/core';
 import type { IngestBatch, StorageAdapter, Transport } from '../src/types';
 
 function memoryStorage(): StorageAdapter & { data: Map<string, string> } {
@@ -33,14 +33,14 @@ const deps = {
 };
 const device = { platform: 'ios' as const, screenWidth: 400, screenHeight: 800 };
 
-describe('RecapCore', () => {
+describe('PlaybackCore', () => {
   beforeEach(() => {
     clock = 1_700_000_000_000;
   });
 
   it('records screens, taps and scroll milestones and uploads them', async () => {
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport }, device);
 
     r.screen('Home');
@@ -68,7 +68,7 @@ describe('RecapCore', () => {
 
   it('labels a tap from a press handler fired just after it', async () => {
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport }, device);
     r.screen('Home');
     r.tap({ x: 10, y: 10 });
@@ -78,7 +78,7 @@ describe('RecapCore', () => {
   });
 
   it('labels the next tap when the press handler fires first', async () => {
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport: fakeTransport() }, device);
     r.labelTap('Menu');
     clock += 50;
@@ -88,18 +88,18 @@ describe('RecapCore', () => {
 
   it('records nothing until consent when requireConsent is on', async () => {
     const storage = memoryStorage();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport: fakeTransport(), requireConsent: true, storage }, device);
     r.screen('Home');
     expect(r.pending()).toHaveLength(0);
     await r.optIn();
     r.screen('Settings');
     expect(r.pending()).toHaveLength(1);
-    expect(storage.data.get('recap:consent')).toBe('granted');
+    expect(storage.data.get('playback:consent')).toBe('granted');
   });
 
   it('optOut stops recording and clears the queue', async () => {
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport: fakeTransport(true) }, device);
     r.screen('Home');
     await r.optOut();
@@ -109,7 +109,7 @@ describe('RecapCore', () => {
   });
 
   it('respects sampleRate', async () => {
-    const r = new RecapCore(deps); // random() is 0.42
+    const r = new PlaybackCore(deps); // random() is 0.42
     await r.init({ appId: 'test', transport: fakeTransport(), sampleRate: 0.25 }, device);
     r.screen('Home');
     expect(r.isRecording()).toBe(false);
@@ -119,7 +119,7 @@ describe('RecapCore', () => {
   it('keeps events offline and restores them on the next launch', async () => {
     const storage = memoryStorage();
     const offline = fakeTransport(true);
-    const first = new RecapCore(deps);
+    const first = new PlaybackCore(deps);
     await first.init({ appId: 'test', transport: offline, storage }, device);
     first.screen('Home');
     first.tap({ x: 5, y: 5 });
@@ -127,7 +127,7 @@ describe('RecapCore', () => {
     expect(first.pending()).toHaveLength(2);
 
     const online = fakeTransport();
-    const second = new RecapCore(deps);
+    const second = new PlaybackCore(deps);
     await second.init({ appId: 'test', transport: online, storage }, device);
     await second.flush();
     expect(online.batches).toHaveLength(1);
@@ -136,7 +136,7 @@ describe('RecapCore', () => {
   });
 
   it('caps the offline queue', async () => {
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport: fakeTransport(true), maxQueueSize: 5, maxBatchSize: 100 }, device);
     for (let i = 0; i < 10; i++) r.track('e', { i });
     expect(r.pending()).toHaveLength(5);
@@ -145,7 +145,7 @@ describe('RecapCore', () => {
 
   it('starts a new session after a long time in the background', async () => {
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport, sessionTimeoutMs: 60_000 }, device);
     r.screen('Home');
     const firstId = r.getSessionId();
@@ -166,7 +166,7 @@ describe('RecapCore', () => {
 
   it('splits uploads into batches', async () => {
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport, maxBatchSize: 3 }, device);
     transport.fail = true; // hold everything back while we record
     for (let i = 0; i < 7; i++) r.track('e');
@@ -179,7 +179,7 @@ describe('RecapCore', () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     const slow: StorageAdapter = { ...storage, getItem: async (k) => (await gate, storage.getItem(k)) };
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     const ready = r.init({ appId: 'test', transport: fakeTransport(), storage: slow }, device);
     r.screen('Home'); // app renders its first screen before storage answers
     release();
@@ -189,8 +189,8 @@ describe('RecapCore', () => {
 
   it('drops early events if the user had opted out on a previous launch', async () => {
     const storage = memoryStorage();
-    storage.data.set('recap:consent', 'denied');
-    const r = new RecapCore(deps);
+    storage.data.set('playback:consent', 'denied');
+    const r = new PlaybackCore(deps);
     const ready = r.init({ appId: 'test', transport: fakeTransport(), storage }, device);
     r.screen('Home');
     await ready;
@@ -221,7 +221,7 @@ describe('RecapCore', () => {
   });
 
   it('runs without uploading when Supabase settings are missing', async () => {
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', supabase: { url: '', anonKey: '' } }, device);
     r.screen('Home');
     await r.flush();
@@ -233,16 +233,16 @@ describe('RecapCore', () => {
     let n = 0;
     const seq = { ...deps, random: () => ((n = (n * 7 + 3) % 97), n / 97) };
     const t1 = fakeTransport();
-    const first = new RecapCore(seq);
+    const first = new PlaybackCore(seq);
     await first.init({ appId: 'test', transport: t1, storage }, device);
     first.screen('Home');
     await first.flush();
     const id = t1.batches[0]!.session.anonymousId;
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(storage.data.get('recap:install')).toBe(id);
+    expect(storage.data.get('playback:install')).toBe(id);
 
     const t2 = fakeTransport();
-    const second = new RecapCore(seq);
+    const second = new PlaybackCore(seq);
     await second.init({ appId: 'test', transport: t2, storage }, device);
     second.screen('Home');
     await second.flush();
@@ -250,7 +250,7 @@ describe('RecapCore', () => {
     expect(t2.batches[0]!.session.id).not.toBe(t1.batches[0]!.session.id);
 
     await second.optOut();
-    expect(storage.data.has('recap:install')).toBe(false);
+    expect(storage.data.has('playback:install')).toBe(false);
     expect(second.getAnonymousId()).not.toBe(id);
   });
 
@@ -260,7 +260,7 @@ describe('RecapCore', () => {
     const d = { ...deps, setTimeout: (fn: () => void) => void timers.push(fn) };
     const shots: { screen: string; image: string; appVersion: string | null }[] = [];
     const transport = { ...fakeTransport(), sendScreenshot: async (s: { screen: string; image: string; appVersion: string | null }) => void shots.push(s) };
-    const r = new RecapCore(d);
+    const r = new PlaybackCore(d);
     await r.init({ appId: 'test', transport, storage, screenshots: { exclude: ['Secret'] }, appVersion: '1.2.0' }, device);
     let calls = 0;
     r.setScreenCapture(async () => (calls++, 'QUJD'));
@@ -279,13 +279,13 @@ describe('RecapCore', () => {
     r.screen('Product'); // already captured for this version
     expect(timers).toHaveLength(0);
     expect(shots.map((s) => s.screen)).toEqual(['Product', 'Home']);
-    expect(JSON.parse(storage.data.get('recap:shots')!)).toEqual(['Product|1.2.0', 'Home|1.2.0']);
+    expect(JSON.parse(storage.data.get('playback:shots')!)).toEqual(['Product|1.2.0', 'Home|1.2.0']);
     expect(calls).toBe(2);
   });
 
   it('takes no screenshots unless switched on', async () => {
     const timers: (() => void)[] = [];
-    const r = new RecapCore({ ...deps, setTimeout: (fn: () => void) => void timers.push(fn) });
+    const r = new PlaybackCore({ ...deps, setTimeout: (fn: () => void) => void timers.push(fn) });
     await r.init({ appId: 'test', transport: { ...fakeTransport(), sendScreenshot: async () => undefined } }, device);
     r.setScreenCapture(async () => 'QUJD');
     r.screen('Home');
@@ -295,7 +295,7 @@ describe('RecapCore', () => {
   it('records frames, skips unchanged ones and pauses for privacy', async () => {
     const frames: { sessionId: string; frames: { t: number; image: string | null }[] }[] = [];
     const transport = { ...fakeTransport(), sendFrames: async (f: (typeof frames)[number]) => void frames.push(f) };
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport, recordings: { exclude: ['Account'] } }, device);
     let n = 0;
     const pictures = ['A', 'A', 'B'];
@@ -344,7 +344,7 @@ describe('RecapCore', () => {
     const timers: { fn: () => void; ms: number }[] = [];
     const d = { ...deps, setTimeout: (fn: () => void, ms: number) => void timers.push({ fn, ms }) };
     const transport = { ...fakeTransport(), sendFrames: async () => undefined };
-    const r = new RecapCore(d);
+    const r = new PlaybackCore(d);
     await r.init({ appId: 'test', transport, recordings: true }, device);
     r.screen('Home');
     expect(timers.map((x) => x.ms)).toEqual([120, 450]); // the first screen gets a quick burst
@@ -359,7 +359,7 @@ describe('RecapCore', () => {
     r.tap({ x: 14, y: 14 });
     expect(timers.length).toBe(before + 4);
 
-    const plain = new RecapCore(d);
+    const plain = new PlaybackCore(d);
     await plain.init({ appId: 'test', transport }, device);
     const n = timers.length;
     plain.tap({ x: 1, y: 1 });
@@ -377,7 +377,7 @@ describe('RecapCore', () => {
       ...fakeTransport(),
       sendFrames: async (f: { frames: { t: number }[] }) => void sent.push(...f.frames),
     };
-    const r = new RecapCore(d);
+    const r = new PlaybackCore(d);
     await r.init({ appId: 'test', transport, recordings: true }, device);
     r.screen('Home');
     clock += 1000; // the screen has finished sliding in
@@ -422,7 +422,7 @@ describe('RecapCore', () => {
       ...fakeTransport(),
       sendFrames: async (f: { frames: { t: number }[] }) => void sent.push(...f.frames),
     };
-    const r = new RecapCore(d);
+    const r = new PlaybackCore(d);
     await r.init({ appId: 'test', transport, recordings: true }, device);
     let n = 0;
     r.setScreenCapture(async () => `P${n++}`);
@@ -452,7 +452,7 @@ describe('RecapCore', () => {
   it('records no frames unless switched on, and respects maxFrames', async () => {
     const got: unknown[] = [];
     const transport = { ...fakeTransport(), sendFrames: async (f: unknown) => void got.push(f) };
-    const off = new RecapCore(deps);
+    const off = new PlaybackCore(deps);
     await off.init({ appId: 'test', transport }, device);
     off.setScreenCapture(async () => 'A');
     off.screen('Home');
@@ -460,7 +460,7 @@ describe('RecapCore', () => {
     await off.shutdown();
     expect(got).toHaveLength(0);
 
-    const capped = new RecapCore(deps);
+    const capped = new PlaybackCore(deps);
     await capped.init({ appId: 'test', transport, recordings: { maxFrames: 2 } }, device);
     let i = 0;
     capped.setScreenCapture(async () => `P${i++}`);
@@ -491,7 +491,7 @@ describe('screen pictures', () => {
     const timers: (() => void)[] = [];
     const shots: string[] = [];
     const transport = { ...fakeTransport(), sendScreenshot: async (s: { screen: string }) => void shots.push(s.screen) };
-    const r = new RecapCore({ ...deps, setTimeout: (fn: () => void) => void timers.push(fn) });
+    const r = new PlaybackCore({ ...deps, setTimeout: (fn: () => void) => void timers.push(fn) });
     await r.init({ appId: 'test', transport, screenshots: true }, device);
     const hooks: { during?: () => void } = {};
     r.setScreenCapture(async () => {
@@ -510,7 +510,7 @@ describe('screen pictures', () => {
     const { r, shots, hooks, settle } = await setup();
 
     r.screen('Profile');
-    const release = r.holdPrivacy(); // a <RecapPrivate> mounts during the delay
+    const release = r.holdPrivacy(); // a <PlaybackPrivate> mounts during the delay
     await settle();
     release();
 
@@ -555,14 +555,14 @@ describe('screen pictures', () => {
 
   it('waits for the saved consent choice before taking a picture', async () => {
     const storage = memoryStorage();
-    storage.data.set('recap:consent', 'denied');
+    storage.data.set('playback:consent', 'denied');
     let release!: () => void;
     const gate = new Promise<void>((res) => (release = res));
     const slow: StorageAdapter = { ...storage, getItem: async (k) => (await gate, storage.getItem(k)) };
     const timers: (() => void)[] = [];
     const shots: string[] = [];
     const transport = { ...fakeTransport(), sendScreenshot: async (s: { screen: string }) => void shots.push(s.screen) };
-    const r = new RecapCore({ ...deps, setTimeout: (fn: () => void) => void timers.push(fn) });
+    const r = new PlaybackCore({ ...deps, setTimeout: (fn: () => void) => void timers.push(fn) });
     const ready = r.init({ appId: 'test', transport, storage: slow, screenshots: true }, device);
     r.setScreenCapture(async () => 'QUJD');
     r.screen('Home'); // drawn before storage answers
@@ -582,7 +582,7 @@ describe('secret keys', () => {
     try {
       const url = 'https://p.supabase.co';
       for (const anonKey of [jwt({ iss: 'supabase', role: 'service_role' }), 'sb_secret_abc123']) {
-        const r = new RecapCore(deps);
+        const r = new PlaybackCore(deps);
         await r.init({ appId: 'test', supabase: { url, anonKey } }, device);
         r.screen('Home');
         r.track('signed_up');
@@ -591,7 +591,7 @@ describe('secret keys', () => {
         expect(r.pending()).toHaveLength(0);
       }
       // A secret key in a custom endpoint's headers is refused too.
-      const viaEndpoint = new RecapCore(deps);
+      const viaEndpoint = new PlaybackCore(deps);
       await viaEndpoint.init(
         { appId: 'test', endpoint: { url, headers: { Authorization: `Bearer ${jwt({ role: 'service_role' })}` } } },
         device,
@@ -609,7 +609,7 @@ describe('secret keys', () => {
 
       // Public keys still work: a legacy anon JWT and a publishable key.
       for (const anonKey of [jwt({ iss: 'supabase', role: 'anon' }), 'sb_publishable_abc']) {
-        const ok = new RecapCore(deps);
+        const ok = new PlaybackCore(deps);
         await ok.init({ appId: 'test', supabase: { url, anonKey } }, device);
         ok.screen('Home');
         await ok.flush();
@@ -634,7 +634,7 @@ describe('session ids', () => {
       },
     });
     try {
-      const r = new RecapCore(deps); // deps.random always returns 0.42
+      const r = new PlaybackCore(deps); // deps.random always returns 0.42
       await r.init({ appId: 'test', transport: fakeTransport() }, device);
       const session = r.getSessionId()!;
       expect(session).toMatch(UUID_V4);
@@ -651,12 +651,12 @@ describe('session ids', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     try {
-      const quiet = new RecapCore(deps);
+      const quiet = new PlaybackCore(deps);
       await quiet.init({ appId: 'test' }, device);
       expect(quiet.getSessionId()).toMatch(UUID_V4);
       expect(warn).not.toHaveBeenCalled();
 
-      const loud = new RecapCore(deps);
+      const loud = new PlaybackCore(deps);
       await loud.init({ appId: 'test', debug: true }, device);
       expect(warn).toHaveBeenCalledTimes(1); // once, though two ids were made
       expect(String(warn.mock.calls[0]![0])).toMatch(/react-native-get-random-values/);
@@ -675,7 +675,7 @@ describe('sessions, consent and users', () => {
 
   it('starts a new session when someone opts back in after opting out', async () => {
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport }, device);
     r.screen('Home');
     await r.flush();
@@ -696,7 +696,7 @@ describe('sessions, consent and users', () => {
 
   it('keeps one session through sign-in and sign-out, but never shares one between users', async () => {
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport }, device);
     r.screen('Home');
     const visitor = r.getSessionId();
@@ -725,8 +725,8 @@ describe('sessions, consent and users', () => {
 
   it("doesn't let saved settings undo an opt-out made while they load", async () => {
     const storage = memoryStorage();
-    storage.data.set('recap:consent', 'granted');
-    storage.data.set('recap:install', 'old-install-id');
+    storage.data.set('playback:consent', 'granted');
+    storage.data.set('playback:install', 'old-install-id');
     let release!: () => void;
     const gate = new Promise<void>((res) => (release = res));
     // Reads are already on their way when the opt-out saves, so they return what was there before.
@@ -739,7 +739,7 @@ describe('sessions, consent and users', () => {
       },
     };
     const transport = fakeTransport();
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     const ready = r.init({ appId: 'test', transport, storage: slow }, device);
     r.screen('Home');
     const out = r.optOut(); // e.g. the app applies its own "no analytics" setting at start-up
@@ -758,7 +758,7 @@ describe('sessions, consent and users', () => {
       ...fakeTransport(),
       sendFrames: async (f: { frames: { image: string | null }[] }) => void frames.push(...f.frames.map((x) => x.image)),
     };
-    const r = new RecapCore(deps);
+    const r = new PlaybackCore(deps);
     await r.init({ appId: 'test', transport, recordings: true }, device);
     r.screen('Home');
     await r.flush();

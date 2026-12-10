@@ -34,9 +34,9 @@ vi.mock('react-native', () => ({
   View: () => null,
 }));
 
-import { RecapPrivate, RecapProvider, recap, useRecapPrivate } from '../src/react';
+import { PlaybackPrivate, PlaybackProvider, playback, usePlaybackPrivate } from '../src/react';
 
-const internals = recap as unknown as { privacyHolds: number; keyboardOpen: boolean };
+const internals = playback as unknown as { privacyHolds: number; keyboardOpen: boolean };
 
 describe('React bindings', () => {
   beforeEach(() => {
@@ -46,8 +46,8 @@ describe('React bindings', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('RecapPrivate pauses recording in a layout effect, before its content is painted', () => {
-    RecapPrivate({ children: null });
+  it('PlaybackPrivate pauses recording in a layout effect, before its content is painted', () => {
+    PlaybackPrivate({ children: null });
     expect(h.effects).toHaveLength(0);
     expect(h.layoutEffects).toHaveLength(1);
     const release = h.layoutEffects[0]!() as () => void;
@@ -55,13 +55,13 @@ describe('React bindings', () => {
     release();
     expect(internals.privacyHolds).toBe(0);
 
-    useRecapPrivate(false);
+    usePlaybackPrivate(false);
     expect(h.layoutEffects[1]!()).toBeUndefined();
     expect(internals.privacyHolds).toBe(0);
   });
 
   it('follows the keyboard when only screen pictures are on, so they pause while typing', () => {
-    RecapProvider({ config: { appId: 'test', screenshots: true }, captureRef: async () => 'QUJD' });
+    PlaybackProvider({ config: { appId: 'test', screenshots: true }, captureRef: async () => 'QUJD' });
     const cleanups = h.effects.map((fn) => fn());
     try {
       expect([...h.keyboard.keys()].sort()).toEqual(['keyboardDidHide', 'keyboardWillShow']);

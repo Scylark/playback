@@ -123,7 +123,7 @@ export function useKeyedAsync<T>(fn: () => Promise<T>, deps: unknown[]): { data:
   return { data: fresh ? state.data : null, error: fresh ? state.error : null, loading: !fresh, reload: () => setTick((t) => t + 1) };
 }
 
-/** A dashboard setting's key under the current name, then the earlier ones: recap:<key>. */
+/** A dashboard setting's key under the current name, then the earlier ones: playback:<key>. */
 function prefKeys(key: string): string[] {
   return SLUGS.map((s) => `${s}:${key}`);
 }

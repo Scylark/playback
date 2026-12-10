@@ -1,18 +1,18 @@
 import { summarize } from './index.js';
 /**
- * window.Recap: the API itself, so a page can call Recap.init(), Recap.optIn(), Recap.status() and
- * the rest. The module's named exports are on it too (Recap.Recap, Recap.default, Recap.summarize),
- * as they were when window.Recap was the module namespace. The methods don't use `this`, so these
+ * window.Playback: the API itself, so a page can call Playback.init(), Playback.optIn(), Playback.status() and
+ * the rest. The module's named exports are on it too (Playback.Playback, Playback.default, Playback.summarize),
+ * as they were when window.Playback was the module namespace. The methods don't use `this`, so these
  * copies are the same functions.
  */
 declare const api: {
-    Recap: {
-        init(config?: import("./types.js").RecapConfig): void;
+    Playback: {
+        init(config?: import("./types.js").PlaybackConfig): void;
         connect(config: import("./types.js").RemoteConfig): void;
         optIn(): void;
         optOut(): void;
         isRecording(): boolean;
-        status(): import("./gate.js").RecapStatus;
+        status(): import("./gate.js").PlaybackStatus;
         track(name: string, props?: Record<string, unknown>): void;
         flush(): Promise<void>;
         getSessionId(): string;
@@ -24,12 +24,12 @@ declare const api: {
         destroy(): void;
     };
     default: {
-        init(config?: import("./types.js").RecapConfig): void;
+        init(config?: import("./types.js").PlaybackConfig): void;
         connect(config: import("./types.js").RemoteConfig): void;
         optIn(): void;
         optOut(): void;
         isRecording(): boolean;
-        status(): import("./gate.js").RecapStatus;
+        status(): import("./gate.js").PlaybackStatus;
         track(name: string, props?: Record<string, unknown>): void;
         flush(): Promise<void>;
         getSessionId(): string;
@@ -41,12 +41,12 @@ declare const api: {
         destroy(): void;
     };
     summarize: typeof summarize;
-    init(config?: import("./types.js").RecapConfig): void;
+    init(config?: import("./types.js").PlaybackConfig): void;
     connect(config: import("./types.js").RemoteConfig): void;
     optIn(): void;
     optOut(): void;
     isRecording(): boolean;
-    status(): import("./gate.js").RecapStatus;
+    status(): import("./gate.js").PlaybackStatus;
     track(name: string, props?: Record<string, unknown>): void;
     flush(): Promise<void>;
     getSessionId(): string;

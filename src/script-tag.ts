@@ -1,36 +1,36 @@
-// Starting Recap from its <script> tag: finds the tag and reads its data-* attributes.
-// Used only by the script-tag build (src/browser.ts → dist/recap.min.js). Importing recap-ux as a
+// Starting Playback from its <script> tag: finds the tag and reads its data-* attributes.
+// Used only by the script-tag build (src/browser.ts → dist/playback.min.js). Importing playback-ux as a
 // module never starts anything on its own.
 
-import type { RecapConfig, RemoteRecordingOptions } from './types.js';
-import { Recap, setScriptDefaults } from './index.js';
+import type { PlaybackConfig, RemoteRecordingOptions } from './types.js';
+import { Playback, setScriptDefaults } from './index.js';
 import { setDefaultRrwebSrc } from './remote/remote.js';
 import { PACKAGES, RRWEB_FILE, SCRIPT_ATTRS, SLUGS, escapeRegExp } from './names.js';
 
-/** Recap's own built file names: recap.js, recap.min.js, recap.umd.js (and the earlier names'). */
+/** Playback's own built file names: playback.js, playback.min.js, playback.umd.js (and the earlier names'). */
 const OWN_FILE = new RegExp(`(^|/)(${SLUGS.map(escapeRegExp).join('|')})(\\.min|\\.umd)?\\.js$`, 'i');
-/** The package itself on a CDN, e.g. https://unpkg.com/recap-ux@1.2.0 (and the earlier names'). */
+/** The package itself on a CDN, e.g. https://unpkg.com/playback-ux@1.2.0 (and the earlier names'). */
 const OWN_PACKAGE = new RegExp(`(^|/)(${PACKAGES.map(escapeRegExp).join('|')})(@[^/]*)?/?$`, 'i');
-/** A selector for the script tag's own marker attribute under every name: script[data-recap]. */
+/** A selector for the script tag's own marker attribute under every name: script[data-playback]. */
 const TAGGED = SCRIPT_ATTRS.map((a) => `script[${a}]`).join(', ');
 
-/** Set by the script-tag build (vite.config.ts): the sha384 hash of the recap-rrweb.min.js built with it. */
-declare const __RECAP_RRWEB_INTEGRITY__: string | undefined;
+/** Set by the script-tag build (vite.config.ts): the sha384 hash of the playback-rrweb.min.js built with it. */
+declare const __PLAYBACK_RRWEB_INTEGRITY__: string | undefined;
 
 /**
- * Subresource integrity for Recap's own recap-rrweb.min.js, so a changed file next to recap.min.js
+ * Subresource integrity for Playback's own playback-rrweb.min.js, so a changed file next to playback.min.js
  * is refused instead of run. Empty outside the script-tag build (tests, module builds).
  */
 export const RRWEB_INTEGRITY: string =
-  typeof __RECAP_RRWEB_INTEGRITY__ === 'string' ? __RECAP_RRWEB_INTEGRITY__ : '';
+  typeof __PLAYBACK_RRWEB_INTEGRITY__ === 'string' ? __PLAYBACK_RRWEB_INTEGRITY__ : '';
 
 /**
- * Whether a script tag loads Recap: it has a data-recap attribute, or its file is one of Recap's
- * own. Other scripts with "recap" in their address (Google's recaptcha__en.js) don't count, and
- * neither do the privacy markers (data-recap-private, data-recap-mask): they are other attributes.
+ * Whether a script tag loads Playback: it has a data-playback attribute, or its file is one of Playback's
+ * own. Other scripts with "playback" in their address (Google's recaptcha__en.js) don't count, and
+ * neither do the privacy markers (data-playback-private, data-playback-mask): they are other attributes.
  * The attribute, file and package names are also recognised under the product's earlier names.
  */
-export function isRecapScript(s: HTMLScriptElement): boolean {
+export function isPlaybackScript(s: HTMLScriptElement): boolean {
   if (SCRIPT_ATTRS.some((a) => s.hasAttribute(a))) return true;
   const src = s.getAttribute('src');
   if (!src) return false;
@@ -43,22 +43,22 @@ export function isRecapScript(s: HTMLScriptElement): boolean {
   return OWN_FILE.test(path) || OWN_PACKAGE.test(path);
 }
 
-/** The tag that loaded Recap: the one running now, or else a tag that is clearly Recap's. */
-export function findRecapScript(doc: Document = document): HTMLScriptElement | null {
+/** The tag that loaded Playback: the one running now, or else a tag that is clearly Playback's. */
+export function findPlaybackScript(doc: Document = document): HTMLScriptElement | null {
   const current = doc.currentScript;
   if (current && current.tagName === 'SCRIPT') return current as HTMLScriptElement;
   const tagged = doc.querySelector<HTMLScriptElement>(TAGGED);
   if (tagged) return tagged;
   for (const s of Array.from(doc.querySelectorAll<HTMLScriptElement>('script[src]'))) {
-    if (isRecapScript(s)) return s;
+    if (isPlaybackScript(s)) return s;
   }
   return null;
 }
 
 /**
- * Where recap-rrweb.min.js is, next to the Recap script: the same folder
- * (…/dist/recap.min.js → …/dist/recap-rrweb.min.js), or the package's dist folder when the tag
- * loads the package root (https://unpkg.com/recap-ux@1.3.0). A copy kept under one of the earlier
+ * Where playback-rrweb.min.js is, next to the Playback script: the same folder
+ * (…/dist/playback.min.js → …/dist/playback-rrweb.min.js), or the package's dist folder when the tag
+ * loads the package root (https://unpkg.com/playback-ux@1.3.0). A copy kept under one of the earlier
  * file names looks for the recorder under that name too (…/vendor/<old>.min.js → <old>-rrweb.min.js).
  */
 export function rrwebNextTo(script: HTMLScriptElement | null): string | null {
@@ -118,9 +118,9 @@ function recordingsFrom(d: DOMStringMap): true | RemoteRecordingOptions {
 }
 
 /** Settings from a script tag's data-* attributes. */
-export function readScriptConfig(el: HTMLScriptElement): RecapConfig {
+export function readScriptConfig(el: HTMLScriptElement): PlaybackConfig {
   const d = el.dataset;
-  const config: RecapConfig = {};
+  const config: PlaybackConfig = {};
 
   if (d['sessionName']) config.sessionName = d['sessionName'];
   if (d['showPanel'] === 'true') config.showPanel = true;
@@ -159,19 +159,19 @@ export function readScriptConfig(el: HTMLScriptElement): RecapConfig {
 }
 
 /**
- * Start Recap from its script tag. With data-auto-init="false" it only remembers the tag's settings,
- * and starts when the page calls Recap.init() (to pass a screenName function, for example).
+ * Start Playback from its script tag. With data-auto-init="false" it only remembers the tag's settings,
+ * and starts when the page calls Playback.init() (to pass a screenName function, for example).
  */
 export function autoInit(doc: Document = document): void {
-  const script = findRecapScript(doc);
+  const script = findPlaybackScript(doc);
   const config = script ? readScriptConfig(script) : {};
   setScriptDefaults(config);
   // Captured now: document.currentScript is only set while this script first runs.
   setDefaultRrwebSrc(rrwebNextTo(script), RRWEB_INTEGRITY || null);
   if (script?.dataset['autoInit'] === 'false') return;
   if (doc.readyState === 'loading') {
-    doc.addEventListener('DOMContentLoaded', () => Recap.init(), { once: true });
+    doc.addEventListener('DOMContentLoaded', () => Playback.init(), { once: true });
   } else {
-    Recap.init();
+    Playback.init();
   }
 }

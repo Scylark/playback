@@ -69,26 +69,26 @@ describe('excludePaths', () => {
   });
 });
 
-describe('?recap= test switches', () => {
+describe('?playback= test switches', () => {
   it('on, record and off are remembered for the tab', () => {
-    expect(readTabSwitch('?recap=on')).toBe('on');
+    expect(readTabSwitch('?playback=on')).toBe('on');
     expect(readTabSwitch('')).toBe('on');
-    expect(readTabSwitch('?recap=record')).toBe('record');
+    expect(readTabSwitch('?playback=record')).toBe('record');
     expect(readTabSwitch('?other=1')).toBe('record');
-    expect(readTabSwitch('?recap=OFF')).toBe('off');
+    expect(readTabSwitch('?playback=OFF')).toBe('off');
     expect(readTabSwitch('')).toBe('off');
-    expect(sessionStorage.getItem('recap-switch')).toBe('off');
+    expect(sessionStorage.getItem('playback-switch')).toBe('off');
   });
 
   it('auto clears the switch', () => {
-    readTabSwitch('?recap=off');
-    expect(readTabSwitch('?recap=auto')).toBeNull();
+    readTabSwitch('?playback=off');
+    expect(readTabSwitch('?playback=auto')).toBeNull();
     expect(readTabSwitch('')).toBeNull();
-    expect(sessionStorage.getItem('recap-switch')).toBeNull();
+    expect(sessionStorage.getItem('playback-switch')).toBeNull();
   });
 
   it('ignores other values', () => {
-    expect(readTabSwitch('?recap=yes')).toBeNull();
+    expect(readTabSwitch('?playback=yes')).toBeNull();
     expect(readTabSwitch('?recaptcha=on')).toBeNull();
   });
 });

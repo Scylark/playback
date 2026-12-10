@@ -56,7 +56,7 @@ describe('flow diagram', () => {
     expect(svg).toContain('>3,6<'); // Pad→Phone, used twice, in one badge
   });
 
-  it('uses the black background, white text and the Recap footer', () => {
+  it('uses the black background, white text and the Playback footer', () => {
     const svg = generateFlowSVG(session);
     expect(svg).toContain('fill="#09090b"');
     expect(svg).toContain('fill="#fafafa"');

@@ -1,11 +1,11 @@
 /*
- * Recap's look: the ink-and-paper of the mascot and recap-ux.com. Newsreader for headings and big
+ * Playback's look: the ink-and-paper of the popcorn mascot. Young Serif for the name, headings and big
  * numbers, Inter for text, IBM Plex Mono for small labels; black ink on warm paper, with one
  * highlighter yellow for what you've picked and red only for recordings and deleting.
  */
 :root {
   --font-sans: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --font-serif: 'Newsreader Variable', Newsreader, Georgia, 'Times New Roman', serif;
+  --font-serif: 'Young Serif', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --bg: #faf9f7;
   --panel: #ffffff;
@@ -88,10 +88,10 @@ body {
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
 h1, h2, h3 { margin: 0 0 12px; line-height: 1.2; }
-h1, h2 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; }
+h1, h2 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
 h1 { font-size: 40px; }
 h2 { font-size: 30px; }
-/* Section heads as on recap-ux.com: a short bold label, then a hairline to the edge. */
+/* Section heads: a short bold label, then a hairline to the edge. */
 h3 { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; margin-top: 28px; }
 h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 code, .mono { font-family: var(--font-mono); font-size: 12px; }
@@ -143,8 +143,8 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
   padding: 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 2;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 600; font-size: 32px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
-.brand img { width: 60px; height: 64px; display: block; margin: -4px 0; transition: transform 0.2s ease; transform-origin: 50% 90%; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 400; font-size: 30px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
+.brand img { width: 56px; height: 56px; display: block; margin: -4px 0; transition: transform 0.2s ease; transform-origin: 50% 90%; }
 .brand:hover img { transform: rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) { .brand img { transition: none; } }
 nav { display: flex; gap: 2px; }
@@ -157,7 +157,7 @@ main { padding: 28px 24px 48px; max-width: 1200px; margin: 0 auto; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; }
-.kpi-value { font-family: var(--font-serif); font-size: 34px; font-weight: 500; line-height: 1.05; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.kpi-value { font-family: var(--font-serif); font-size: 32px; font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .kpi-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 
 table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
@@ -271,7 +271,7 @@ table.clickable tbody tr:focus-visible { outline: 2px solid var(--text); outline
   /* The big header would cover too much of a phone screen while scrolling. */
   .shell header { padding: 12px 16px; gap: 12px; position: static; }
   .brand { font-size: 28px; }
-  .brand img { width: 46px; height: 49px; }
+  .brand img { width: 46px; height: 46px; }
   .bulk { bottom: 12px; }
   .bulk .hint { display: none; }
   .controls { margin-left: 0; }

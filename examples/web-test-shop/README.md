@@ -1,8 +1,8 @@
-# Recap web test shop
+# Playback web test shop
 
-A small single-page shop for trying Recap on the web: category chips, a popover sort menu, size and
+A small single-page shop for trying Playback on the web: category chips, a popover sort menu, size and
 delivery dropdowns, colour chips, quantity steppers, accordions, a promo code that always fails, a checkout
-form with validation and a star rating. Every page view, click and scroll goes to your Recap dashboard,
+form with validation and a star rating. Every page view, click and scroll goes to your Playback dashboard,
 and the page itself is recorded with rrweb for replay.
 
 ```bash

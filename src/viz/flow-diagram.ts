@@ -197,7 +197,7 @@ export function generateFlowSVG(navEvents: NavigationEvent[]): string {
     svg += `<text x="${cx(i)}" y="${top + 41}" text-anchor="middle" fill="${COLOUR.muted}" font-size="11">${escapeXml(visitsLabel)}</text>`;
   });
 
-  // Legend and Recap mention
+  // Legend and Playback mention
   const legendY = top + BOX_H + belowDepth + 40;
   svg += `<text x="${svgW / 2}" y="${legendY}" text-anchor="middle" fill="${COLOUR.muted}" font-size="12">Blue = forward · Orange dashed = went back · Number = step order</text>`;
   svg += `<text x="${svgW - 16}" y="${svgH - 14}" text-anchor="end" fill="${COLOUR.muted}" font-size="11">${escapeXml(homeLabel())}</text>`;

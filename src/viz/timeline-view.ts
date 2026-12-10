@@ -107,7 +107,7 @@ export function buildTimelineHTML(events: AnyEvent[], sessionId: string): string
 }
 
 // Styles to inject into the panel style block.
-// Relies on the CSS variables set on `.recap-panel-root` (see panel.ts STYLES).
+// Relies on the CSS variables set on `.playback-panel-root` (see panel.ts STYLES).
 export const TIMELINE_STYLES = `
   .${PREFIX}-tl-row:hover {
     background: var(--accent) !important;

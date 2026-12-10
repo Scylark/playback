@@ -1,6 +1,6 @@
 /**
  * Decide when the session id may be kept in sessionStorage. Until `mayKeep()` says yes (with
- * requireConsent, before Recap.optIn(); after Recap.optOut()), getSessionId() returns an id for
+ * requireConsent, before Playback.optIn(); after Playback.optOut()), getSessionId() returns an id for
  * this page only and writes nothing.
  * @internal
  */

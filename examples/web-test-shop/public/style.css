@@ -49,7 +49,7 @@ h1 { font-size: 28px; margin: 8px 0; }
 .promo .row { display: flex; gap: 8px; }
 .total { font-size: 18px; text-align: right; }
 .check { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
-.recap-form { max-width: 480px; }
+.playback-form { max-width: 480px; }
 .done { text-align: center; padding: 40px 0; }
 .stars { display: flex; justify-content: center; gap: 6px; margin: 10px 0; }
 .stars button { font-size: 32px; border: 0; background: none; color: #cbd5e1; cursor: pointer; }

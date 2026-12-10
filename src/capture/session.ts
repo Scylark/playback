@@ -3,7 +3,7 @@
 import { LOG } from '../names.js';
 import { readKey, removeKey, writeKey } from '../storage/keys.js';
 
-// sessionStorage keys, as suffixes of the name: recap-session-id, recap-session-name.
+// sessionStorage keys, as suffixes of the name: playback-session-id, playback-session-name.
 const SESSION_KEY = 'session-id';
 const NAME_KEY = 'session-name';
 
@@ -29,7 +29,7 @@ let _sessionName: string | null = null;
 
 /**
  * Decide when the session id may be kept in sessionStorage. Until `mayKeep()` says yes (with
- * requireConsent, before Recap.optIn(); after Recap.optOut()), getSessionId() returns an id for
+ * requireConsent, before Playback.optIn(); after Playback.optOut()), getSessionId() returns an id for
  * this page only and writes nothing.
  * @internal
  */

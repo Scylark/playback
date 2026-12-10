@@ -298,7 +298,7 @@ export function Heatmaps({ appId, since, screen, device: deviceArg }: { appId: s
                   const blob = new Blob([targetsCsv(targets, visitCount)], { type: 'text/csv' });
                   const a = document.createElement('a');
                   a.href = URL.createObjectURL(blob);
-                  a.download = `recap-taps-${(current ?? 'screen').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'home'}-${shown}.csv`;
+                  a.download = `playback-taps-${(current ?? 'screen').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'home'}-${shown}.csv`;
                   a.click();
                   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
                 }}
@@ -315,7 +315,7 @@ export function Heatmaps({ appId, since, screen, device: deviceArg }: { appId: s
                 </>
               ) : (
                 <>
-                  No labelled taps on this screen yet. Wrap key buttons with <code>recapPress('Name', handler)</code> so
+                  No labelled taps on this screen yet. Wrap key buttons with <code>playbackPress('Name', handler)</code> so
                   they show up here by name.
                 </>
               )}

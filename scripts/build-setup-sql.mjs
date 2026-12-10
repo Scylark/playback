@@ -22,12 +22,12 @@ if (dup) {
   process.exit(1);
 }
 
-const header = `-- Recap: the whole database setup in one file.
+const header = `-- Playback: the whole database setup in one file.
 --
 -- Paste all of this into your Supabase project's SQL editor (Dashboard -> SQL Editor -> New query)
--- and press Run. It creates Recap's tables, functions and access rules. It is safe to run again,
--- for example after updating Recap. Supabase may warn that the query is "destructive": it only drops
--- and recreates Recap's own access rules, so press "Run this query".
+-- and press Run. It creates Playback's tables, functions and access rules. It is safe to run again,
+-- for example after updating Playback. Supabase may warn that the query is "destructive": it only drops
+-- and recreates Playback's own access rules, so press "Run this query".
 --
 -- Then make yourself the first dashboard admin (the email you will sign in with), in a new query:
 --
@@ -55,7 +55,7 @@ const footer = `
 -- ${'='.repeat(96)}
 
 select
-  'Recap is set up' as status,
+  'Playback is set up' as status,
   (select count(*) from information_schema.tables where table_schema = 'public' and table_name like 'recap\\_%') as tables_and_views,
   (select count(*) from public.recap_members where role = 'admin') as admins,
   case when (select count(*) from public.recap_members where role = 'admin') = 0

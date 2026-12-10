@@ -1,10 +1,10 @@
-// React wrapper component for Recap UX.
+// React wrapper component for Playback.
 
 import { useEffect } from 'react';
-import type { RecapConfig } from './types.js';
-import { Recap } from './index.js';
+import type { PlaybackConfig } from './types.js';
+import { Playback } from './index.js';
 
-export interface RecapProps extends RecapConfig {
+export interface PlaybackProps extends PlaybackConfig {
   onExport?: (data: object) => void;
 }
 
@@ -13,17 +13,17 @@ export interface RecapProps extends RecapConfig {
  *
  * @example
  * ```tsx
- * import { Recap } from 'recap-ux/react';
- * <Recap showPanel sessionName="participant-01" />
+ * import { Playback } from 'playback-ux/react';
+ * <Playback showPanel sessionName="participant-01" />
  * ```
  */
-export function RecapComponent({ onExport: _onExport, ...config }: RecapProps): null {
+export function PlaybackComponent({ onExport: _onExport, ...config }: PlaybackProps): null {
   useEffect(() => {
-    // Every RecapConfig setting passes through (panel, labels, screenName, requireConsent, supabase…).
-    Recap.init(config);
+    // Every PlaybackConfig setting passes through (panel, labels, screenName, requireConsent, supabase…).
+    Playback.init(config);
 
     return () => {
-      Recap.destroy();
+      Playback.destroy();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -32,5 +32,12 @@ export function RecapComponent({ onExport: _onExport, ...config }: RecapProps): 
 }
 
 // Named export matching the design spec
-export { RecapComponent as Recap };
-export default RecapComponent;
+export { PlaybackComponent as Playback };
+export default PlaybackComponent;
+
+// rename:keep-start
+// The names from before the rename to Playback, so code written for Recap keeps working.
+// Deprecated: use the new names. They can go in a later major release.
+export type { PlaybackProps as RecapProps };
+export { PlaybackComponent as RecapComponent, PlaybackComponent as Recap };
+// rename:keep-end

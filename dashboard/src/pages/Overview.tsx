@@ -82,12 +82,12 @@ function Kpi({ label, value }: { label: string; value: string }) {
 export function Empty() {
   return (
     <div className="card empty">
-      <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={119} />
+      <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={111} />
       <h3>No sessions yet</h3>
       <p>
-        Once Recap is on your site or in your app and someone opens it, sessions appear here within about ten seconds.
+        Once Playback is on your site or in your app and someone opens it, sessions appear here within about ten seconds.
         Not set up yet? See <a href="#/install">Install</a>. Not seeing anything? Open your site with{' '}
-        <code>?recap=on</code>, or turn on <code>debug: true</code> in the app's config, and check the console.
+        <code>?playback=on</code>, or turn on <code>debug: true</code> in the app's config, and check the console.
       </p>
       <button onClick={() => go('overview')}>Refresh</button>
     </div>

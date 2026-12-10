@@ -18,12 +18,12 @@ const nav = { sessionId: 's', timestamp: 0, url: '/', viewport: { width: 400, he
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const w = window as unknown as { rrweb?: { record?: unknown } };
 
-/** The <script> tags Recap added for a recorder address. */
+/** The <script> tags Playback added for a recorder address. */
 const scriptsFor = (src: string) => Array.from(document.querySelectorAll<HTMLScriptElement>('script')).filter((s) => s.src === src);
 
 let n = 0;
 /** A fresh address per test: loads are shared per address. */
-const freshSrc = () => `https://cdn.example.test/v${++n}/recap-rrweb.min.js`;
+const freshSrc = () => `https://cdn.example.test/v${++n}/playback-rrweb.min.js`;
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 describe('loading rrweb when recordings are on', () => {
-  it('loads recap-rrweb.min.js from recordings.src for a sampled tab, then records', () => {
+  it('loads playback-rrweb.min.js from recordings.src for a sampled tab, then records', () => {
     const src = freshSrc();
     const sink = new RemoteSink({ ...base, recordings: { src } }, fakeFetch().fn);
     sink.start();
@@ -78,7 +78,7 @@ describe('loading rrweb when recordings are on', () => {
     sink.stop();
   });
 
-  it('uses the default address the script tag set, next to recap.min.js', () => {
+  it('uses the default address the script tag set, next to playback.min.js', () => {
     const src = freshSrc();
     setDefaultRrwebSrc(src);
     const sink = new RemoteSink({ ...base, recordings: true }, fakeFetch().fn);
@@ -107,15 +107,15 @@ describe('loading rrweb when recordings are on', () => {
     expect(theirs).not.toHaveBeenCalled();
     const [tag] = scriptsFor(src);
     expect(tag).toBeDefined();
-    // The recorder sets window.RecapRrweb.record, which wins over the page's window.rrweb.record.
+    // The recorder sets window.PlaybackRrweb.record, which wins over the page's window.rrweb.record.
     const ours = vi.fn(() => () => undefined);
-    (window as unknown as { RecapRrweb?: unknown }).RecapRrweb = { record: ours };
+    (window as unknown as { PlaybackRrweb?: unknown }).PlaybackRrweb = { record: ours };
     tag!.dispatchEvent(new Event('load'));
     await tick();
     expect(ours).toHaveBeenCalledTimes(1);
     expect(theirs).not.toHaveBeenCalled();
     sink.stop();
-    delete (window as unknown as { RecapRrweb?: unknown }).RecapRrweb;
+    delete (window as unknown as { PlaybackRrweb?: unknown }).PlaybackRrweb;
   });
 
   it('uses window.rrweb.record with useGlobalRrweb: true', () => {
@@ -129,7 +129,7 @@ describe('loading rrweb when recordings are on', () => {
     sink.stop();
   });
 
-  it("checks its own recorder (next to recap.min.js) against the hash it was built with", () => {
+  it("checks its own recorder (next to playback.min.js) against the hash it was built with", () => {
     const src = freshSrc();
     setDefaultRrwebSrc(src, 'sha384-built');
     const sink = new RemoteSink({ ...base, recordings: true }, fakeFetch().fn);
@@ -225,7 +225,7 @@ describe('recording options', () => {
 
   it('blocks the privacy marker, new and old names', () => {
     const block = String(optionsFor({})['blockSelector']);
-    for (const s of ['[data-recap-private]', '.recap-private', '[data-ut-no-track]', '.ut-block']) expect(block).toContain(s);
+    for (const s of ['[data-playback-private]', '.playback-private', '[data-ut-no-track]', '.ut-block']) expect(block).toContain(s);
     expect(String(optionsFor({ blockSelector: '.chat' })['blockSelector'])).toContain('.chat');
   });
 });
@@ -280,7 +280,7 @@ describe('full snapshot sizes in debug mode', () => {
     emit({ type: 2, timestamp: Date.now(), data: { html: 'x'.repeat(50_000) } });
     emit({ type: 3, timestamp: Date.now(), data: {} });
     const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('full snapshot'));
-    expect(lines).toEqual(['[Recap] full snapshot: 50 KB']);
+    expect(lines).toEqual(['[Playback] full snapshot: 50 KB']);
     sink.stop();
   });
 

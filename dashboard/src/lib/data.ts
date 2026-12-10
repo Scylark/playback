@@ -532,7 +532,7 @@ export interface StorageSettings {
 
 export interface StorageUsage {
   databaseBytes: number;
-  recapBytes: number;
+  playbackBytes: number;
   /** All recordings (app replays and web page recordings). Missing before the recording limits migration. */
   recordingsBytes?: number;
   sessionsBytes: number;

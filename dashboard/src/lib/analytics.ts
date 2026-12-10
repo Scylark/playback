@@ -8,7 +8,7 @@ import { db } from './supabase';
 export type Interval = 'hour' | 'day' | 'week' | 'month';
 export type Measure = 'total' | 'uniques';
 
-/** Properties you can break a chart down by. "prop:<key>" uses a property sent with recap.track(). */
+/** Properties you can break a chart down by. "prop:<key>" uses a property sent with playback.track(). */
 export const PROPERTIES: { key: string; label: string }[] = [
   { key: 'platform', label: 'Platform' },
   { key: 'app_version', label: 'App version' },

@@ -1,12 +1,13 @@
 <!-- rename:keep-file: this plan describes the old and new names, so the rename script leaves it alone. -->
 
-# Renaming Recap
+# Renaming Recap to Playback
 
-Recap needs a new name. The web script started as Tony Craig's MIT-licensed `recap-ux`, and Tony has asked
-for a different name. The MIT credit stays: his copyright line in `LICENSE` is kept, and he is no longer
-listed as a co-creator in the README or in `package.json`.
+Playback was called Recap until 2.0.0. The web script started as the MIT-licensed `recap-ux`, whose author
+keeps the Recap name, and his copyright line stays in `LICENSE`.
 
-The groundwork is done, so once the name is chosen, applying it is one command and a review. Below,
+This note records how the rename was done and what still works under the old names. Applying a name is one
+command and a review. Playback 2.0.0 used
+`node scripts/rename.mjs Playback --package playback-ux --rn-package @playback-ux/react-native --repo Scylark/playback --demo-host playback-dashboard-demo.vercel.app --release 2.0.0 --rn-release 0.4.0`. Below,
 `NEWNAME` is the name as people write it (also the browser global) and `newname` is the lower-case slug.
 
 ```bash

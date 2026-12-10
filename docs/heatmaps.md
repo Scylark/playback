@@ -30,7 +30,7 @@ How to read it:
 - **Dead taps**: taps on something that isn't a link, button or form field and has no `data-ut-label`.
   People expected it to do something: a price, a card, a picture. An element the recorded page shows is a
   control anyway (a `role="button"`, a `tabindex`, an `onclick`, a pointer cursor) isn't counted.
-- **Which visits**: compare the visits that sent one of your events (`Recap.track('signed_up')`) with
+- **Which visits**: compare the visits that sent one of your events (`Playback.track('signed_up')`) with
   the visits that didn't.
 - Under 30 visits the page says so: a pattern that small can be chance.
 

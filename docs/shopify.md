@@ -1,10 +1,10 @@
-# Recap on a Shopify store
+# Playback on a Shopify store
 
-Recap counts a Shopify store's own pages with the usual script tag, and its checkout with a small custom
+Playback counts a Shopify store's own pages with the usual script tag, and its checkout with a small custom
 pixel. Both send to the same database and dashboard as everything else. The dashboard's **Install** page
 writes both for you: tick **Shopify store**.
 
-| Pages | What Recap sees | From |
+| Pages | What Playback sees | From |
 | --- | --- | --- |
 | Home, collections, products, cart, search, blog and other pages | Page views, taps, scroll depth, replays and heatmaps | The tag in your theme |
 | Checkout, thank-you and order status pages | Page views and each checkout step as an event | The checkout pixel |
@@ -20,21 +20,21 @@ a product page to an order, though: a product page, then `checkout_started`, the
 2. In Shopify, **Online Store → Themes → ⋯ → Edit code**, open `layout/theme.liquid` and paste the tag just
    before `</head>`.
 
-The tag carries `data-shopify-consent="true"`, so Recap follows your store's cookie banner through Shopify's
+The tag carries `data-shopify-consent="true"`, so Playback follows your store's cookie banner through Shopify's
 [Customer Privacy API](https://shopify.dev/docs/api/customer-privacy). Nothing is recorded or kept in the
 browser until Shopify allows analytics for the visitor. Where no consent is needed, Shopify allows it at
-once. Where it is, Recap starts when the visitor accepts in the banner, on the page they're on. If they
-decline, or change their mind later, Recap stops and deletes anything it hasn't sent. Recap asks Shopify's
-API, never its cookies, as Shopify requires. `Recap.optOut()` still works on top.
+once. Where it is, Playback starts when the visitor accepts in the banner, on the page they're on. If they
+decline, or change their mind later, Playback stops and deletes anything it hasn't sent. Playback asks Shopify's
+API, never its cookies, as Shopify requires. `Playback.optOut()` still works on top.
 
-With a bundler (a Hydrogen or other headless store), pass `shopifyConsent: true` to `Recap.init()`. It needs
-`window.Shopify` with the Customer Privacy API on the page; without it, Recap waits and records nothing.
+With a bundler (a Hydrogen or other headless store), pass `shopifyConsent: true` to `Playback.init()`. It needs
+`window.Shopify` with the Customer Privacy API on the page; without it, Playback waits and records nothing.
 
 Don't paste the tag into **Customer events**: the tag needs the page itself, which pixels can't see.
 
 ## 2. The checkout pixel
 
-1. In Shopify, **Settings → Customer events → Add custom pixel**. Name it Recap.
+1. In Shopify, **Settings → Customer events → Add custom pixel**. Name it Playback.
 2. Under **Customer privacy**, set **Permission** to **Required** with only **Analytics** ticked (new pixels
    also tick Marketing: untick it). Under **Data sale**, choose the option that says the data doesn't qualify
    as a data sale: it goes to your own database.
@@ -56,9 +56,9 @@ Each step has `items` (lines in the checkout), `quantity` (items in all), `value
 the checkout's address.
 
 The pixel follows the same choices as the tag: it sends nothing without analytics consent, after
-`Recap.optOut()`, with Global Privacy Control on, or for a session the tag's sample rate left out.
+`Playback.optOut()`, with Global Privacy Control on, or for a session the tag's sample rate left out.
 
-**One visit, storefront to order.** The pixel reads the tab's Recap session through Shopify's
+**One visit, storefront to order.** The pixel reads the tab's Playback session through Shopify's
 `browser.sessionStorage`. When the checkout is on the same domain as the pages before it, in the same tab,
 it continues that session. Otherwise (the visitor shopped on the `.myshopify.com` address, say, or came
 back after more than 30 minutes) it starts a new one, which the visitor's next store pages continue. The two
@@ -66,8 +66,8 @@ still share the browser's anonymous visitor id.
 
 ## 3. Check it
 
-1. Open your store with `?recap=on` and the console open. Recap logs whether it's running and, if not, why
-   (`Recap.status()` says the same). In a region where consent is needed, it waits for the banner.
+1. Open your store with `?playback=on` and the console open. Playback logs whether it's running and, if not, why
+   (`Playback.status()` says the same). In a region where consent is needed, it waits for the banner.
 2. Place a test order: a development store's test gateway, or Shopify Payments in test mode. The visit
    should show `/checkout`, the checkout steps and `checkout_completed` in the dashboard.
 3. To see what the pixel sends, set `"debug": true` in its settings at the top of the code, save, and watch

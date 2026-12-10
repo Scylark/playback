@@ -174,10 +174,10 @@ function demoUsage() {
   const eventsBytes = data.events.length * 300;
   const sessionsBytes = data.sessions.length * 500;
   const today = new Date().toISOString().slice(0, 10);
-  const recapBytes = frameBytes + shotBytes + eventsBytes + sessionsBytes;
+  const playbackBytes = frameBytes + shotBytes + eventsBytes + sessionsBytes;
   return {
-    databaseBytes: recapBytes + 12 * 1024 * 1024,
-    recapBytes,
+    databaseBytes: playbackBytes + 12 * 1024 * 1024,
+    playbackBytes,
     recordingsBytes: frameBytes,
     sessionsBytes,
     eventsBytes,

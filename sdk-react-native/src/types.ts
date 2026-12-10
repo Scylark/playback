@@ -1,10 +1,10 @@
-// Recap for React Native: shared types.
+// Playback for React Native: shared types.
 // The core has no dependency on React Native, so it can be unit tested in Node.
 
-export type RecapPlatform = 'ios' | 'android' | 'web' | 'windows' | 'macos' | 'other';
+export type PlaybackPlatform = 'ios' | 'android' | 'web' | 'windows' | 'macos' | 'other';
 
 export interface DeviceInfo {
-  platform: RecapPlatform;
+  platform: PlaybackPlatform;
   osVersion: string | null;
   model: string | null;
   appVersion: string | null;
@@ -13,10 +13,10 @@ export interface DeviceInfo {
   locale: string | null;
 }
 
-export type RecapEventType = 'screen' | 'tap' | 'scroll' | 'app_state' | 'custom';
+export type PlaybackEventType = 'screen' | 'tap' | 'scroll' | 'app_state' | 'custom';
 
-export interface RecapEvent {
-  type: RecapEventType;
+export interface PlaybackEvent {
+  type: PlaybackEventType;
   /** Milliseconds since the session started. */
   t: number;
   /** Wall clock time, ISO 8601. */
@@ -39,14 +39,14 @@ export interface IngestBatch {
   appId: string;
   sdkVersion: string;
   session: SessionInfo;
-  events: RecapEvent[];
+  events: PlaybackEvent[];
 }
 
 /** One picture of a screen, drawn behind its heatmap in the dashboard. */
 export interface ScreenshotPayload {
   appId: string;
   screen: string;
-  platform: RecapPlatform;
+  platform: PlaybackPlatform;
   appVersion: string | null;
   width: number;
   height: number;
@@ -55,10 +55,10 @@ export interface ScreenshotPayload {
 }
 
 /**
- * Takes a picture of the app's root view. RecapProvider builds one from react-native-view-shot's
+ * Takes a picture of the app's root view. PlaybackProvider builds one from react-native-view-shot's
  * captureRef when you pass it. Returns base64 JPEG data (no data: prefix).
  */
-/** `recording` is set for replay frames, which also show an open <RecapModal>; screen pictures never do. */
+/** `recording` is set for replay frames, which also show an open <PlaybackModal>; screen pictures never do. */
 export type ScreenCapture = (opts?: { width?: number; quality?: number; recording?: boolean }) => Promise<string | null>;
 
 /** A run of recording frames for one session. `image` is null while recording was paused for privacy. */
@@ -101,11 +101,11 @@ export interface StorageAdapter {
   removeItem(key: string): Promise<void>;
 }
 
-export interface RecapConfig {
+export interface PlaybackConfig {
   /** A short name for this app, e.g. "my-shop-ios". Lets one database hold several apps. */
   appId: string;
 
-  /** Send sessions to the Recap tables in your own Supabase project. */
+  /** Send sessions to the Playback tables in your own Supabase project. */
   supabase?: { url: string; anonKey: string };
   /** Or POST batches as JSON to any endpoint you run. */
   endpoint?: { url: string; headers?: Record<string, string> };
@@ -130,10 +130,10 @@ export interface RecapConfig {
 
   /**
    * Take one picture of each screen (once per app version, per install) to show behind heatmaps.
-   * Needs react-native-view-shot passed to RecapProvider as `captureRef`.
+   * Needs react-native-view-shot passed to PlaybackProvider as `captureRef`.
    * Pictures show whatever is on screen, so the safe setting is `__DEV__`: you capture clean
    * pictures from your own test phone and real users are never photographed. A picture is skipped
-   * (and tried again on a later visit) while the keyboard is open, a <RecapPrivate> is mounted or
+   * (and tried again on a later visit) while the keyboard is open, a <PlaybackPrivate> is mounted or
    * the app is in the background, and never taken without consent or after opt-out.
    * Default false.
    */
@@ -141,19 +141,19 @@ export interface RecapConfig {
 
   /**
    * Screen recordings for session replay: a small picture about once a second while the app is open.
-   * Needs `captureRef` on RecapProvider, like screenshots. Off by default.
+   * Needs `captureRef` on PlaybackProvider, like screenshots. Off by default.
    *
    * Privacy: recording pauses while the keyboard is open, on `exclude` screens, and while any
-   * <RecapPrivate> is on screen. Wrap anything showing personal details (forms, account pages,
-   * messages) in <RecapPrivate>. Paused moments show as "Hidden for privacy" in the replay.
+   * <PlaybackPrivate> is on screen. Wrap anything showing personal details (forms, account pages,
+   * messages) in <PlaybackPrivate>. Paused moments show as "Hidden for privacy" in the replay.
    * The keyboard pause covers typing only: a field that shows its value once the keyboard closes
-   * is visible in recordings unless it is inside <RecapPrivate>.
+   * is visible in recordings unless it is inside <PlaybackPrivate>.
    */
   recordings?: boolean | RecordingOptions;
 
   /** Your app's version string, shown in the dashboard. */
   appVersion?: string;
-  /** Log what Recap is doing to the console. */
+  /** Log what Playback is doing to the console. */
   debug?: boolean;
 }
 

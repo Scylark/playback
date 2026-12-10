@@ -7,7 +7,7 @@ import { Empty } from './Overview';
 import { SLUGS } from '../lib/brand';
 
 const PAGE = 50;
-/** The saved order's key under the current name, then the earlier ones: recap-sessions-order. */
+/** The saved order's key under the current name, then the earlier ones: playback-sessions-order. */
 const ORDER_KEYS = SLUGS.map((s) => `${s}-sessions-order`);
 
 type Order = 'recordings' | 'newest';

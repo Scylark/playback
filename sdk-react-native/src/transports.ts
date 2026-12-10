@@ -64,7 +64,7 @@ export function secretKeyMessage(kind: 'service_role' | 'sb_secret'): string {
   const name = kind === 'service_role' ? 'the service_role key' : 'a secret key (sb_secret_…)';
   return (
     `[${BRAND.name}] Not starting: the Supabase key given is ${name}. It gives full access to your database ` +
-    'and must never be in an app, so Recap records and sends nothing. Use the anon or publishable key ' +
+    'and must never be in an app, so Playback records and sends nothing. Use the anon or publishable key ' +
     '(Supabase: Project Settings, API keys). If a build with this key has left your machine, rotate the key now: ' +
     'anyone with the app can read it.'
   );

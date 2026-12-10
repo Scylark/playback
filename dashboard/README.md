@@ -1,6 +1,6 @@
-# Recap dashboard
+# Playback dashboard
 
-The dashboard for Recap's mobile SDK. A static web app you host yourself (Vercel, Netlify, any static
+The dashboard for Playback's mobile SDK. A static web app you host yourself (Vercel, Netlify, any static
 host) that reads sessions from your own Supabase project.
 
 - **Overview:** sessions, average length, screens per session, and per-screen views, taps and exit rates

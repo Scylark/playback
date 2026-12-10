@@ -44,7 +44,7 @@ export function Storage({ isAdmin, me }: { isAdmin: boolean; me: string }) {
 
   const u = usage.data;
   const cap = settings.data.max_db_mb;
-  const used = u ? u.recapBytes / (1024 * 1024) : 0;
+  const used = u ? u.playbackBytes / (1024 * 1024) : 0;
   const share = cap ? Math.min(1, used / cap) : u ? Math.min(1, u.databaseBytes / (FREE_PLAN_MB * 1024 * 1024)) : 0;
   const full = cap != null && used >= cap;
   const recCap = settings.data.max_replay_mb ?? null;
@@ -90,7 +90,7 @@ export function Storage({ isAdmin, me }: { isAdmin: boolean; me: string }) {
     <>
       <h2>Storage</h2>
       <p className="muted small">
-        How much room Recap is using in your Supabase database, and the limits that stop it filling up. Limits are
+        How much room Playback is using in your Supabase database, and the limits that stop it filling up. Limits are
         checked by the database, so they apply to every app (iOS, Android and web) straight away, with no app update.
       </p>
 
@@ -98,9 +98,9 @@ export function Storage({ isAdmin, me }: { isAdmin: boolean; me: string }) {
       <div className="card storage-meter">
         <div className="row space">
           <div>
-            <div className="kpi-value">{u ? mb(u.recapBytes) : '…'}</div>
+            <div className="kpi-value">{u ? mb(u.playbackBytes) : '…'}</div>
             <div className="kpi-label">
-              Recap data{cap ? ` of your ${cap} MB limit` : ''}
+              Playback data{cap ? ` of your ${cap} MB limit` : ''}
               {u && ` · whole database ${mb(u.databaseBytes)} (Supabase's free plan allows ${FREE_PLAN_MB} MB)`}
             </div>
           </div>
@@ -109,7 +109,7 @@ export function Storage({ isAdmin, me }: { isAdmin: boolean; me: string }) {
         <div
           className={`meter${full ? ' full' : share > 0.8 ? ' high' : ''}`}
           role="meter"
-          aria-label="Recap storage used"
+          aria-label="Playback storage used"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(share * 100)}
@@ -204,7 +204,7 @@ export function Storage({ isAdmin, me }: { isAdmin: boolean; me: string }) {
               </>
             ) : (
               <p className="muted small">
-                To limit recordings separately from the rest of Recap's data, run <code>supabase/setup.sql</code> again
+                To limit recordings separately from the rest of Playback's data, run <code>supabase/setup.sql</code> again
                 in the Supabase SQL editor, then refresh this page.
               </p>
             )}

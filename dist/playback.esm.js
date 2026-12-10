@@ -1,5 +1,119 @@
-const SESSION_KEY = "recap-session-id";
-const NAME_KEY = "recap-session-name";
+const BRAND = {
+  /** Shown to people: console messages, the researcher panel. */
+  name: "Playback",
+  /** The script tag's browser global, window.Playback. A JavaScript identifier. */
+  global: "Playback",
+  /**
+   * Lower case, letters and digits only: data-playback-private, ?playback=on, playback-consent,
+   * playback.min.js, playback-rrweb.min.js.
+   */
+  slug: "playback",
+  /** The npm package name, also recognised in a script tag's address (unpkg.com/playback-ux@1). */
+  package: "playback-ux",
+  /** Where the researcher panel's help button and the journey diagram's footer point. */
+  homeUrl: "https://github.com/Scylark/playback#readme"
+};
+const LEGACY = {
+  globals: ["Recap"],
+  slugs: ["recap"]
+};
+const LOG = `[${BRAND.name}]`;
+const SLUGS = [BRAND.slug, ...LEGACY.slugs.filter((s) => s !== BRAND.slug)];
+const GLOBALS = [BRAND.global, ...LEGACY.globals.filter((g) => g !== BRAND.global)];
+SLUGS.map((s) => `data-${s}`);
+function markerSelectors(kind) {
+  return SLUGS.flatMap((s) => [`[data-${s}-${kind}]`, `.${s}-${kind}`]);
+}
+const RRWEB_GLOBALS = GLOBALS.map((g) => `${g}Rrweb`);
+function area(kind) {
+  try {
+    return kind === "local" ? localStorage : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+function keyName(suffix) {
+  return `${SLUGS[0]}-${suffix}`;
+}
+function keyNames(suffix) {
+  return SLUGS.map((s) => `${s}-${suffix}`);
+}
+function readKey(kind, suffix) {
+  const s = area(kind);
+  if (!s) return null;
+  const [current, ...older] = keyNames(suffix);
+  try {
+    const v = s.getItem(current);
+    if (v !== null) return v;
+    for (const k of older) {
+      const old = s.getItem(k);
+      if (old !== null) {
+        try {
+          s.setItem(current, old);
+        } catch {
+        }
+        return old;
+      }
+    }
+  } catch {
+  }
+  return null;
+}
+function writeKey(kind, suffix, value) {
+  const s = area(kind);
+  if (!s) return false;
+  try {
+    s.setItem(keyName(suffix), value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function removeKey(kind, suffix) {
+  const s = area(kind);
+  if (!s) return;
+  for (const k of keyNames(suffix)) {
+    try {
+      s.removeItem(k);
+    } catch {
+    }
+  }
+}
+const CONSENT = "consent";
+function consentKeys() {
+  return keyNames(CONSENT);
+}
+function readConsent() {
+  const s = area("local");
+  if (!s) return "unknown";
+  let granted = false;
+  for (const k of consentKeys()) {
+    let v = null;
+    try {
+      v = s.getItem(k);
+    } catch {
+      return "unknown";
+    }
+    if (v === "denied") return "denied";
+    if (v === "granted") granted = true;
+  }
+  return granted ? "granted" : "unknown";
+}
+function writeConsent(value) {
+  const s = area("local");
+  if (!s) return false;
+  let ok = true;
+  for (const k of consentKeys()) {
+    try {
+      s.setItem(k, value);
+    } catch {
+      ok = false;
+    }
+  }
+  return ok;
+}
+const SESSION_KEY = "session-id";
+const NAME_KEY = "session-name";
 function generateUUID() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -24,15 +138,15 @@ function getSessionId() {
     return _sessionId;
   }
   try {
-    const stored = sessionStorage.getItem(SESSION_KEY);
+    const stored = readKey("session", SESSION_KEY);
     if (stored) {
       _sessionId = stored;
     } else {
       if (!_sessionId) _sessionId = generateUUID();
-      sessionStorage.setItem(SESSION_KEY, _sessionId);
+      if (!writeKey("session", SESSION_KEY, _sessionId)) throw new Error("sessionStorage unavailable");
     }
   } catch {
-    console.warn("[Recap] sessionStorage unavailable — session ID will reset on each page load");
+    console.warn(`${LOG} sessionStorage unavailable — session ID will reset on each page load`);
     if (!_sessionId) _sessionId = generateUUID();
   }
   _kept = true;
@@ -41,24 +155,15 @@ function getSessionId() {
 function resetSessionId() {
   _sessionId = null;
   _kept = false;
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-  }
+  removeKey("session", SESSION_KEY);
 }
 function setSessionName(name) {
   _sessionName = name;
-  try {
-    sessionStorage.setItem(NAME_KEY, name);
-  } catch {
-  }
+  writeKey("session", NAME_KEY, name);
 }
 function getSessionName() {
   if (_sessionName) return _sessionName;
-  try {
-    _sessionName = sessionStorage.getItem(NAME_KEY);
-  } catch {
-  }
+  _sessionName = readKey("session", NAME_KEY);
   return _sessionName;
 }
 function getTimestamp() {
@@ -90,8 +195,8 @@ function sanitizeHref(rawUrl, stripQuery = true) {
     return sanitizeUrl(rawUrl, true);
   }
 }
-const EXCLUDE_SELECTOR = "[data-recap-private], .recap-private, [data-ut-no-track], .ut-block";
-const MASK_SELECTOR = "[data-recap-mask], .recap-mask, .ut-mask";
+const EXCLUDE_SELECTOR = [...markerSelectors("private"), "[data-ut-no-track]", ".ut-block"].join(", ");
+const MASK_SELECTOR = [...markerSelectors("mask"), ".ut-mask"].join(", ");
 function isExcluded(el) {
   return el.closest(EXCLUDE_SELECTOR) !== null;
 }
@@ -171,7 +276,7 @@ function pageName(rawUrl, stripQuery = true) {
     const named = _screenNamer(path);
     return typeof named === "string" && named.trim() ? named.trim() : path;
   } catch (err) {
-    console.error("[Recap] screenName threw; using the path:", err);
+    console.error(`${LOG} screenName threw; using the path:`, err);
     return path;
   }
 }
@@ -306,7 +411,7 @@ function onDocumentClick(e) {
     };
     _handler$2(event);
   } catch (err) {
-    console.error("[Recap] Click capture error:", err);
+    console.error(`${LOG} Click capture error:`, err);
   }
 }
 function initClickCapture(handler, stripQuery = true) {
@@ -318,6 +423,7 @@ function initClickCapture(handler, stripQuery = true) {
     _handler$2 = null;
   };
 }
+const SENTINEL_ATTR = `data-${BRAND.slug}-sentinel`;
 const MILESTONES$1 = [25, 50, 75, 100];
 const INCREMENT_THRESHOLD = 5;
 let _handler$1 = null;
@@ -367,7 +473,7 @@ function emitScroll(depth) {
   try {
     _handler$1(event);
   } catch (err) {
-    console.error("[Recap] Scroll event error:", err);
+    console.error(`${LOG} Scroll event error:`, err);
   }
 }
 function createSentinels() {
@@ -378,7 +484,7 @@ function createSentinels() {
   _sentinels = MILESTONES$1.map((pct) => {
     const el = document.createElement("div");
     el.setAttribute("aria-hidden", "true");
-    el.setAttribute("data-recap-sentinel", String(pct));
+    el.setAttribute(SENTINEL_ATTR, String(pct));
     Object.assign(el.style, {
       position: "absolute",
       height: "1px",
@@ -413,7 +519,7 @@ function setupObserver() {
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const pct = Number(entry.target.getAttribute("data-recap-sentinel"));
+        const pct = Number(entry.target.getAttribute(SENTINEL_ATTR));
         if (!milestonesSeen.has(pct) && getScrollDepth() >= pct) {
           milestonesSeen.add(pct);
           emitScroll(pct);
@@ -436,7 +542,7 @@ function startContinuousTracking() {
             emitScroll(depth);
           }
         } catch (err) {
-          console.error("[Recap] rAF scroll error:", err);
+          console.error(`${LOG} rAF scroll error:`, err);
         }
         ticking = false;
       });
@@ -452,7 +558,7 @@ function onResize() {
     try {
       recalculateSentinelPositions();
     } catch (err) {
-      console.error("[Recap] Resize recalculate error:", err);
+      console.error(`${LOG} Resize recalculate error:`, err);
     }
   }, 500);
 }
@@ -468,7 +574,7 @@ function initScrollCapture(handler, stripQuery = true) {
         createSentinels();
         setupObserver();
       } catch (err) {
-        console.error("[Recap] Scroll sentinel setup error:", err);
+        console.error(`${LOG} Scroll sentinel setup error:`, err);
       }
     }, 0);
   };
@@ -512,7 +618,7 @@ function refreshScrollCapture() {
       createSentinels();
       setupObserver();
     } catch (err) {
-      console.error("[Recap] refreshScrollCapture error:", err);
+      console.error(`${LOG} refreshScrollCapture error:`, err);
     }
   }, 0);
 }
@@ -544,7 +650,7 @@ function emit(from, to, method) {
     };
     _handler(event);
   } catch (err) {
-    console.error("[Recap] Navigation event error:", err);
+    console.error(`${LOG} Navigation event error:`, err);
   }
 }
 function patchHistoryMethod(original, method) {
@@ -565,7 +671,7 @@ function onPopState() {
     _currentUrl = location.href;
     emit(from, to, "popstate");
   } catch (err) {
-    console.error("[Recap] popstate handler error:", err);
+    console.error(`${LOG} popstate handler error:`, err);
   }
 }
 function onHashChange() {
@@ -575,7 +681,7 @@ function onHashChange() {
     _currentUrl = location.href;
     emit(from, to, "hashchange");
   } catch (err) {
-    console.error("[Recap] hashchange handler error:", err);
+    console.error(`${LOG} hashchange handler error:`, err);
   }
 }
 function emitCurrentPage() {
@@ -626,7 +732,7 @@ async function flush() {
     await _flushTarget(batch);
   } catch (err) {
     _buffer.unshift(...batch);
-    console.error("[Recap] Buffer flush error:", err);
+    console.error(`${LOG} Buffer flush error:`, err);
   } finally {
     _isFlushing = false;
   }
@@ -701,7 +807,7 @@ async function getDB() {
       return db;
     }).catch(() => {
       _unavailable = true;
-      console.warn("[Recap] IndexedDB unavailable — events stored in memory only");
+      console.warn(`${LOG} IndexedDB unavailable — events stored in memory only`);
       return null;
     }).finally(() => {
       _opening = null;
@@ -852,7 +958,7 @@ async function sendBeaconBatch(events) {
       });
     }
   } catch (err) {
-    console.error("[Recap] Beacon send error:", err);
+    console.error(`${LOG} Beacon send error:`, err);
   }
 }
 function hasEndpoint() {
@@ -1216,7 +1322,7 @@ function summarize(events, sessionName) {
     promptTemplate: PROMPT_TEMPLATE
   };
 }
-const DEFAULT_DOWNLOAD_PREFIX = "recap-export";
+const DEFAULT_DOWNLOAD_PREFIX = `${BRAND.slug}-export`;
 const FALLBACK_DOWNLOAD_EXT = "txt";
 function sanitizeFilenamePart(value) {
   return value.trim().replace(/[<>:"/\\|?*\x00-\x1F]/g, "-").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
@@ -1240,7 +1346,7 @@ function triggerDownload(dataUrl, filename) {
     document.body.removeChild(anchor);
     return true;
   } catch (err) {
-    console.error("[Recap] Download failed:", err);
+    console.error(`${LOG} Download failed:`, err);
     if (anchor.parentElement) anchor.parentElement.removeChild(anchor);
     return false;
   }
@@ -1261,7 +1367,7 @@ function exportJSON(events, sessionName) {
     sessionName,
     events
   };
-  const name = sessionName ? `recap-${sessionName}` : "recap-session";
+  const name = sessionName ? `${BRAND.slug}-${sessionName}` : `${BRAND.slug}-session`;
   return triggerDownload(
     `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(payload, null, 2))}`,
     buildFilename(name, "json")
@@ -1328,14 +1434,14 @@ function exportCSV(events, sessionName) {
     return [...base, "", "", "", "", "", "", "", "", "", "", "", "", ""];
   });
   const csv = [headers, ...rows].map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const name = sessionName ? `recap-${sessionName}` : "recap-session";
+  const name = sessionName ? `${BRAND.slug}-${sessionName}` : `${BRAND.slug}-session`;
   return triggerDownload(
     `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`,
     buildFilename(name, "csv")
   );
 }
 function exportSummaryJSON(summary, sessionName) {
-  const name = sessionName ? `recap-ai-${sessionName}` : "recap-ai-summary";
+  const name = sessionName ? `${BRAND.slug}-ai-${sessionName}` : `${BRAND.slug}-ai-summary`;
   return triggerDownload(
     `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(summary, null, 2))}`,
     buildFilename(name, "json")
@@ -1652,6 +1758,9 @@ function enterScreenshotMode(onExit) {
   document.addEventListener("keydown", _escHandler);
   _autoExitTimer = setTimeout(exit, 3e4);
 }
+function homeLabel() {
+  return BRAND.homeUrl.replace(/^https?:\/\//, "").replace(/#.*$/, "").replace(/\/$/, "");
+}
 const COLOUR = {
   background: "#09090b",
   boxFill: "#18181b",
@@ -1788,13 +1897,13 @@ function generateFlowSVG(navEvents) {
   });
   const legendY = top + BOX_H + belowDepth + 40;
   svg += `<text x="${svgW / 2}" y="${legendY}" text-anchor="middle" fill="${COLOUR.muted}" font-size="12">Blue = forward · Orange dashed = went back · Number = step order</text>`;
-  svg += `<text x="${svgW - 16}" y="${svgH - 14}" text-anchor="end" fill="${COLOUR.muted}" font-size="11">www.recap-ux.com</text>`;
+  svg += `<text x="${svgW - 16}" y="${svgH - 14}" text-anchor="end" fill="${COLOUR.muted}" font-size="11">${escapeXml(homeLabel())}</text>`;
   svg += "</svg>";
   return svg;
 }
 function downloadFlowDiagram(navEvents, sessionName) {
   const svg = generateFlowSVG(navEvents);
-  const name = sessionName ? `recap-flow-${sessionName}` : "recap-flow";
+  const name = sessionName ? `${BRAND.slug}-flow-${sessionName}` : `${BRAND.slug}-flow`;
   return downloadText(svg, "image/svg+xml", buildFilename(name, "svg"));
 }
 const LONG_PAUSE_S = 30;
@@ -1874,7 +1983,7 @@ function eventsInVisit(events, visit) {
 function escapeHtml(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-const PREFIX$1 = "recap-panel";
+const PREFIX$1 = `${BRAND.slug}-panel`;
 const TAG_CONFIG = {
   backtrack: { bg: "#451a03", color: "#fdba74" },
   "first task": { bg: "#27272a", color: "#a1a1aa" },
@@ -2010,10 +2119,10 @@ const TIMELINE_STYLES = `
     box-shadow: 0 1px 2px rgba(0,0,0,0.3);
   }
 `;
-const PREFIX = "recap-panel";
-const PARTICIPANT_GUIDANCE_METRICS_KEY = "recap-participant-guidance-metrics";
-const PARTICIPANT_GUIDANCE_EVENT = "recap:participant-guidance";
-const RECAP_DOCS_URL = "https://www.recap-ux.com";
+const PREFIX = `${BRAND.slug}-panel`;
+const PARTICIPANT_GUIDANCE_METRICS_KEY = "participant-guidance-metrics";
+const PARTICIPANT_GUIDANCE_EVENTS = SLUGS.map((s) => `${s}:participant-guidance`);
+const PLAYBACK_DOCS_URL = BRAND.homeUrl;
 function icon(inner, size = 14) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">${inner}</svg>`;
 }
@@ -2565,17 +2674,10 @@ let _hasTrackedTooltipOpened = false;
 let _moreFormatsExpanded = false;
 let _minimised = false;
 function readStorage(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return readKey("local", key);
 }
 function writeStorage(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-  }
+  writeKey("local", key, value);
 }
 function trackParticipantGuidance(action) {
   const fallback = {
@@ -2593,11 +2695,13 @@ function trackParticipantGuidance(action) {
   }
   metrics[action] += 1;
   writeStorage(PARTICIPANT_GUIDANCE_METRICS_KEY, JSON.stringify(metrics));
-  window.dispatchEvent(
-    new CustomEvent(PARTICIPANT_GUIDANCE_EVENT, {
-      detail: { action, metrics, timestamp: Date.now() }
-    })
-  );
+  for (const name of PARTICIPANT_GUIDANCE_EVENTS) {
+    window.dispatchEvent(
+      new CustomEvent(name, {
+        detail: { action, metrics, timestamp: Date.now() }
+      })
+    );
+  }
 }
 function openParticipantTab() {
   const tab = window.open(location.href, "_blank", "noopener,noreferrer");
@@ -2609,7 +2713,7 @@ function openParticipantTab() {
   showToast("Unable to open a new tab. Please allow pop-ups for this site.", 2500, "error");
 }
 function openDocsSite() {
-  const tab = window.open(RECAP_DOCS_URL, "_blank", "noopener,noreferrer");
+  const tab = window.open(PLAYBACK_DOCS_URL, "_blank", "noopener,noreferrer");
   if (!tab) {
     showToast("Unable to open docs. Please allow pop-ups for this site.", 2500, "error");
   }
@@ -2719,8 +2823,8 @@ async function openPanel() {
   renderHeatmap(getClicks(_allEvents), _heatmapFilter ?? void 0);
   _panelRoot = document.createElement("div");
   _panelRoot.className = `${PREFIX}-root`;
-  _panelRoot.setAttribute("data-recap-panel", "true");
-  _panelRoot.setAttribute("data-recap-private", "");
+  _panelRoot.setAttribute(`data-${BRAND.slug}-panel`, "true");
+  _panelRoot.setAttribute(`data-${BRAND.slug}-private`, "");
   render(_panelRoot, _sessions);
   document.body.appendChild(_panelRoot);
   _origPushState = history.pushState.bind(history);
@@ -2791,7 +2895,7 @@ function render(root, sessions) {
   root.classList.toggle(`${PREFIX}-minimised`, _minimised);
   root.innerHTML = `
     <div class="${PREFIX}-header">
-      <span class="${PREFIX}-title"><span class="${PREFIX}-title-icon">${LOGO_MARK}</span>Recap</span>
+      <span class="${PREFIX}-title"><span class="${PREFIX}-title-icon">${LOGO_MARK}</span>${escapeHtml(BRAND.name)}</span>
       <div style="display:flex;align-items:center;gap:4px;">
         <button class="${PREFIX}-minimise" id="${PREFIX}-btn-minimise" aria-label="${_minimised ? "Expand panel" : "Minimise panel"}">${_minimised ? ICONS.expand : ICONS.minimise}</button>
         <button class="${PREFIX}-close" aria-label="Close panel">${ICONS.close}</button>
@@ -2820,7 +2924,7 @@ function render(root, sessions) {
                      class="${PREFIX}-docs-link-btn"
                      id="${PREFIX}-btn-docs-link"
                      type="button"
-                     aria-label="Open Recap UX docs"
+                     aria-label="Open ${escapeHtml(BRAND.name)} docs"
                    >Help</button>
                  </div>
                  <select class="${PREFIX}-select" id="${PREFIX}-session-select">
@@ -3003,7 +3107,7 @@ function bindEvents(root) {
     }
   });
   root.querySelector(`#${PREFIX}-btn-clear`)?.addEventListener("click", async () => {
-    if (!confirm("Clear all Recap session data? This cannot be undone.")) return;
+    if (!confirm(`Clear all ${BRAND.name} session data? This cannot be undone.`)) return;
     try {
       await clearAllSessions();
       clearBuffer();
@@ -3015,7 +3119,7 @@ function bindEvents(root) {
       render(root, _sessions);
       showToast("All session data cleared.");
     } catch (err) {
-      console.error("[Recap] Clear error:", err);
+      console.error(`${LOG} Clear error:`, err);
     }
   });
 }
@@ -3118,38 +3222,32 @@ function initTouchTrigger(onTrigger, options = {}) {
     document.removeEventListener("touchcancel", onTouchEndOrCancel);
   };
 }
-const KEY_SWITCH = "recap-switch";
+const KEY_SWITCH = "switch";
 function isSwitch(v) {
   return v === "on" || v === "record" || v === "off";
 }
 function readTabSwitch(search) {
   let asked = null;
   try {
-    asked = new URLSearchParams(search).get("recap");
+    const params = new URLSearchParams(search);
+    for (const name of SLUGS) {
+      asked = params.get(name);
+      if (asked !== null) break;
+    }
   } catch {
     asked = null;
   }
   const v = asked?.trim().toLowerCase();
   if (isSwitch(v)) {
-    try {
-      sessionStorage.setItem(KEY_SWITCH, v);
-    } catch {
-    }
+    writeKey("session", KEY_SWITCH, v);
     return v;
   }
   if (v === "auto") {
-    try {
-      sessionStorage.removeItem(KEY_SWITCH);
-    } catch {
-    }
+    removeKey("session", KEY_SWITCH);
     return null;
   }
-  try {
-    const saved = sessionStorage.getItem(KEY_SWITCH);
-    return isSwitch(saved) ? saved : null;
-  } catch {
-    return null;
-  }
+  const saved = readKey("session", KEY_SWITCH);
+  return isSwitch(saved) ? saved : null;
 }
 function hostOf(entry) {
   let h = entry.trim().toLowerCase();
@@ -3214,7 +3312,7 @@ function secretKeyKind(key) {
 }
 function secretKeyMessage(kind) {
   const name = kind === "service_role" ? "the service_role key" : "a secret key (sb_secret_…)";
-  return `[Recap] Not starting: the Supabase key given is ${name}. It gives full access to your database and must never be in a web page, so Recap sends nothing. Use the anon or publishable key (Supabase: Project Settings, API keys), and rotate this secret key now: anyone who loaded the page can read it.`;
+  return `${LOG} Not starting: the Supabase key given is ${name}. It gives full access to your database and must never be in a web page, so Playback sends nothing. Use the anon or publishable key (Supabase: Project Settings, API keys), and rotate this secret key now: anyone who loaded the page can read it.`;
 }
 const URL_ATTRS = /* @__PURE__ */ new Set(["href", "src", "xlink:href", "background", "poster", "data", "action", "formaction"]);
 const RESOLVE_ATTRS = /* @__PURE__ */ new Set(["action", "formaction", "poster"]);
@@ -3464,14 +3562,19 @@ function pageRecord() {
   return globalThis.rrweb?.record;
 }
 function ownRecord() {
-  return globalThis.RecapRrweb?.record;
+  const g = globalThis;
+  for (const name of RRWEB_GLOBALS) {
+    const record = g[name]?.record;
+    if (record) return record;
+  }
+  return void 0;
 }
-const KEY_START = "recap-remote-start";
-const KEY_UPLOADED = "recap-remote-uploaded";
-const KEY_SAMPLED = "recap-remote-sampled";
-const KEY_ANON = "recap-remote-anon";
-const KEY_REC = "recap-remote-rec";
-const KEY_ACTIVE = "recap-remote-active";
+const KEY_START = "remote-start";
+const KEY_UPLOADED = "remote-uploaded";
+const KEY_SAMPLED = "remote-sampled";
+const KEY_ANON = "remote-anon";
+const KEY_REC = "remote-rec";
+const KEY_ACTIVE = "remote-active";
 const DEFAULT_SESSION_TIMEOUT_MS = 30 * 6e4;
 function sessionTimeoutOf(config) {
   const n = config?.sessionTimeoutMs;
@@ -3512,13 +3615,9 @@ function uuid() {
   });
 }
 function store(kind, key, value) {
-  try {
-    const s = kind === "session" ? sessionStorage : localStorage;
-    if (value !== void 0) s.setItem(key, value);
-    return s.getItem(key);
-  } catch {
-    return value ?? null;
-  }
+  if (value === void 0) return readKey(kind, key);
+  writeKey(kind, key, value);
+  return value;
 }
 function browserInfo() {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
@@ -3528,18 +3627,10 @@ function browserInfo() {
 }
 function forgetRemoteSession() {
   endRemoteSession();
-  try {
-    localStorage.removeItem(KEY_ANON);
-  } catch {
-  }
+  removeKey("local", KEY_ANON);
 }
 function endRemoteSession() {
-  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC, KEY_ACTIVE]) {
-    try {
-      sessionStorage.removeItem(key);
-    } catch {
-    }
-  }
+  for (const key of [KEY_START, KEY_UPLOADED, KEY_SAMPLED, KEY_REC, KEY_ACTIVE]) removeKey("session", key);
 }
 function remoteSessionExpired(timeoutMs, now = Date.now()) {
   const last = Number(store("session", KEY_ACTIVE));
@@ -3553,14 +3644,14 @@ function recordingSelectors(o) {
   for (const [option, value] of own) {
     if (value === void 0 || value === null) continue;
     if (typeof value !== "string" || value.trim() && !isValidSelector(value)) {
-      console.error(`[Recap] recordings are off for this page: ${option} is not a valid CSS selector: ${String(value)}`);
+      console.error(`${LOG} recordings are off for this page: ${option} is not a valid CSS selector: ${String(value)}`);
       return null;
     }
   }
   const block = [EXCLUDE_SELECTOR, o.blockSelector?.trim()].filter(Boolean).join(", ");
   const mask = maskTextSelectorFor(o.maskText);
   if (!isValidSelector(block) || !isValidSelector(mask)) {
-    console.error("[Recap] recordings are off for this page: this browser does not accept the privacy selectors");
+    console.error(`${LOG} recordings are off for this page: this browser does not accept the privacy selectors`);
     return null;
   }
   return { block, mask };
@@ -3591,8 +3682,8 @@ class RemoteSink {
     this.recSelectors = null;
     this.lastActive = 0;
     this.activeSaved = 0;
-    if (!config.appId) throw new Error("Recap: remote.appId is required");
-    if (!config.supabase && !config.endpoint) throw new Error("Recap: remote needs supabase or endpoint");
+    if (!config.appId) throw new Error(`${BRAND.name}: remote.appId is required`);
+    if (!config.supabase && !config.endpoint) throw new Error(`${BRAND.name}: remote needs supabase or endpoint`);
     this.config = config;
     this.fetchFn = fetchFn;
     this.opts = opts;
@@ -3873,7 +3964,7 @@ class RemoteSink {
     const json = JSON.stringify(this.config.supabase ? { payload: body } : body);
     const size = utf8Bytes(json);
     const keepalive = keepaliveBytes + size <= KEEPALIVE_LIMIT;
-    if (exitOnly && !keepalive) throw new Error("Recap: too large to send while the page closes");
+    if (exitOnly && !keepalive) throw new Error(`${BRAND.name}: too large to send while the page closes`);
     if (keepalive) keepaliveBytes += size;
     this.inFlight++;
     try {
@@ -3883,7 +3974,7 @@ class RemoteSink {
         body: json,
         keepalive
       });
-      if (!res.ok) throw Object.assign(new Error(`Recap: upload failed with HTTP ${res.status}`), { status: res.status });
+      if (!res.ok) throw Object.assign(new Error(`${BRAND.name}: upload failed with HTTP ${res.status}`), { status: res.status });
     } finally {
       this.inFlight--;
       if (keepalive) keepaliveBytes -= size;
@@ -3999,7 +4090,7 @@ class RemoteSink {
       this.loadAndRecord();
     }
   }
-  /** Start rrweb, loading Recap's recorder first if needed. */
+  /** Start rrweb, loading Playback's recorder first if needed. */
   loadAndRecord() {
     const o = this.recOpts;
     const selectors = this.recSelectors;
@@ -4013,7 +4104,7 @@ class RemoteSink {
       const src = o.src ?? _defaultRrwebSrc;
       if (!src) {
         this.log(
-          "recordings are on but rrweb isn't loaded: pass recordings.record (import { record } from 'rrweb'), recordings.src with the address of recap-rrweb.min.js, or useGlobalRrweb: true to use rrweb already on the page"
+          "recordings are on but rrweb isn't loaded: pass recordings.record (import { record } from 'rrweb'), recordings.src with the address of playback-rrweb.min.js, or useGlobalRrweb: true to use rrweb already on the page"
         );
         return;
       }
@@ -4105,7 +4196,7 @@ class RemoteSink {
       this.log(`full snapshot: ${Math.round(n / 1e3)} KB`);
       if (this.config.debug && n > DOM_SNAPSHOT_WARN_BYTES && n <= DOM_EVENT_MAX_BYTES) {
         console.warn(
-          `[Recap] full snapshot is ${(n / 1e6).toFixed(1)} MB, close to the ${DOM_EVENT_MAX_BYTES / 1e6} MB limit: above it, recordings stop for the session. Mark large parts data-recap-private, or trim inline images and styles.`
+          `${LOG} full snapshot is ${(n / 1e6).toFixed(1)} MB, close to the ${DOM_EVENT_MAX_BYTES / 1e6} MB limit: above it, recordings stop for the session. Mark large parts data-playback-private, or trim inline images and styles.`
         );
       }
     }
@@ -4180,8 +4271,8 @@ class RemoteSink {
   }
   log(msg, err) {
     if (!this.config.debug) return;
-    if (err) console.warn(`[Recap] ${msg}`, err);
-    else console.log(`[Recap] ${msg}`);
+    if (err) console.warn(`${LOG} ${msg}`, err);
+    else console.log(`${LOG} ${msg}`);
   }
 }
 const FEATURE = "consent-tracking-api";
@@ -4223,7 +4314,7 @@ function watchShopifyConsent(onChange, log = () => {
   } else {
     const s = shopify();
     if (typeof s?.loadFeatures !== "function") {
-      log("shopifyConsent is on, but this page has no Shopify Customer Privacy API (window.Shopify), so Recap waits");
+      log("shopifyConsent is on, but this page has no Shopify Customer Privacy API (window.Shopify), so Playback waits");
     } else {
       const load = (i) => {
         const version = VERSIONS[i];
@@ -4232,13 +4323,13 @@ function watchShopifyConsent(onChange, log = () => {
           s.loadFeatures([{ name: FEATURE, version }], (error) => {
             if (error && shopifyAnalyticsAllowed() === null) {
               if (i + 1 < VERSIONS.length) return load(i + 1);
-              log(`could not load Shopify's Customer Privacy API, so Recap waits: ${String(error)}`);
+              log(`could not load Shopify's Customer Privacy API, so Playback waits: ${String(error)}`);
               return;
             }
             report(shopifyAnalyticsAllowed());
           });
         } catch (err) {
-          log(`could not load Shopify's Customer Privacy API, so Recap waits: ${String(err)}`);
+          log(`could not load Shopify's Customer Privacy API, so Playback waits: ${String(err)}`);
         }
       };
       load(0);
@@ -4249,7 +4340,6 @@ function watchShopifyConsent(onChange, log = () => {
     document.removeEventListener("visitorConsentCollected", onCollected);
   };
 }
-const KEY_CONSENT = "recap-consent";
 let _initialized = false;
 let _capturing = false;
 let _destroyFns = [];
@@ -4271,14 +4361,7 @@ let _loggedReason = null;
 let _shopifyAllowed = null;
 let _shopifyStop = null;
 function consent() {
-  if (_consent === null) {
-    try {
-      const saved = localStorage.getItem(KEY_CONSENT);
-      _consent = saved === "granted" || saved === "denied" ? saved : "unknown";
-    } catch {
-      _consent = "unknown";
-    }
-  }
+  if (_consent === null) _consent = readConsent();
   return _consent;
 }
 function shopifyBlocks() {
@@ -4291,10 +4374,7 @@ function mayKeep() {
 setSessionKeeping(mayKeep);
 function saveConsent(value) {
   _consent = value;
-  try {
-    localStorage.setItem(KEY_CONSENT, value);
-  } catch {
-  }
+  writeConsent(value);
 }
 function tabSwitch() {
   if (_switch === void 0) _switch = typeof location !== "undefined" ? readTabSwitch(location.search) : null;
@@ -4350,21 +4430,21 @@ function currentStatus() {
 function explain(reason) {
   switch (reason) {
     case "switched-off":
-      return "?recap=off is set for this tab; open the page with ?recap=auto to clear it";
+      return `?${BRAND.slug}=off is set for this tab; open the page with ?${BRAND.slug}=auto to clear it`;
     case "in-frame":
       return "the page is inside an iframe; set allowInFrames: true to run there";
     case "secret-key":
       return "the Supabase key is a secret key; use the anon or publishable key";
     case "host-not-listed":
-      return `${location.hostname} is not in hosts; add ?recap=on to the address to test here`;
+      return `${location.hostname} is not in hosts; add ?${BRAND.slug}=on to the address to test here`;
     case "excluded-path":
       return `${location.pathname} matches excludePaths`;
     case "gpc":
       return "this browser sends Global Privacy Control (respectGPC)";
     case "opted-out":
-      return "Recap.optOut() was called in this browser; Recap.optIn() undoes it";
+      return `${BRAND.global}.optOut() was called in this browser; ${BRAND.global}.optIn() undoes it`;
     case "consent-needed":
-      return _config.requireConsent && consent() !== "granted" ? "requireConsent is on and Recap.optIn() has not been called" : _shopifyAllowed === false ? "shopifyConsent is on and the store's cookie banner doesn't allow analytics for this visitor" : "shopifyConsent is on and Shopify's Customer Privacy API hasn't answered yet";
+      return _config.requireConsent && consent() !== "granted" ? `requireConsent is on and ${BRAND.global}.optIn() has not been called` : _shopifyAllowed === false ? "shopifyConsent is on and the store's cookie banner doesn't allow analytics for this visitor" : "shopifyConsent is on and Shopify's Customer Privacy API hasn't answered yet";
     default:
       return reason;
   }
@@ -4375,9 +4455,9 @@ function reportStatus() {
   if (reason === _loggedReason) return;
   _loggedReason = reason;
   if (reason === "running") {
-    console.log(`[Recap] running: ${connected() ? "sending sessions to the dashboard" : "keeping data in this browser"}`);
+    console.log(`${LOG} running: ${connected() ? "sending sessions to the dashboard" : "keeping data in this browser"}`);
   } else {
-    console.log(`[Recap] not running: ${reason} (${explain(reason)})`);
+    console.log(`${LOG} not running: ${reason} (${explain(reason)})`);
   }
 }
 function onExcludedPath() {
@@ -4404,7 +4484,7 @@ function capture(e) {
 function newSession(onPage) {
   const old = _remote;
   if (!old) return;
-  if (debugOn()) console.log(`[Recap] session ${old.getSessionId()} ended after a pause; starting a new one`);
+  if (debugOn()) console.log(`${LOG} session ${old.getSessionId()} ended after a pause; starting a new one`);
   old.retire();
   _retired = _retired.filter((s) => s.draining()).concat(old);
   endRemoteSession();
@@ -4452,12 +4532,12 @@ function connectIfAllowed() {
     for (const e of _early) sink.handle(e);
     _early = [];
   } catch (err) {
-    console.error("[Recap] Could not connect:", err);
+    console.error(`${LOG} Could not connect:`, err);
   }
 }
-const Recap = {
+const Playback = {
   /**
-   * Start Recap, or change its settings. The first call starts capturing; later calls change only
+   * Start Playback, or change its settings. The first call starts capturing; later calls change only
    * the settings they pass (panel, labels, screen names, consent, dashboard connection). On a page
    * the gate stops (see status()), nothing starts.
    */
@@ -4478,13 +4558,13 @@ const Recap = {
     connectIfAllowed();
     if (_capturing && _config.shopifyConsent === true && !_shopifyStop) {
       _shopifyStop = watchShopifyConsent(onShopifyConsent, (m) => {
-        if (debugOn()) console.log(`[Recap] ${m}`);
+        if (debugOn()) console.log(`${LOG} ${m}`);
       });
     }
     reportStatus();
   },
   /**
-   * Send this session to your Recap dashboard as well (Supabase or an endpoint). Call init() first.
+   * Send this session to your Playback dashboard as well (Supabase or an endpoint). Call init() first.
    * Safe to call more than once; only the first settings are used. With `requireConsent`, the
    * connection starts once the visitor opts in. The live-site defaults apply from here on: the
    * panel is off unless `panel: true`, labels come from attributes, GPC is respected and nothing
@@ -4516,12 +4596,12 @@ const Recap = {
     stopAfterOptOut();
     reportStatus();
   },
-  /** Whether Recap is recording now: started, and not stopped by the gate, consent or opt-out. */
+  /** Whether Playback is recording now: started, and not stopped by the gate, consent or opt-out. */
   isRecording() {
     return _capturing && allowed();
   },
   /**
-   * Whether Recap is running on this page and, if not, why: `{ running, recording, reason }`.
+   * Whether Playback is running on this page and, if not, why: `{ running, recording, reason }`.
    * `recording` is true while this tab's page is recorded for replay. `reason` is `'running'`, or
    * what stops it: `'not-started'`, `'host-not-listed'`, `'excluded-path'`, `'gpc'`, `'opted-out'`,
    * `'consent-needed'`, `'in-frame'`, `'secret-key'` or `'switched-off'`.
@@ -4529,7 +4609,7 @@ const Recap = {
   status() {
     return currentStatus();
   },
-  /** Record a custom event, e.g. Recap.track('added_to_basket', { sku: 'A1' }). Sent only when connected. */
+  /** Record a custom event, e.g. Playback.track('added_to_basket', { sku: 'A1' }). Sent only when connected. */
   track(name, props = {}) {
     if (!allowed()) return;
     if (_remote?.expired()) newSession(true);
@@ -4624,7 +4704,7 @@ function onShopifyConsent(ok) {
   reportStatus();
 }
 function onConsentChangedElsewhere(e) {
-  if (e.key !== KEY_CONSENT && e.key !== null) return;
+  if (e.key !== null && !consentKeys().includes(e.key)) return;
   const was = _capturing && allowed();
   _consent = null;
   if (consent() === "denied") stopAfterOptOut();
@@ -4732,8 +4812,9 @@ function matchesShortcut(e, shortcut) {
   return codeKey === key && (!needsCtrl || ctrlOrMeta) && (!needsShift || e.shiftKey) && (!needsMeta || e.metaKey) && (!needsAlt || e.altKey);
 }
 export {
-  Recap,
-  Recap as default,
+  Playback,
+  Playback as Recap,
+  Playback as default,
   setScriptDefaults,
   summarize
 };

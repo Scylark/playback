@@ -1,6 +1,6 @@
 // A dashboard session ends after a pause, so a tab left open doesn't make one session of a whole day.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Recap } from '../../src/index';
+import { Playback } from '../../src/index';
 import { readScriptConfig } from '../../src/script-tag';
 import { RemoteSink } from '../../src/remote/remote';
 import type { AnyEvent } from '../../src/types';
@@ -35,18 +35,18 @@ describe('sessions end after 30 minutes without activity', () => {
       return { ok: true, status: 200 } as Response;
     });
     vi.stubGlobal('fetch', fetchMock);
-    Recap.destroy(); // undo the auto-start from importing the module
+    Playback.destroy(); // undo the auto-start from importing the module
   });
 
   afterEach(() => {
-    Recap.destroy();
+    Playback.destroy();
     setVisibility('visible');
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
   const start = (extra: Record<string, unknown> = {}) =>
-    Recap.init({ appId: 'site', supabase: { url: 'https://x.supabase.co', anonKey: 'sb_publishable_abc' }, touchTrigger: false, ...extra });
+    Playback.init({ appId: 'site', supabase: { url: 'https://x.supabase.co', anonKey: 'sb_publishable_abc' }, touchTrigger: false, ...extra });
   const tap = () => (document.getElementById('b') as HTMLElement).click();
   const later = (minutes: number) => vi.setSystemTime(Date.now() + minutes * 60_000);
   const events = () =>
@@ -63,14 +63,14 @@ describe('sessions end after 30 minutes without activity', () => {
   /** A session stored, then a tap that waits while the network is down, then a tap after the pause. */
   async function endWhileOffline(extra: Record<string, unknown> = {}): Promise<{ first: string; second: string }> {
     start(extra);
-    await Recap.flush();
-    const first = Recap.getSessionId();
+    await Playback.flush();
+    const first = Playback.getSessionId();
     failing = true;
     tap();
     later(31);
     tap();
-    await Recap.flush();
-    return { first, second: Recap.getSessionId() };
+    await Playback.flush();
+    return { first, second: Playback.getSessionId() };
   }
   function setVisibility(state: 'visible' | 'hidden'): void {
     Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
@@ -84,7 +84,7 @@ describe('sessions end after 30 minutes without activity', () => {
     tap();
     later(20);
     tap();
-    await Recap.flush();
+    await Playback.flush();
     expect(sessions()).toHaveLength(1);
     expect(events().filter((e) => e.type === 'tap')).toHaveLength(3);
   });
@@ -92,14 +92,14 @@ describe('sessions end after 30 minutes without activity', () => {
   it('starts a new session, on the same page, with the first tap after the pause', async () => {
     start();
     tap();
-    await Recap.flush();
-    const first = Recap.getSessionId();
+    await Playback.flush();
+    const first = Playback.getSessionId();
     later(31);
     tap();
-    await Recap.flush();
+    await Playback.flush();
 
     expect(sessions()).toHaveLength(2);
-    expect(Recap.getSessionId()).not.toBe(first);
+    expect(Playback.getSessionId()).not.toBe(first);
     const second = events().filter((e) => e.session !== first);
     expect(second.map((e) => e.type)).toEqual(['screen', 'tap']);
     expect(second[0]!.screen).toBe(events()[0]!.screen);
@@ -112,7 +112,7 @@ describe('sessions end after 30 minutes without activity', () => {
     later(10);
     setVisibility('hidden');
     setVisibility('visible');
-    await Recap.flush();
+    await Playback.flush();
     const before = events().filter((e) => e.type === 'app_state');
     expect(before).toHaveLength(2); // while the session is live, tab switches are kept
 
@@ -120,7 +120,7 @@ describe('sessions end after 30 minutes without activity', () => {
     setVisibility('hidden');
     setVisibility('visible');
     window.dispatchEvent(new Event('pagehide'));
-    await Recap.flush();
+    await Playback.flush();
     expect(events().filter((e) => e.type === 'app_state')).toHaveLength(2);
     const last = Math.max(...events().map((e) => Date.parse(e.at)));
     expect(last).toBeLessThanOrEqual(Date.parse('2026-11-29T08:10:00Z'));
@@ -128,29 +128,29 @@ describe('sessions end after 30 minutes without activity', () => {
 
   it('starts a new session when a page loads after the pause', async () => {
     start();
-    await Recap.flush();
-    const first = Recap.getSessionId();
-    Recap.destroy(); // the page is reloaded: what this tab keeps in sessionStorage stays
+    await Playback.flush();
+    const first = Playback.getSessionId();
+    Playback.destroy(); // the page is reloaded: what this tab keeps in sessionStorage stays
 
     later(5);
     start();
-    expect(Recap.getSessionId()).toBe(first);
-    Recap.destroy();
+    expect(Playback.getSessionId()).toBe(first);
+    Playback.destroy();
 
     later(40);
     start();
-    await Recap.flush();
-    expect(Recap.getSessionId()).not.toBe(first);
+    await Playback.flush();
+    expect(Playback.getSessionId()).not.toBe(first);
     expect(sessions()).toHaveLength(2);
   });
 
   it('starts a new session with a custom event after the pause', async () => {
     start();
-    await Recap.flush();
-    const first = Recap.getSessionId();
+    await Playback.flush();
+    const first = Playback.getSessionId();
     later(31);
-    Recap.track('workout_finished');
-    await Recap.flush();
+    Playback.track('workout_finished');
+    await Playback.flush();
     const second = events().filter((e) => e.session !== first);
     expect(second.map((e) => e.type)).toEqual(['screen', 'custom']);
   });
@@ -160,11 +160,11 @@ describe('sessions end after 30 minutes without activity', () => {
     tap();
     later(60);
     tap();
-    await Recap.flush();
+    await Playback.flush();
     expect(sessions()).toHaveLength(1);
     later(91);
     tap();
-    await Recap.flush();
+    await Playback.flush();
     expect(sessions()).toHaveLength(2);
   });
 
@@ -177,11 +177,11 @@ describe('sessions end after 30 minutes without activity', () => {
     });
     start({ recordings: { record } });
     tap();
-    await Recap.flush();
+    await Playback.flush();
     expect(record).toHaveBeenCalledTimes(1);
     later(31);
     tap();
-    await Recap.flush();
+    await Playback.flush();
     expect(record).toHaveBeenCalledTimes(2);
     expect(stops[0]).toHaveBeenCalled();
     expect(stops[1]).not.toHaveBeenCalled();
@@ -213,13 +213,13 @@ describe('sessions end after 30 minutes without activity', () => {
       return vi.fn();
     });
     start({ recordings: { record } });
-    await Recap.flush();
-    const first = Recap.getSessionId();
+    await Playback.flush();
+    const first = Playback.getSessionId();
     failing = true;
     emit!({ type: 2, timestamp: Date.now(), data: { node: {} } });
     later(31);
     tap();
-    await Recap.flush();
+    await Playback.flush();
 
     failing = false;
     await vi.advanceTimersByTimeAsync(5_000);
@@ -230,11 +230,11 @@ describe('sessions end after 30 minutes without activity', () => {
   it("deletes what an ended session still holds when the visitor opts out", async () => {
     withTimers();
     const { first } = await endWhileOffline();
-    Recap.optOut();
+    Playback.optOut();
     failing = false;
     const sent = bodies.length;
     await vi.advanceTimersByTimeAsync(60_000);
-    await Recap.flush();
+    await Playback.flush();
     expect(bodies.length).toBe(sent);
     expect(events().some((e) => e.session === first && e.type === 'tap')).toBe(false);
   });
@@ -249,16 +249,16 @@ describe('sessions end after 30 minutes without activity', () => {
     later(31);
     sink.retire();
     // The new session's sink writes these as it starts.
-    sessionStorage.setItem('recap-remote-active', 'new');
-    sessionStorage.setItem('recap-remote-uploaded', 'new');
+    sessionStorage.setItem('playback-remote-active', 'new');
+    sessionStorage.setItem('playback-remote-uploaded', 'new');
 
     setVisibility('hidden');
     window.dispatchEvent(new Event('pagehide'));
     failing = false;
     await vi.advanceTimersByTimeAsync(5_000);
     expect(events().filter((e) => e.session === sink.getSessionId()).map((e) => e.type)).toEqual(['screen']);
-    expect(sessionStorage.getItem('recap-remote-active')).toBe('new');
-    expect(sessionStorage.getItem('recap-remote-uploaded')).toBe('new');
+    expect(sessionStorage.getItem('playback-remote-active')).toBe('new');
+    expect(sessionStorage.getItem('playback-remote-uploaded')).toBe('new');
     expect(sink.draining()).toBe(false);
   });
 

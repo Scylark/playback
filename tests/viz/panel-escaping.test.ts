@@ -59,9 +59,9 @@ describe('page paths in the panel', () => {
 
   it('are escaped in the heatmap filter bar', async () => {
     await openPanel();
-    const tab = (name: string) => document.querySelector<HTMLButtonElement>(`.recap-panel-tab[data-tab="${name}"]`)!;
+    const tab = (name: string) => document.querySelector<HTMLButtonElement>(`.playback-panel-tab[data-tab="${name}"]`)!;
     tab('timeline').click();
-    const rows = document.querySelectorAll<HTMLElement>('.recap-panel-tl-row');
+    const rows = document.querySelectorAll<HTMLElement>('.playback-panel-tl-row');
     expect(rows.length).toBeGreaterThan(1);
     // The visit to EVIL filters the heatmap to it. The panel then moves the page there and sends a
     // popstate, which would clear the filter here: EVIL can't be a real pathname (a screen name
@@ -70,7 +70,7 @@ describe('page paths in the panel', () => {
     vi.spyOn(window, 'dispatchEvent').mockImplementation((e: Event) => (e.type === 'popstate' ? true : dispatch(e)));
     rows[1]!.click();
     tab('heatmap').click();
-    const bar = document.querySelector(".recap-panel-filter-bar strong");
+    const bar = document.querySelector(".playback-panel-filter-bar strong");
     expect(bar?.textContent).toBe(EVIL);
     expect(document.querySelector('#injected')).toBeNull();
   });

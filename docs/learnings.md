@@ -1,32 +1,32 @@
-# What we learned putting Recap on a real product
+# What we learned putting Playback on a real product
 
-Recap's first production install was [WattPlan](https://wattplan.cc), a cycling coach with a no-build web app
-on Firebase Hosting and a Capacitor phone app, in November 2026. Every gap it hit was fixed in Recap itself
+Playback's first production install was [WattPlan](https://wattplan.cc), a cycling coach with a no-build web app
+on Firebase Hosting and a Capacitor phone app, in November 2026. Every gap it hit was fixed in Playback itself
 (1.2.0, 1.3.0 and the recording limits), and WattPlan's own loader shrank from 497 lines to about 220. These
-are the lessons that still apply to anyone installing Recap.
+are the lessons that still apply to anyone installing Playback.
 
 ## Before you start
 
-- **Use a separate Supabase project for Recap.** It keeps visit data apart from your users' accounts, and
-  its free 500 MB is all Recap's. Pick the region your users are in (London for UK users) and say so in
+- **Use a separate Supabase project for Playback.** It keeps visit data apart from your users' accounts, and
+  its free 500 MB is all Playback's. Pick the region your users are in (London for UK users) and say so in
   your privacy policy.
 - **Decide what's private with the owner before you write code.** WattPlan's owner looked at real screens
   and said a user's own data (training, chat, account details) can be recorded. The rule that came out of
   it is simple: hide *other people's* information (a coach looking at their clients, an admin's alerts
-  naming users), and anything typed, which Recap always masks.
-- **Draft the privacy policy change first** and ship it in the same release as Recap, so the policy is never
+  naming users), and anything typed, which Playback always masks.
+- **Draft the privacy policy change first** and ship it in the same release as Playback, so the policy is never
   behind the site. [privacy-and-store-labels.md](privacy-and-store-labels.md) has wording to start from.
 
 ## Where personal data hides
 
 A recording is a copy of the page. Things you never see on screen still end up in it, so record your own
-visit with `?recap=record` and look for these:
+visit with `?playback=record` and look for these:
 
 | Where | What we found | Fix |
 | --- | --- | --- |
-| Image addresses | The profile photo URL was `profile-images/<user id>/avatar` | `data-recap-private` on every avatar `<img>` |
+| Image addresses | The profile photo URL was `profile-images/<user id>/avatar` | `data-playback-private` on every avatar `<img>` |
 | `data-*` attributes | Buttons carried another user's id in `data-uid` | Use a row number in the page and keep ids in the script |
-| Query strings | A coach's page was `coach-rider.html?rider=<user id>` | Recap 1.3 strips query and hash from recorded addresses; path segments are still kept, so mark pages with ids in the path private or skip them with `excludePaths` |
+| Query strings | A coach's page was `coach-rider.html?rider=<user id>` | Playback 1.3 strips query and hash from recorded addresses; path segments are still kept, so mark pages with ids in the path private or skip them with `excludePaths` |
 | `aria-label` and `title` | Calendar days were labelled with ride and event names | `labels: 'none'`, plus a fixed `data-ut-label="Calendar day"` on controls you want named |
 
 Taps resolve to the nearest button or link, so a fixed `data-ut-label` on the button names taps on its icon too.
@@ -35,9 +35,9 @@ Taps resolve to the nearest button or link, so a fixed `data-ut-label` on the bu
 
 - **List your real hosts** (`data-hosts` / `hosts`). Local servers, preview deploys and your hosting
   provider's other domains (`*.web.app`, `*.vercel.app`) are then left out automatically.
-- **Test anywhere with a switch.** `?recap=on` runs Recap in this tab and logs what it does,
-  `?recap=record` also records it, `?recap=off` keeps your own visits out, `?recap=auto` goes back to
-  normal. `Recap.status()` says why it isn't running (`host-not-listed`, `excluded-path`, `gpc`,
+- **Test anywhere with a switch.** `?playback=on` runs Playback in this tab and logs what it does,
+  `?playback=record` also records it, `?playback=off` keeps your own visits out, `?playback=auto` goes back to
+  normal. `Playback.status()` says why it isn't running (`host-not-listed`, `excluded-path`, `gpc`,
   `opted-out`, `consent-needed`, `in-frame`, `secret-key`, `switched-off`).
 - **Capacitor, Ionic and other WebView apps** serve their pages from `localhost`, so a hosts list leaves
   the app out. Pass `hosts: ['localhost']` only when running inside the app
@@ -45,14 +45,14 @@ Taps resolve to the nearest button or link, so a fixed `data-ut-label` on the bu
   in the dashboard. See the README, "In a Capacitor app".
 - **Name screens the same everywhere.** `/app/ride-review`, `/ride_review.html` and the phone app's copy
   were one screen; `screenName: (path) => …` folds them together so funnels and heatmaps add up.
-- **Skip admin pages** with `excludePaths`, or by not loading Recap there at all.
+- **Skip admin pages** with `excludePaths`, or by not loading Playback there at all.
 
 ## Opt-out that actually works
 
-- Give users a switch that calls `Recap.optOut()` (and `Recap.optIn()` to turn it back on). Recap stops at
+- Give users a switch that calls `Playback.optOut()` (and `Playback.optIn()` to turn it back on). Playback stops at
   once, deletes what it hadn't sent and stops in every other open tab.
 - If your site already has an "analytics off" flag that Google Analytics or other scripts read, keep using
-  it: set it from the same switch, and if a page loads Recap only when the flag is clear, also listen for
+  it: set it from the same switch, and if a page loads Playback only when the flag is clear, also listen for
   the flag changing in other tabs (`storage` event) and call `optOut()`.
 - Reading `localStorage` can throw (blocked storage, some private modes). Wrap it, and treat a throw as
   "no stored choice".
@@ -60,7 +60,7 @@ Taps resolve to the nearest button or link, so a fixed `data-ut-label` on the bu
 
 ## Recordings: size and storage
 
-Measured on WattPlan's live pages with Recap 1.3:
+Measured on WattPlan's live pages with Playback 1.3:
 
 - A multi-page site sends a **full snapshot on every page load**: 110 to 200 KB for typical pages, 450 to
   750 KB for a page with hundreds of inline SVGs. About 75 to 90 KB of each is the page's inlined CSS.
@@ -74,16 +74,16 @@ That is why the database has separate limits for recordings: new recordings stop
 each visit's recording at **10 MB**, while visits keep being counted up to 400 MB. Change them on the
 dashboard's Storage page, and watch its recordings meter in the first weeks.
 
-- **Per-tab sampling is sticky.** Recap decides once per tab whether to record and keeps the answer in
-  `sessionStorage` (`recap-remote-rec`). Raising the sample rate doesn't change tabs that are already open.
+- **Per-tab sampling is sticky.** Playback decides once per tab whether to record and keeps the answer in
+  `sessionStorage` (`playback-remote-rec`). Raising the sample rate doesn't change tabs that are already open.
   WattPlan cleared a stored `'0'` when it moved to recording every visit.
-- **Pages that must never be recorded** (WattPlan's coach tools) can still be counted: start Recap without
+- **Pages that must never be recorded** (WattPlan's coach tools) can still be counted: start Playback without
   `recordings` on those screens.
 - **Don't record long, repetitive screens** either: a workout or video player, a game, a live dashboard. They
   stay open for hours and change every second, so they fill storage with replays nobody watches. WattPlan's
   workout player was 2 of its first 10 recorded visits but 12 of the 19.5 MB of recordings, and one visit hit
   the 10 MB cap within 15 minutes, which also left the rest of that visit unrecorded. List them in
-  `data-record-exclude-paths` (`recordings.excludePaths`, Recap 1.3.2): they're counted but not recorded.
+  `data-record-exclude-paths` (`recordings.excludePaths`, Playback 1.3.2): they're counted but not recorded.
 - **A tab left open is not one long visit.** Before 1.3.3 a website session lasted as long as its tab, so
   WattPlan's dashboard showed visits of 4, 6 and 28 hours: a few minutes of use, then a tab left open
   overnight or closed hours later. Sessions now end after 30 minutes without activity, as in most analytics
@@ -91,8 +91,8 @@ dashboard's Storage page, and watch its recordings meter in the first weeks.
 
 ## Hosting the script
 
-- The CDN tag with `integrity` is the easiest. Keep `recap.min.js` and `recap-rrweb.min.js` side by side
-  wherever they're served: Recap loads the recorder from beside itself, and only in tabs it records.
+- The CDN tag with `integrity` is the easiest. Keep `playback.min.js` and `playback-rrweb.min.js` side by side
+  wherever they're served: Playback loads the recorder from beside itself, and only in tabs it records.
 - **Vendor the files** when the site has no build step, or for an app that must work offline: copy both
   files and `LICENSE` from a release tag, and pin their sha384 hashes in a test so an accidental change
   fails the build.
@@ -137,4 +137,4 @@ sections in a tall frame, fixed bars, and what a marketing team reads from them.
 - Opt-out versus opt-in is a legal judgement for the owner, not the developer. In the UK the Data (Use
   and Access) Act 2025 adds an exception for analytics that only improves the service, provided users are
   told and can object easily; EU users still need consent. Use `requireConsent: true` and call
-  `Recap.optIn()` from a consent prompt where you need opt-in. This is not legal advice.
+  `Playback.optIn()` from a consent prompt where you need opt-in. This is not legal advice.

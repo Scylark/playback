@@ -1,9 +1,9 @@
-// Recap UX — shared TypeScript interfaces
+// Playback — shared TypeScript interfaces
 // All types are self-contained — no external type dependencies.
 
 import type { RemoteConfig, RemoteRecordingOptions } from './remote/remote.js';
 export type { RemoteConfig, RemoteRecordingOptions, RrwebRecord } from './remote/remote.js';
-export type { RecapStatus, RecapStatusReason } from './gate.js';
+export type { PlaybackStatus, PlaybackStatusReason } from './gate.js';
 
 export type EventType = 'click' | 'scroll' | 'navigation' | 'visibility' | 'resize';
 
@@ -76,13 +76,13 @@ export type PageRegion =
 
 // --- Config ---
 
-export interface RecapConfig {
+export interface PlaybackConfig {
   sessionName?: string;
   showPanel?: boolean;
   endpoint?: string; // optional beacon endpoint
   /**
-   * Also send sessions to the Recap tables in your own Supabase project, so they show in the
-   * Recap dashboard next to iOS and Android sessions. Use the public anon or publishable key only.
+   * Also send sessions to the Playback tables in your own Supabase project, so they show in the
+   * Playback dashboard next to iOS and Android sessions. Use the public anon or publishable key only.
    * Script tag: data-supabase-url and data-supabase-key.
    */
   supabase?: { url: string; anonKey: string };
@@ -92,10 +92,10 @@ export interface RecapConfig {
   appVersion?: string;
   /**
    * With `supabase`: record the page for session replay in the dashboard, using rrweb 2.2.2.
-   * `true` is enough with the script tag: tabs sampled in load recap-rrweb.min.js from the same
-   * folder as recap.min.js. In a module build, pass `{ record }` from `import { record } from
-   * 'rrweb'`, or `{ src }` with the address of recap-rrweb.min.js. Every form field is masked, and
-   * anything with the privacy marker (`data-recap-private`) is left out. Script tag:
+   * `true` is enough with the script tag: tabs sampled in load playback-rrweb.min.js from the same
+   * folder as playback.min.js. In a module build, pass `{ record }` from `import { record } from
+   * 'rrweb'`, or `{ src }` with the address of playback-rrweb.min.js. Every form field is masked, and
+   * anything with the privacy marker (`data-playback-private`) is left out. Script tag:
    * data-recordings="true".
    */
   recordings?: boolean | RemoteRecordingOptions;
@@ -107,8 +107,8 @@ export interface RecapConfig {
    */
   sessionTimeoutMs?: number;
   /**
-   * Log what Recap is doing in the console: why it isn't running (once), what's sent, recording
-   * snapshot sizes. `?recap=on` in the address turns it on for one tab. Script tag: data-debug="true".
+   * Log what Playback is doing in the console: why it isn't running (once), what's sent, recording
+   * snapshot sizes. `?playback=on` in the address turns it on for one tab. Script tag: data-debug="true".
    */
   debug?: boolean;
   /**
@@ -120,8 +120,8 @@ export interface RecapConfig {
   panel?: boolean;
   /**
    * Only run on these hostnames: exact (`'example.com'`), or `'*.example.com'` for its subdomains
-   * (list both for both). Anywhere else (localhost, preview deploys) Recap does nothing, unless the
-   * address has `?recap=on`. Default: everywhere. Script tag: data-hosts="example.com,*.example.com".
+   * (list both for both). Anywhere else (localhost, preview deploys) Playback does nothing, unless the
+   * address has `?playback=on`. Default: everywhere. Script tag: data-hosts="example.com,*.example.com".
    */
   hosts?: string[];
   /**
@@ -150,8 +150,8 @@ export interface RecapConfig {
    * Where tap labels come from. `'text'`: also the tapped element's visible text and
    * aria-labelledby (which points at visible text). `'attributes'`: only aria-label, title, alt
    * and placeholder. `'none'`: only your own
-   * data-ut-label. data-ut-label is always used, and inside the mask marker (`data-recap-mask`,
-   * `.recap-mask`) it is the only source.
+   * data-ut-label. data-ut-label is always used, and inside the mask marker (`data-playback-mask`,
+   * `.playback-mask`) it is the only source.
    * Default: `'text'` while data stays in the browser, `'attributes'` once sessions go to a
    * dashboard (`supabase`, `remote` or `connect()`). Script tag: data-labels.
    */
@@ -164,16 +164,16 @@ export interface RecapConfig {
    */
   screenName?: (path: string) => string | null | undefined;
   /**
-   * Record and send nothing until Recap.optIn() is called. The choice is remembered in this
-   * browser. Recap.optOut() works with or without this. Default false. Script tag:
+   * Record and send nothing until Playback.optIn() is called. The choice is remembered in this
+   * browser. Playback.optOut() works with or without this. Default false. Script tag:
    * data-require-consent="true".
    */
   requireConsent?: boolean;
   /**
    * On a Shopify store: follow the store's cookie banner (Shopify's Customer Privacy API). Nothing
    * is recorded or kept in the browser until Shopify allows analytics for the visitor, which it
-   * does at once where no consent is needed. If the visitor declines or changes their mind, Recap
-   * stops and deletes anything not yet sent. Recap.optIn() isn't needed; Recap.optOut() still
+   * does at once where no consent is needed. If the visitor declines or changes their mind, Playback
+   * stops and deletes anything not yet sent. Playback.optIn() isn't needed; Playback.optOut() still
    * works. Default false. Script tag: data-shopify-consent="true".
    */
   shopifyConsent?: boolean;

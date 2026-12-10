@@ -18,7 +18,7 @@ function area(kind: StorageArea): Storage | null {
   }
 }
 
-/** A key under the current name: keyName('consent') is "recap-consent". */
+/** A key under the current name: keyName('consent') is "playback-consent". */
 export function keyName(suffix: string): string {
   return `${SLUGS[0]}-${suffix}`;
 }
@@ -87,7 +87,7 @@ export type ConsentChoice = 'granted' | 'denied' | 'unknown';
 
 const CONSENT = 'consent';
 
-/** The consent key under every name ("recap-consent"), for the storage event from other tabs. */
+/** The consent key under every name ("playback-consent"), for the storage event from other tabs. */
 export function consentKeys(): string[] {
   return keyNames(CONSENT);
 }

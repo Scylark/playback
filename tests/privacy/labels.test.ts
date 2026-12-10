@@ -26,15 +26,15 @@ afterEach(() => {
   document.documentElement.className = '';
 });
 
-describe('recap-private', () => {
+describe('playback-private', () => {
   it('excludes the element and everything inside it, like data-ut-no-track', () => {
-    html('<section class="recap-private"><div><button id="b">Pay</button></div></section><button id="ok">OK</button>');
+    html('<section class="playback-private"><div><button id="b">Pay</button></div></section><button id="ok">OK</button>');
     expect(isExcluded($('#b'))).toBe(true);
     expect(isExcluded($('#ok'))).toBe(false);
   });
 
   it('stops taps inside it from being counted', () => {
-    html('<div class="recap-private"><button id="b"><span id="s">Ride: Box Hill</span></button></div><button id="ok">OK</button>');
+    html('<div class="playback-private"><button id="b"><span id="s">Ride: Box Hill</span></button></div><button id="ok">OK</button>');
     const seen: ClickEvent[] = [];
     const stop = initClickCapture((e) => seen.push(e));
     ($('#s') as HTMLElement).click();
@@ -50,14 +50,14 @@ describe('recap-private', () => {
       raf = cb;
       return 0;
     });
-    document.body.classList.add('recap-private');
+    document.body.classList.add('playback-private');
     const handler = vi.fn();
     const stop = initScrollCapture(handler);
     await new Promise((r) => setTimeout(r, 0));
     window.dispatchEvent(new Event('scroll'));
     raf?.(0);
     expect(handler).not.toHaveBeenCalled();
-    document.body.classList.remove('recap-private');
+    document.body.classList.remove('playback-private');
     window.dispatchEvent(new Event('scroll'));
     raf?.(0);
     expect(handler).toHaveBeenCalled();

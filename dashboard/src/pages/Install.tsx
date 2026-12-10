@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   PLACEHOLDER_KEY,
   PLACEHOLDER_URL,
-  RECAP_WEB,
+  PLAYBACK_WEB,
   agentPrompt,
   cleanAppId,
   hostsValue,
@@ -99,7 +99,7 @@ export function Install({ appId }: { appId: string }) {
     setCheck(
       row
         ? `It works: the latest visit from ${id} started ${formatDateTime(row.started_at)}. Find it under Sessions.`
-        : `No visits from ${id} yet. Open your site with ?recap=on, move between two pages, wait ten seconds and check again.`,
+        : `No visits from ${id} yet. Open your site with ?playback=on, move between two pages, wait ten seconds and check again.`,
     );
   }
 
@@ -156,7 +156,7 @@ export function Install({ appId }: { appId: string }) {
                 <span>Your site's address</span>
                 <input placeholder="example.com" value={o.site} onChange={(e) => set('site', e.target.value)} />
                 <small>
-                  Recap only runs there{hostsValue(o.site, o.subdomains) ? ` (${hostsValue(o.site, o.subdomains).replace(/,/g, ', ')})` : ''}, so test
+                  Playback only runs there{hostsValue(o.site, o.subdomains) ? ` (${hostsValue(o.site, o.subdomains).replace(/,/g, ', ')})` : ''}, so test
                   and preview sites stay out. Separate several with commas.
                 </small>
               </label>
@@ -173,7 +173,7 @@ export function Install({ appId }: { appId: string }) {
                   store
                 </span>
                 <small>
-                  Recap follows your store's cookie banner, and a pixel counts checkout steps and orders. Add your
+                  Playback follows your store's cookie banner, and a pixel counts checkout steps and orders. Add your
                   .myshopify.com address to the site's address too.
                 </small>
               </label>
@@ -189,7 +189,7 @@ export function Install({ appId }: { appId: string }) {
                 </span>
                 <small>
                   Every visit, until the limits on the Storage page. Form fields are always hidden. Mark other private parts
-                  with <code>data-recap-private</code>.
+                  with <code>data-playback-private</code>.
                 </small>
               </label>
               {o.record && (
@@ -218,7 +218,7 @@ export function Install({ appId }: { appId: string }) {
                     visitors first
                   </span>
                   <small>
-                    Nothing is counted until your cookie banner calls <code>Recap.optIn()</code>. Often needed for EU
+                    Nothing is counted until your cookie banner calls <code>Playback.optIn()</code>. Often needed for EU
                     visitors.
                   </small>
                 </label>
@@ -247,13 +247,13 @@ export function Install({ appId }: { appId: string }) {
             ))}
             <details>
               <summary>React, Next.js, Vue or another app with a bundler</summary>
-              <pre className="code">{`npm install github:Scylark/recap#v${RECAP_WEB.version}
+              <pre className="code">{`npm install github:Scylark/playback#v${PLAYBACK_WEB.version}
 
 // once, when the app starts (in the browser)
-import Recap from 'recap-ux';
+import Playback from 'playback-ux';
 import { record } from 'rrweb';
 
-Recap.init({
+Playback.init({
   appId: '${id}',
   supabase: { url: '${url}', anonKey: '${key}' },
   hosts: [${hostsValue(o.site, o.subdomains)
@@ -282,7 +282,7 @@ Recap.init({
                 never names, emails, addresses or order numbers, and there's no replay of the checkout.
               </p>
               <ol className="small">
-                <li>In Shopify, Settings → Customer events → Add custom pixel. Name it Recap.</li>
+                <li>In Shopify, Settings → Customer events → Add custom pixel. Name it Playback.</li>
                 <li>
                   Under Customer privacy, set Permission to Required with only Analytics ticked (untick Marketing). Under
                   Data sale, choose the option that says the data doesn't qualify as a data sale: it goes to your own
@@ -304,9 +304,9 @@ Recap.init({
 
           <h3>{n(3)}. Check it works</h3>
           <p className="small">
-            Open {firstHost ? <code>https://{firstHost}/?recap=on</code> : 'your site with ?recap=on added to the address'}, move
-            between two pages, then press Check. <code>?recap=on</code> also logs what Recap does in the browser console, and{' '}
-            <code>Recap.status()</code> says why it isn't running, if it isn't.
+            Open {firstHost ? <code>https://{firstHost}/?playback=on</code> : 'your site with ?playback=on added to the address'}, move
+            between two pages, then press Check. <code>?playback=on</code> also logs what Playback does in the browser console, and{' '}
+            <code>Playback.status()</code> says why it isn't running, if it isn't.
           </p>
           <div className="row">
             <button onClick={() => void checkNow()} disabled={isDemo}>
@@ -324,23 +324,23 @@ Recap.init({
           <h3>{n(4)}. Before you go live</h3>
           <ul className="small">
             <li>
-              Add a switch to your settings that calls <code>Recap.optOut()</code>, and say in your privacy policy that you
+              Add a switch to your settings that calls <code>Playback.optOut()</code>, and say in your privacy policy that you
               record visits, where they're stored and for how long (90 days to start). Wording to copy:{' '}
-              <a href="https://github.com/Scylark/recap/blob/main/docs/privacy-and-store-labels.md" target="_blank" rel="noreferrer">
+              <a href="https://github.com/Scylark/playback/blob/main/docs/privacy-and-store-labels.md" target="_blank" rel="noreferrer">
                 privacy and store labels
               </a>
               .
             </li>
             <li>
-              Record your own visit with <code>?recap=record</code> and play it back here. Look for other people's names, ids
-              in image addresses or links, and anything else private, and mark it with <code>data-recap-private</code>.
+              Record your own visit with <code>?playback=record</code> and play it back here. Look for other people's names, ids
+              in image addresses or links, and anything else private, and mark it with <code>data-playback-private</code>.
             </li>
             <li>
-              Keep your own visits out with <code>?recap=off</code> (it lasts for the tab).
+              Keep your own visits out with <code>?playback=off</code> (it lasts for the tab).
             </li>
             <li>
               Lessons from a real install:{' '}
-              <a href="https://github.com/Scylark/recap/blob/main/docs/learnings.md" target="_blank" rel="noreferrer">
+              <a href="https://github.com/Scylark/playback/blob/main/docs/learnings.md" target="_blank" rel="noreferrer">
                 what we learned
               </a>
               .
@@ -352,15 +352,15 @@ Recap.init({
       {tab === 'app' && (
         <div className="card">
           <p>
-            Recap works in React Native and Expo apps (iOS and Android). The quickest way is to ask your coding agent: copy
+            Playback works in React Native and Expo apps (iOS and Android). The quickest way is to ask your coding agent: copy
             the prompt from the <a href="#/install" onClick={(e) => (e.preventDefault(), setTab('agent'))}>With a coding agent</a>{' '}
             tab. By hand, follow{' '}
-            <a href="https://github.com/Scylark/recap/blob/main/AGENTS.md" target="_blank" rel="noreferrer">
+            <a href="https://github.com/Scylark/playback/blob/main/AGENTS.md" target="_blank" rel="noreferrer">
               AGENTS.md
             </a>{' '}
             from Step 2 with these values:
           </p>
-          <pre className="code">{`EXPO_PUBLIC_RECAP_SUPABASE_URL=${url}\nEXPO_PUBLIC_RECAP_SUPABASE_ANON_KEY=${key}`}</pre>
+          <pre className="code">{`EXPO_PUBLIC_PLAYBACK_SUPABASE_URL=${url}\nEXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY=${key}`}</pre>
           <p className="muted small">
             A Capacitor or Ionic app uses the website tag instead, with <code>localhost</code> added to its hosts inside the
             app. See "In a Capacitor app" in the README.
@@ -371,7 +371,7 @@ Recap.init({
       {tab === 'agent' && (
         <>
           <p className="small">
-            Open your project in Claude Code, Cursor, Codex or Copilot and paste one of these. The agent installs Recap and
+            Open your project in Claude Code, Cursor, Codex or Copilot and paste one of these. The agent installs Playback and
             asks you the privacy questions as it goes.
           </p>
           {(['web', 'app'] as const).map((kind) => {

@@ -6,7 +6,7 @@ import { pageName, isExcluded } from '../privacy/sanitize.js';
 import { LOG } from '../names.js';
 import { BRAND } from '../brand.js';
 
-/** Marks the invisible elements that report scroll milestones: data-recap-sentinel. */
+/** Marks the invisible elements that report scroll milestones: data-playback-sentinel. */
 const SENTINEL_ATTR = `data-${BRAND.slug}-sentinel`;
 
 type ScrollHandler = (event: ScrollEvent) => void;
@@ -184,7 +184,7 @@ export function initScrollCapture(handler: ScrollHandler, stripQuery = true): ()
   _lastLoggedDepth = 0;
 
   // Measure the page after the host has rendered. SPAs often render their content
-  // after Recap.init(); measuring now would place the milestone sentinels on an
+  // after Playback.init(); measuring now would place the milestone sentinels on an
   // empty shell, where they fire immediately and lock maxDepth at 100.
   const setup = (): void => {
     _initTimer = setTimeout(() => {

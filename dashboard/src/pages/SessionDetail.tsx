@@ -109,7 +109,7 @@ function Detail({
       const blob = new Blob([text], { type: 'text/markdown' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `recap-session-${session.id.slice(0, 8)}.md`;
+      a.download = `playback-session-${session.id.slice(0, 8)}.md`;
       a.click();
       setCopied('Downloaded the summary file.');
     }
@@ -151,7 +151,7 @@ function Detail({
           This visit has no page recording. Either it wasn't picked (the site records only the share of visits set by
           <code> recordings.sampleRate</code> or <code>data-record-sample</code>), or recordings had reached their limit
           on the <a href="#/storage">Storage</a> page. Its screens and taps are below. To record your own visit, open the
-          site with <code>?recap=record</code>.
+          site with <code>?playback=record</code>.
         </p>
       )}
       <ErrorBoundary what="replay">

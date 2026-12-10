@@ -143,7 +143,7 @@ describe('secrets the page itself holds', () => {
 });
 
 describe("the site's own selectors", () => {
-  const page = { body: '<div data-recap-private>Card 4242</div><p class="ride">Box Hill</p>' };
+  const page = { body: '<div data-playback-private>Card 4242</div><p class="ride">Box Hill</p>' };
 
   it.each([
     ['blockSelector', { blockSelector: '.chat[' }],

@@ -4,7 +4,7 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 /** Demo mode (`npm run demo`): sample data, no database and no sign-in. */
-export const isDemo = import.meta.env.VITE_RECAP_DEMO === '1';
+export const isDemo = import.meta.env.VITE_PLAYBACK_DEMO === '1';
 
 export const isConfigured = isDemo || Boolean(url && anonKey);
 

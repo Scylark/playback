@@ -1,9 +1,9 @@
-// Recap UX — main entry point.
+// Playback — main entry point.
 //
-// Imported as a module (ES or CommonJS), nothing starts until you call Recap.init(). The script-tag
-// build (dist/recap.min.js, built from src/browser.ts) starts itself from the tag's data-* attributes.
+// Imported as a module (ES or CommonJS), nothing starts until you call Playback.init(). The script-tag
+// build (dist/playback.min.js, built from src/browser.ts) starts itself from the tag's data-* attributes.
 
-import type { RecapConfig, AnyEvent } from './types.js';
+import type { PlaybackConfig, AnyEvent } from './types.js';
 import { getSessionId, resetSessionId, setSessionKeeping, setSessionName } from './capture/session.js';
 import { initClickCapture } from './capture/clicks.js';
 import { initScrollCapture, refreshScrollCapture } from './capture/scroll.js';
@@ -32,8 +32,8 @@ import {
   readTabSwitch,
   secretKeyKind,
   secretKeyMessage,
-  type RecapStatus,
-  type RecapStatusReason,
+  type PlaybackStatus,
+  type PlaybackStatusReason,
   type TabSwitch,
 } from './gate.js';
 import { watchShopifyConsent } from './shopify.js';
@@ -44,7 +44,7 @@ import { consentKeys, readConsent, writeConsent, type ConsentChoice } from './st
 // --- State ---
 
 /**
- * The visitor's choice, kept in this browser under recap-consent: 'granted' after optIn(), 'denied'
+ * The visitor's choice, kept in this browser under playback-consent: 'granted' after optIn(), 'denied'
  * after optOut(). Saved under every name the product has had, and 'denied' under any of them wins
  * (src/storage/keys.ts), so an opt-out made before a rename still holds.
  */
@@ -58,9 +58,9 @@ let _destroyFns: Array<() => void> = [];
 /** Listeners for the panel's shortcut and touch-hold, re-made whenever init() changes them. */
 let _panelStops: Array<() => void> = [];
 /** Every setting given so far: later init() calls change only the keys they pass. */
-let _config: RecapConfig = {};
+let _config: PlaybackConfig = {};
 /** Settings from the script tag's data-* attributes, under anything init() passes. */
-let _scriptDefaults: RecapConfig = {};
+let _scriptDefaults: PlaybackConfig = {};
 let _remote: RemoteSink | null = null;
 /** Sinks of sessions that ended after a pause and still hold something to send. */
 let _retired: RemoteSink[] = [];
@@ -72,7 +72,7 @@ let _early: AnyEvent[] = [];
 /** The latest page view, to start a new session on the page the visitor is on. */
 let _lastNav: AnyEvent | null = null;
 let _consent: Consent | null = null; // null: not read from storage yet
-/** This tab's ?recap= switch. undefined: not read yet. */
+/** This tab's ?playback= switch. undefined: not read yet. */
 let _switch: TabSwitch | undefined;
 /** The key last checked for being a secret one, and the answer. */
 let _keyChecked: string | undefined;
@@ -80,7 +80,7 @@ let _secretKey: 'service_role' | 'sb_secret' | null = null;
 /** This page load has been on a path in excludePaths: page recording stays off until the next load. */
 let _sawExcludedPath = false;
 /** The status reason last logged in debug mode, so each is logged once. */
-let _loggedReason: RecapStatusReason | null = null;
+let _loggedReason: PlaybackStatusReason | null = null;
 /** With shopifyConsent: whether the store's cookie banner allows analytics. null: not known yet. */
 let _shopifyAllowed: boolean | null = null;
 let _shopifyStop: (() => void) | null = null;
@@ -96,7 +96,7 @@ function shopifyBlocks(): boolean {
 }
 
 /**
- * Whether Recap may keep anything in this browser yet (the session id, the local copy in
+ * Whether Playback may keep anything in this browser yet (the session id, the local copy in
  * IndexedDB): not after an opt-out, with requireConsent not until the visitor opts in, and with
  * shopifyConsent not until the store's banner allows analytics.
  */
@@ -141,8 +141,8 @@ function secretKey(): 'service_role' | 'sb_secret' | null {
   return _secretKey;
 }
 
-/** What stops Recap on this page as a whole. These don't change while the page is open. */
-function pageBlock(): RecapStatusReason | null {
+/** What stops Playback on this page as a whole. These don't change while the page is open. */
+function pageBlock(): PlaybackStatusReason | null {
   const sw = tabSwitch();
   if (sw === 'off') return 'switched-off';
   const live = connected();
@@ -156,7 +156,7 @@ function pageBlock(): RecapStatusReason | null {
 }
 
 /** What stops recording right now, or null: the page, then its path, then consent and opt-out. */
-function blockReason(): RecapStatusReason | null {
+function blockReason(): PlaybackStatusReason | null {
   const page = pageBlock();
   if (page) return page;
   if (typeof location !== 'undefined' && pathExcluded(location.pathname, _config.excludePaths)) return 'excluded-path';
@@ -172,14 +172,14 @@ function allowed(): boolean {
   return blockReason() === null;
 }
 
-function currentStatus(): RecapStatus {
+function currentStatus(): PlaybackStatus {
   if (!_initialized) return { running: false, recording: false, reason: 'not-started' };
   const reason = blockReason() ?? (_capturing ? 'running' : 'not-started');
   const running = reason === 'running';
   return { running, recording: running && (_remote?.isRecordingPage() ?? false), reason };
 }
 
-function explain(reason: RecapStatusReason): string {
+function explain(reason: PlaybackStatusReason): string {
   switch (reason) {
     case 'switched-off':
       return `?${BRAND.slug}=off is set for this tab; open the page with ?${BRAND.slug}=auto to clear it`;
@@ -206,7 +206,7 @@ function explain(reason: RecapStatusReason): string {
   }
 }
 
-/** In debug mode, say why Recap is or isn't running, once for each reason. */
+/** In debug mode, say why Playback is or isn't running, once for each reason. */
 function reportStatus(): void {
   if (!_initialized || !debugOn()) return;
   const { reason } = currentStatus();
@@ -266,10 +266,10 @@ function newSession(onPage: boolean): void {
 }
 
 /** Drop keys passed as undefined, so they don't wipe earlier settings. */
-function given(config: RecapConfig): RecapConfig {
+function given(config: PlaybackConfig): PlaybackConfig {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(config)) if (v !== undefined) out[k] = v;
-  return out as RecapConfig;
+  return out as PlaybackConfig;
 }
 
 function refreshLabels(): void {
@@ -316,13 +316,13 @@ function connectIfAllowed(): void {
 
 // --- Public API ---
 
-export const Recap = {
+export const Playback = {
   /**
-   * Start Recap, or change its settings. The first call starts capturing; later calls change only
+   * Start Playback, or change its settings. The first call starts capturing; later calls change only
    * the settings they pass (panel, labels, screen names, consent, dashboard connection). On a page
    * the gate stops (see status()), nothing starts.
    */
-  init(config: RecapConfig = {}): void {
+  init(config: PlaybackConfig = {}): void {
     _config = { ..._scriptDefaults, ..._config, ...given(config) };
     if (config.sessionName) setSessionName(config.sessionName);
     if (config.endpoint) setEndpoint(config.endpoint);
@@ -350,7 +350,7 @@ export const Recap = {
   },
 
   /**
-   * Send this session to your Recap dashboard as well (Supabase or an endpoint). Call init() first.
+   * Send this session to your Playback dashboard as well (Supabase or an endpoint). Call init() first.
    * Safe to call more than once; only the first settings are used. With `requireConsent`, the
    * connection starts once the visitor opts in. The live-site defaults apply from here on: the
    * panel is off unless `panel: true`, labels come from attributes, GPC is respected and nothing
@@ -385,22 +385,22 @@ export const Recap = {
     reportStatus();
   },
 
-  /** Whether Recap is recording now: started, and not stopped by the gate, consent or opt-out. */
+  /** Whether Playback is recording now: started, and not stopped by the gate, consent or opt-out. */
   isRecording(): boolean {
     return _capturing && allowed();
   },
 
   /**
-   * Whether Recap is running on this page and, if not, why: `{ running, recording, reason }`.
+   * Whether Playback is running on this page and, if not, why: `{ running, recording, reason }`.
    * `recording` is true while this tab's page is recorded for replay. `reason` is `'running'`, or
    * what stops it: `'not-started'`, `'host-not-listed'`, `'excluded-path'`, `'gpc'`, `'opted-out'`,
    * `'consent-needed'`, `'in-frame'`, `'secret-key'` or `'switched-off'`.
    */
-  status(): RecapStatus {
+  status(): PlaybackStatus {
     return currentStatus();
   },
 
-  /** Record a custom event, e.g. Recap.track('added_to_basket', { sku: 'A1' }). Sent only when connected. */
+  /** Record a custom event, e.g. Playback.track('added_to_basket', { sku: 'A1' }). Sent only when connected. */
   track(name: string, props: Record<string, unknown> = {}): void {
     if (!allowed()) return;
     if (_remote?.expired()) newSession(true);
@@ -536,7 +536,7 @@ function onConsentChangedElsewhere(e: StorageEvent): void {
  * anything it is given on top of these.
  * @internal
  */
-export function setScriptDefaults(config: RecapConfig): void {
+export function setScriptDefaults(config: PlaybackConfig): void {
   _scriptDefaults = given(config);
 }
 
@@ -551,7 +551,7 @@ function purgeOnce(): void {
   void purgeOldSessions();
 }
 
-function startCapture(config: RecapConfig): void {
+function startCapture(config: PlaybackConfig): void {
   const strip = config.stripQueryParams !== false; // default true
 
   // Purge old sessions. Not for a visitor who opted out (that would recreate the deleted database),
@@ -652,8 +652,8 @@ function applyPanel(show: boolean): void {
 
 // --- Dashboard connection ---
 
-/** The settings for sending to the Recap dashboard, if the config has any. */
-function remoteFrom(config: RecapConfig): RemoteConfig | null {
+/** The settings for sending to the Playback dashboard, if the config has any. */
+function remoteFrom(config: PlaybackConfig): RemoteConfig | null {
   if (config.remote) return config.remote;
   if (!config.supabase?.url || !config.supabase.anonKey) return null;
   return {
@@ -699,4 +699,11 @@ function matchesShortcut(e: KeyboardEvent, shortcut: string): boolean {
 // Named exports for ESM / React consumers
 export { summarize } from './analysis/summarize.js';
 export type * from './types.js';
-export default Recap;
+export default Playback;
+
+// rename:keep-start
+// The names from before the rename to Playback, so code written for Recap keeps working.
+// Deprecated: use the new names. They can go in a later major release.
+export { Playback as Recap };
+export type { PlaybackStatus as RecapStatus, PlaybackStatusReason as RecapStatusReason, PlaybackConfig as RecapConfig } from './types.js';
+// rename:keep-end

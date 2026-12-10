@@ -1,14 +1,14 @@
 // Checks that the analytics database functions and the demo's in-memory versions agree.
 // Needs a scratch Postgres with the shim and both migrations applied:
-//   RECAP_TEST_PG=postgres://... TZ=UTC npx vitest run tests/analytics-parity.test.ts
-// Skipped when RECAP_TEST_PG isn't set.
+//   PLAYBACK_TEST_PG=postgres://... TZ=UTC npx vitest run tests/analytics-parity.test.ts
+// Skipped when PLAYBACK_TEST_PG isn't set.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
 import * as local from '../src/demo/analytics';
 import { buildDataset } from '../src/demo/dataset';
 
-const url = process.env.RECAP_TEST_PG;
+const url = process.env.PLAYBACK_TEST_PG;
 const NOW = Date.parse('2026-11-27T12:00:00Z');
 const data = buildDataset(NOW);
 const all = local.analyticsEvents(data.sessions, data.events);

@@ -33,7 +33,7 @@ describe('storage export helpers', () => {
   });
 
   it('downloads via data URL with sanitized filename and synchronous cleanup', () => {
-    const result = downloadText('hello world', 'text/plain', 'recap:demo/session?.txt');
+    const result = downloadText('hello world', 'text/plain', 'playback:demo/session?.txt');
 
     expect(result).toBe(true);
     // anchor is removed synchronously — should not be in the DOM after the call
@@ -56,7 +56,7 @@ describe('storage export helpers', () => {
       throw new Error('click blocked');
     });
 
-    const result = downloadText('content', 'text/plain', 'recap.txt');
+    const result = downloadText('content', 'text/plain', 'playback.txt');
 
     expect(result).toBe(false);
     // anchor should be cleaned up even on failure

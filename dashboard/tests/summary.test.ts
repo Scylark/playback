@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mobileSummary, summaryForAI, toRecapEvents } from '../src/lib/summary';
+import { mobileSummary, summaryForAI, toPlaybackEvents } from '../src/lib/summary';
 import type { EventRow, SessionRow } from '../src/lib/types';
 
 const session: SessionRow = {
@@ -40,7 +40,7 @@ const events: EventRow[] = [
 
 describe('mobile summary', () => {
   it('maps screens to navigation and taps to clicks', () => {
-    const out = toRecapEvents(session, events);
+    const out = toPlaybackEvents(session, events);
     expect(out[0]).toMatchObject({ type: 'navigation', method: 'pageload', to: 'Home' });
     expect(out[1]).toMatchObject({ type: 'click', label: 'Shop now', pageRegion: 'bottom-center' });
     expect(out[3]).toMatchObject({ type: 'click', pageRegion: 'bottom-right', tagName: 'tap' });

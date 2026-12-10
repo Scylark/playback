@@ -1,4 +1,4 @@
-# How Recap mobile is tested
+# How Playback mobile is tested
 
 | What | How | Where |
 | --- | --- | --- |

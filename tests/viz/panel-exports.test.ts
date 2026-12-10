@@ -86,7 +86,7 @@ import { downloadFlowDiagram } from '../../src/viz/flow-diagram.js';
 import { openPanel, destroyPanel } from '../../src/viz/panel.js';
 
 function getLastToastText(): string {
-  const toasts = Array.from(document.querySelectorAll('.recap-panel-toast'));
+  const toasts = Array.from(document.querySelectorAll('.playback-panel-toast'));
   return (toasts[toasts.length - 1] as HTMLDivElement | undefined)?.textContent ?? '';
 }
 
@@ -106,8 +106,8 @@ describe('panel export feedback', () => {
     await openPanel();
 
     // JSON lives behind the "More exports" disclosure
-    (document.querySelector('#recap-panel-btn-toggle-more-formats') as HTMLButtonElement).click();
-    (document.querySelector('#recap-panel-btn-json') as HTMLButtonElement).click();
+    (document.querySelector('#playback-panel-btn-toggle-more-formats') as HTMLButtonElement).click();
+    (document.querySelector('#playback-panel-btn-json') as HTMLButtonElement).click();
 
     expect(getLastToastText()).toContain('JSON export failed');
   });
@@ -117,8 +117,8 @@ describe('panel export feedback', () => {
     await openPanel();
 
     // Flow SVG lives behind the "More exports" disclosure
-    (document.querySelector('#recap-panel-btn-toggle-more-formats') as HTMLButtonElement).click();
-    (document.querySelector('#recap-panel-btn-flow') as HTMLButtonElement).click();
+    (document.querySelector('#playback-panel-btn-toggle-more-formats') as HTMLButtonElement).click();
+    (document.querySelector('#playback-panel-btn-flow') as HTMLButtonElement).click();
 
     expect(getLastToastText()).toContain('Flow export failed');
   });

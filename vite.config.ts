@@ -3,7 +3,7 @@ import { resolve } from 'path';
 import { integrityOf } from './scripts/rrweb-integrity.mjs';
 import { BRAND } from './src/brand';
 
-// The built names come from src/brand.ts: window.Recap, window.RecapRrweb, recap.min.js and the rest.
+// The built names come from src/brand.ts: window.Playback, window.PlaybackRrweb, playback.min.js and the rest.
 const GLOBAL = BRAND.global;
 const SLUG = BRAND.slug;
 
@@ -31,13 +31,13 @@ export default defineConfig(({ command, mode }) => {
 
   // Production library build, in three passes, in this order (`npm run build`):
   // - `vite build`: the ES and CommonJS modules from src/index.ts. Importing them starts nothing.
-  // - `vite build --mode rrweb`: dist/recap-rrweb.min.js, rrweb's `record` only, as a plain browser
-  //   script that sets window.RecapRrweb. Recap loads it on its own when a tab is sampled in for page
+  // - `vite build --mode rrweb`: dist/playback-rrweb.min.js, rrweb's `record` only, as a plain browser
+  //   script that sets window.PlaybackRrweb. Playback loads it on its own when a tab is sampled in for page
   //   recordings. It is a .js file because jsDelivr serves rrweb's own .umd.min.cjs as
   //   application/node with nosniff, which browsers refuse to run.
-  // - `vite build --mode script-tag`: dist/recap.min.js from src/browser.ts, which starts itself
+  // - `vite build --mode script-tag`: dist/playback.min.js from src/browser.ts, which starts itself
   //   from its <script> tag's data-* attributes. It carries the sha384 hash of the
-  //   recap-rrweb.min.js just built, and loads that file only if it matches.
+  //   playback-rrweb.min.js just built, and loads that file only if it matches.
   if (mode === 'rrweb') {
     return {
       // rrweb's bundle sets up its CSS parser (postcss, about 70 kB) at the top level, so it is
@@ -69,7 +69,7 @@ export default defineConfig(({ command, mode }) => {
         },
         minify: 'terser',
         // rrweb uses class fields. Lowering them to ES2020 makes esbuild put helper functions
-        // outside the IIFE, as page globals; every browser Recap supports runs ES2022 as it is.
+        // outside the IIFE, as page globals; every browser Playback supports runs ES2022 as it is.
         target: 'es2022',
         reportCompressedSize: true,
       },
@@ -78,8 +78,8 @@ export default defineConfig(({ command, mode }) => {
 
   const scriptTag = mode === 'script-tag';
   return {
-    // The recorder's hash, read from dist/recap-rrweb.min.js (the build fails if it isn't there).
-    ...(scriptTag ? { define: { __RECAP_RRWEB_INTEGRITY__: JSON.stringify(integrityOf()) } } : {}),
+    // The recorder's hash, read from dist/playback-rrweb.min.js (the build fails if it isn't there).
+    ...(scriptTag ? { define: { __PLAYBACK_RRWEB_INTEGRITY__: JSON.stringify(integrityOf()) } } : {}),
     build: {
       emptyOutDir: !scriptTag, // the second pass adds to the first one's output
       lib: {
@@ -99,7 +99,7 @@ export default defineConfig(({ command, mode }) => {
             react: 'React',
             'react-dom': 'ReactDOM',
           },
-          // The script tag's window.Recap is browser.ts's default export: the API object itself.
+          // The script tag's window.Playback is browser.ts's default export: the API object itself.
           exports: scriptTag ? 'default' : 'named',
         },
       },

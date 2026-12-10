@@ -40,23 +40,23 @@ export function sanitizeHref(rawUrl: string, stripQuery = true): string {
 /**
  * The privacy marker: elements (and everything inside them) that are never tracked. No taps are
  * counted there, they are left out of recordings, and on <html> or <body> scroll depth stops too.
- * `data-recap-private` and `class="recap-private"` are the documented names; the same markers
+ * `data-playback-private` and `class="playback-private"` are the documented names; the same markers
  * under the product's earlier names (src/brand.ts), `data-ut-no-track` and `ut-block` are older
- * names that keep working. (The script tag's own `data-recap` attribute is a different attribute
+ * names that keep working. (The script tag's own `data-playback` attribute is a different attribute
  * and marks nothing.)
  */
 export const EXCLUDE_SELECTOR = [...markerSelectors('private'), '[data-ut-no-track]', '.ut-block'].join(', ');
 
 /**
  * Text that is never used: not in tap labels or headings, and replaced with * in recordings.
- * `data-recap-mask` and `class="recap-mask"` are the documented names; the same markers under the
+ * `data-playback-mask` and `class="playback-mask"` are the documented names; the same markers under the
  * product's earlier names and `ut-mask` keep working.
  */
 export const MASK_SELECTOR = [...markerSelectors('mask'), '.ut-mask'].join(', ');
 
 /**
  * Return true if an element should be completely excluded from tracking: it, or an element around
- * it, has the privacy marker (data-recap-private or class recap-private, or the older
+ * it, has the privacy marker (data-playback-private or class playback-private, or the older
  * data-ut-no-track or ut-block).
  */
 export function isExcluded(el: Element): boolean {
@@ -65,7 +65,7 @@ export function isExcluded(el: Element): boolean {
 
 /**
  * Return true if an element's text should never be used: it, or an element around it, has the
- * mask marker (data-recap-mask or class recap-mask, or the older ut-mask).
+ * mask marker (data-playback-mask or class playback-mask, or the older ut-mask).
  */
 export function isMasked(el: Element): boolean {
   return el.closest(MASK_SELECTOR) !== null;
@@ -138,7 +138,7 @@ function textOf(el: Element): string {
  * Extract the best human-readable label for a clicked element.
  * Priority: data-ut-label > aria-label > aria-labelledby (`'text'` mode only) > title > alt >
  *           visible text (50 chars, `'text'` mode only) > placeholder.
- * Inside the mask marker (data-recap-mask, recap-mask, ut-mask), and in `'none'` mode, only data-ut-label is used.
+ * Inside the mask marker (data-playback-mask, playback-mask, ut-mask), and in `'none'` mode, only data-ut-label is used.
  */
 export function extractLabel(el: Element, mode: LabelMode = _labelMode): string | null {
   // 1. Explicit label: the developer's own words, always allowed.

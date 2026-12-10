@@ -1,4 +1,4 @@
-// Turns mobile events into the event shape of the Recap web library, so the existing
+// Turns mobile events into the event shape of the Playback web library, so the existing
 // session summariser (src/analysis/summarize.ts at the repo root) works unchanged.
 
 import { summarize } from '../../../src/analysis/summarize';
@@ -27,7 +27,7 @@ function region(nx: number, ny: number): PageRegion {
   return `${row}-${col}` as PageRegion;
 }
 
-export function toRecapEvents(session: SessionRow, events: EventRow[]): AnyEvent[] {
+export function toPlaybackEvents(session: SessionRow, events: EventRow[]): AnyEvent[] {
   const viewport = { width: session.screen_width ?? 0, height: session.screen_height ?? 0 };
   const out: AnyEvent[] = [];
   let first = true;
@@ -85,7 +85,7 @@ export function mobileSummary(session: SessionRow, events: EventRow[]): SessionS
   app: Record<string, unknown>;
   customEvents: { t: number; screen: string | null; name: unknown; props: Record<string, unknown> }[];
 } {
-  const base = summarize(toRecapEvents(session, events), session.app_id);
+  const base = summarize(toPlaybackEvents(session, events), session.app_id);
   const startMs = Date.parse(session.started_at);
   const endMs = Date.parse(session.last_seen_at);
   return {

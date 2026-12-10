@@ -3,15 +3,15 @@ import { NavigationContainer, createNavigationContainerRef } from '@react-naviga
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { RecapPrivate, RecapProvider, recap, recapPress, useRecapScroll } from '@recap-ux/react-native';
+import { PlaybackPrivate, PlaybackProvider, playback, playbackPress, usePlaybackScroll } from '@playback-ux/react-native';
 import { captureRef } from 'react-native-view-shot';
 
 const navigationRef = createNavigationContainerRef();
 const Stack = createNativeStackNavigator();
 // The end-to-end test injects these; in your own app use env vars as shown in AGENTS.md.
-const cfg = globalThis.__RECAP_E2E__ || {
-  url: process.env.EXPO_PUBLIC_RECAP_SUPABASE_URL,
-  anonKey: process.env.EXPO_PUBLIC_RECAP_SUPABASE_ANON_KEY,
+const cfg = globalThis.__PLAYBACK_E2E__ || {
+  url: process.env.EXPO_PUBLIC_PLAYBACK_SUPABASE_URL,
+  anonKey: process.env.EXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY,
 };
 
 // ---------- Shop data ----------
@@ -41,7 +41,7 @@ function Button({ label, onPress, testID, variant = 'primary', disabled }) {
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      onPress={recapPress(label, onPress)}
+      onPress={playbackPress(label, onPress)}
       style={[s.btn, variant === 'secondary' && s.btnSecondary, disabled && s.btnDisabled]}
     >
       <Text style={[s.btnText, variant === 'secondary' && s.btnTextSecondary]}>{label}</Text>
@@ -72,14 +72,14 @@ function SheetHost({ children }) {
       <View style={{ flex: 1 }}>
         {children}
         {sheet ? (
-          <Pressable style={[StyleSheet.absoluteFill, s.backdrop]} onPress={recapPress(`Close ${sheet.label}`, close)}>
+          <Pressable style={[StyleSheet.absoluteFill, s.backdrop]} onPress={playbackPress(`Close ${sheet.label}`, close)}>
             <Pressable style={s.sheet} onPress={() => {}}>
               <Text style={s.sheetTitle}>{sheet.label}</Text>
               {sheet.options.map((o) => (
                 <Pressable
                   key={o.value}
                   testID={`${sheet.testID}-${o.value}`}
-                  onPress={recapPress(`${sheet.label}: ${o.label}`, () => {
+                  onPress={playbackPress(`${sheet.label}: ${o.label}`, () => {
                     sheet.onChange(o.value);
                     close();
                   })}
@@ -106,7 +106,7 @@ function Dropdown({ label, value, options, onChange, testID, placeholder = 'Choo
       <Text style={s.label}>{label}</Text>
       <Pressable
         testID={testID}
-        onPress={recapPress(`Open ${label}`, () => openSheet({ label, value, options, onChange, testID }))}
+        onPress={playbackPress(`Open ${label}`, () => openSheet({ label, value, options, onChange, testID }))}
         style={s.select}
       >
         <Text style={current ? s.selectText : s.placeholder}>{current ? current.label : placeholder}</Text>
@@ -120,7 +120,7 @@ function Field({ label, testID, error, ...props }) {
   return (
     <View style={{ marginTop: 12 }}>
       <Text style={s.label}>{label}</Text>
-      {/* Recap never records what people type, only that they tapped into the field. */}
+      {/* Playback never records what people type, only that they tapped into the field. */}
       <TextInput testID={testID} style={[s.input, error && s.inputError]} placeholderTextColor="#94a3b8" {...props} />
       {error ? <Text style={s.error}>{error}</Text> : null}
     </View>
@@ -130,11 +130,11 @@ function Field({ label, testID, error, ...props }) {
 function Stepper({ value, onChange, name }) {
   return (
     <View style={s.stepper}>
-      <Pressable style={s.stepBtn} onPress={recapPress(`${name}: fewer`, () => onChange(Math.max(1, value - 1)))}>
+      <Pressable style={s.stepBtn} onPress={playbackPress(`${name}: fewer`, () => onChange(Math.max(1, value - 1)))}>
         <Text style={s.stepText}>−</Text>
       </Pressable>
       <Text style={s.stepValue}>{value}</Text>
-      <Pressable style={s.stepBtn} onPress={recapPress(`${name}: more`, () => onChange(Math.min(9, value + 1)))}>
+      <Pressable style={s.stepBtn} onPress={playbackPress(`${name}: more`, () => onChange(Math.min(9, value + 1)))}>
         <Text style={s.stepText}>+</Text>
       </Pressable>
     </View>
@@ -143,7 +143,7 @@ function Stepper({ value, onChange, name }) {
 
 function Chip({ label, on, onPress, testID }) {
   return (
-    <Pressable testID={testID} onPress={recapPress(label, onPress)} style={[s.chip, on && s.chipOn]}>
+    <Pressable testID={testID} onPress={playbackPress(label, onPress)} style={[s.chip, on && s.chipOn]}>
       <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
     </Pressable>
   );
@@ -160,7 +160,7 @@ function ShoeImage({ colour, tall }) {
 // ---------- Screens ----------
 
 function Home({ navigation }) {
-  const onScroll = useRecapScroll();
+  const onScroll = usePlaybackScroll();
   const [category, setCategory] = useState('All');
   const [sort, setSort] = useState('popular');
   const shown = PRODUCTS.filter(
@@ -193,7 +193,7 @@ function Home({ navigation }) {
         <Pressable
           key={p.id}
           testID={`card-${p.id}`}
-          onPress={recapPress(`Product card: ${p.name}`, () => navigation.navigate('Product', { id: p.id }))}
+          onPress={playbackPress(`Product card: ${p.name}`, () => navigation.navigate('Product', { id: p.id }))}
           style={s.card}
         >
           <ShoeImage colour={p.colour} />
@@ -210,7 +210,7 @@ function Home({ navigation }) {
 
 function Product({ navigation, route }) {
   const product = PRODUCTS.find((p) => p.id === route.params?.id) ?? PRODUCTS[0];
-  const onScroll = useRecapScroll();
+  const onScroll = usePlaybackScroll();
   const basket = useBasket();
   const [size, setSize] = useState(null);
   const [colour, setColour] = useState(COLOURS[0]);
@@ -221,11 +221,11 @@ function Product({ navigation, route }) {
   function add() {
     if (!size) {
       setError('Please choose a size first');
-      recap.track('add_blocked', { reason: 'no_size', sku: product.id });
+      playback.track('add_blocked', { reason: 'no_size', sku: product.id });
       return;
     }
     basket.add({ ...product, size, colour, qty });
-    recap.track('added_to_basket', { sku: product.id, size, colour, qty, value: product.price * qty });
+    playback.track('added_to_basket', { sku: product.id, size, colour, qty, value: product.price * qty });
     navigation.navigate('Basket');
   }
 
@@ -244,7 +244,7 @@ function Product({ navigation, route }) {
         onChange={(v) => {
           setSize(v);
           setError(null);
-          recap.track('size_selected', { sku: product.id, size: v });
+          playback.track('size_selected', { sku: product.id, size: v });
         }}
         options={SIZES.map((x) => ({ value: x, label: x }))}
       />
@@ -262,7 +262,7 @@ function Product({ navigation, route }) {
 
       <Button testID="add" label="Add to basket" onPress={add} />
 
-      <Pressable onPress={recapPress('Reviews', () => setShowReviews((v) => !v))} style={s.accordion}>
+      <Pressable onPress={playbackPress('Reviews', () => setShowReviews((v) => !v))} style={s.accordion}>
         <Text style={s.accordionTitle}>Reviews (4.6 ★, 128)</Text>
         <Text style={s.chevron}>{showReviews ? '▴' : '▾'}</Text>
       </Pressable>
@@ -282,7 +282,7 @@ function Product({ navigation, route }) {
 }
 
 function Basket({ navigation }) {
-  const onScroll = useRecapScroll();
+  const onScroll = usePlaybackScroll();
   const basket = useBasket();
   const [promo, setPromo] = useState('');
   const [promoMsg, setPromoMsg] = useState(null);
@@ -304,7 +304,7 @@ function Basket({ navigation }) {
           </View>
           <View style={{ alignItems: 'flex-end' }}>
             <Text style={s.cardTitle}>{money(item.price * item.qty)}</Text>
-            <Pressable onPress={recapPress('Remove item', () => basket.remove(idx))}>
+            <Pressable onPress={playbackPress('Remove item', () => basket.remove(idx))}>
               <Text style={s.link}>Remove</Text>
             </Pressable>
           </View>
@@ -319,7 +319,7 @@ function Basket({ navigation }) {
         onPress={() => {
           // Every code fails here on purpose, so you can see frustrated repeat taps in the dashboard.
           setPromoMsg('That code isn’t valid');
-          recap.track('promo_failed', { length: promo.length });
+          playback.track('promo_failed', { length: promo.length });
         }}
       />
       {promoMsg && <Text style={s.error}>{promoMsg}</Text>}
@@ -334,7 +334,7 @@ function Basket({ navigation }) {
 }
 
 function Checkout({ navigation }) {
-  const onScroll = useRecapScroll();
+  const onScroll = usePlaybackScroll();
   const basket = useBasket();
   const [form, setForm] = useState({ name: '', email: '', postcode: '' });
   const [delivery, setDelivery] = useState(null);
@@ -355,10 +355,10 @@ function Checkout({ navigation }) {
     setErrors(e);
     if (Object.keys(e).length) {
       // Only which fields failed is sent, never what was typed.
-      recap.track('checkout_error', { fields: Object.keys(e).join(',') });
+      playback.track('checkout_error', { fields: Object.keys(e).join(',') });
       return;
     }
-    recap.track('order_completed', { value: total, items: basket.items.length, delivery, gift_wrap: gift });
+    playback.track('order_completed', { value: total, items: basket.items.length, delivery, gift_wrap: gift });
     basket.clear();
     navigation.navigate('Confirmation', { total });
   }
@@ -367,7 +367,7 @@ function Checkout({ navigation }) {
     <ScrollView onScroll={onScroll} scrollEventThrottle={50} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
       <Text style={s.h1}>Checkout</Text>
       {/* Recordings pause while this is on screen, so names and addresses are never captured. */}
-      <RecapPrivate>
+      <PlaybackPrivate>
         <Field label="Full name" testID="name" value={form.name} onChangeText={set('name')} placeholder="Alex Smith" error={errors.name} />
         <Field label="Email" testID="email" value={form.email} onChangeText={set('email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" error={errors.email} />
         <Field label="Postcode" testID="postcode" value={form.postcode} onChangeText={set('postcode')} placeholder="SW1A 1AA" autoCapitalize="characters" error={errors.postcode} />
@@ -379,13 +379,13 @@ function Checkout({ navigation }) {
           options={DELIVERY.map((d) => ({ value: d.id, label: `${d.label}${d.price ? ` (+${money(d.price)})` : ' (free)'}` }))}
         />
         {errors.delivery && <Text style={s.error}>{errors.delivery}</Text>}
-      </RecapPrivate>
+      </PlaybackPrivate>
 
       <View style={s.toggleRow}>
         <Text style={s.p}>Gift wrap (+£3)</Text>
-        <Switch testID="gift" value={gift} onValueChange={(v) => { setGift(v); recap.track('gift_wrap_toggled', { on: v }); }} />
+        <Switch testID="gift" value={gift} onValueChange={(v) => { setGift(v); playback.track('gift_wrap_toggled', { on: v }); }} />
       </View>
-      <Pressable testID="news" style={s.toggleRow} onPress={recapPress('Newsletter checkbox', () => setNews((v) => !v))}>
+      <Pressable testID="news" style={s.toggleRow} onPress={playbackPress('Newsletter checkbox', () => setNews((v) => !v))}>
         <Text style={s.p}>Send me offers by email</Text>
         <View style={[s.checkbox, news && s.checkboxOn]}>{news && <Text style={s.checkTick}>✓</Text>}</View>
       </Pressable>
@@ -412,9 +412,9 @@ function Confirmation({ navigation, route }) {
           <Pressable
             key={n}
             testID={`star-${n}`}
-            onPress={recapPress(`Rate ${n} stars`, () => {
+            onPress={playbackPress(`Rate ${n} stars`, () => {
               setStars(n);
-              recap.track('checkout_rated', { stars: n });
+              playback.track('checkout_rated', { stars: n });
             })}
           >
             <Text style={[s.star, n <= stars && s.starOn]}>★</Text>
@@ -433,7 +433,7 @@ function Confirmation({ navigation, route }) {
 // sends a tiny placeholder to check the upload path (the dashboard ignores pictures that small).
 const TEST_PICTURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const capture =
-  Platform.OS !== 'web' ? captureRef : globalThis.__RECAP_E2E__ ? async () => `data:image/png;base64,${TEST_PICTURE}` : undefined;
+  Platform.OS !== 'web' ? captureRef : globalThis.__PLAYBACK_E2E__ ? async () => `data:image/png;base64,${TEST_PICTURE}` : undefined;
 
 export default function App() {
   const [items, setItems] = useState([]);
@@ -445,10 +445,10 @@ export default function App() {
     clear: () => setItems([]),
   };
   return (
-    <RecapProvider
+    <PlaybackProvider
       navigationRef={navigationRef}
       captureRef={capture}
-      device={globalThis.__RECAP_E2E__ ? { model: 'Playwright phone' } : undefined}
+      device={globalThis.__PLAYBACK_E2E__ ? { model: 'Playwright phone' } : undefined}
       config={{ appId: 'test-shop', supabase: { url: cfg.url, anonKey: cfg.anonKey }, storage: AsyncStorage, appVersion: '1.1.0', flushIntervalMs: 2000, debug: true, screenshots: true, recordings: true }}
     >
       <BasketContext.Provider value={basket}>
@@ -464,7 +464,7 @@ export default function App() {
           </NavigationContainer>
         </SheetHost>
       </BasketContext.Provider>
-    </RecapProvider>
+    </PlaybackProvider>
   );
 }
 

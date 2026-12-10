@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { autoInit, findRecapScript, isRecapScript, readScriptConfig, rrwebNextTo } from '../src/script-tag';
-import { Recap } from '../src/index';
+import { autoInit, findPlaybackScript, isPlaybackScript, readScriptConfig, rrwebNextTo } from '../src/script-tag';
+import { Playback } from '../src/index';
 import { getLabelMode } from '../src/privacy/sanitize';
 import { setDefaultRrwebSrc } from '../src/remote/remote';
 
@@ -12,7 +12,7 @@ function tag(src: string | null, data: Record<string, string> = {}): HTMLScriptE
 }
 
 afterEach(() => {
-  Recap.destroy();
+  Playback.destroy();
   document.head.innerHTML = '';
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -20,36 +20,36 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-describe("finding Recap's script tag", () => {
-  it("doesn't mistake Google's reCAPTCHA (or other scripts with 'recap' in the name) for Recap", () => {
-    expect(isRecapScript(tag('https://www.gstatic.com/recaptcha/releases/abc/recaptcha__en.js'))).toBe(false);
-    expect(isRecapScript(tag('https://www.google.com/recaptcha/api.js'))).toBe(false);
-    expect(isRecapScript(tag('/js/recap_analytics.js'))).toBe(false);
+describe("finding Playback's script tag", () => {
+  it("doesn't mistake Google's reCAPTCHA (or other scripts with 'playback' in the name) for Playback", () => {
+    expect(isPlaybackScript(tag('https://www.gstatic.com/recaptcha/releases/abc/recaptcha__en.js'))).toBe(false);
+    expect(isPlaybackScript(tag('https://www.google.com/recaptcha/api.js'))).toBe(false);
+    expect(isPlaybackScript(tag('/js/recap_analytics.js'))).toBe(false);
   });
 
-  it("recognises Recap's own files, the package on a CDN, and data-recap", () => {
-    expect(isRecapScript(tag('/src/vendor/recap/recap.min.js'))).toBe(true);
-    expect(isRecapScript(tag('/vendor/recap.min.js?v=3'))).toBe(true);
-    expect(isRecapScript(tag('https://cdn.jsdelivr.net/npm/recap-ux@1.2.0/dist/recap.min.js'))).toBe(true);
-    expect(isRecapScript(tag('https://unpkg.com/recap-ux@1.2.0'))).toBe(true);
-    expect(isRecapScript(tag('/assets/analytics.3f2a.js', { recap: '' }))).toBe(true);
+  it("recognises Playback's own files, the package on a CDN, and data-playback", () => {
+    expect(isPlaybackScript(tag('/src/vendor/playback/playback.min.js'))).toBe(true);
+    expect(isPlaybackScript(tag('/vendor/playback.min.js?v=3'))).toBe(true);
+    expect(isPlaybackScript(tag('https://cdn.jsdelivr.net/npm/playback-ux@1.2.0/dist/playback.min.js'))).toBe(true);
+    expect(isPlaybackScript(tag('https://unpkg.com/playback-ux@1.2.0'))).toBe(true);
+    expect(isPlaybackScript(tag('/assets/analytics.3f2a.js', { playback: '' }))).toBe(true);
   });
 
-  it('picks the Recap tag even when reCAPTCHA comes first', () => {
-    document.head.append(tag('https://www.gstatic.com/recaptcha/releases/abc/recaptcha__en.js'), tag('/recap.min.js', { appId: 'mine' }));
-    expect(findRecapScript()?.dataset['appId']).toBe('mine');
+  it('picks the Playback tag even when reCAPTCHA comes first', () => {
+    document.head.append(tag('https://www.gstatic.com/recaptcha/releases/abc/recaptcha__en.js'), tag('/playback.min.js', { appId: 'mine' }));
+    expect(findPlaybackScript()?.dataset['appId']).toBe('mine');
   });
 
-  it('finds nothing on a page without Recap', () => {
+  it('finds nothing on a page without Playback', () => {
     document.head.append(tag('https://www.google.com/recaptcha/api.js'));
-    expect(findRecapScript()).toBeNull();
+    expect(findPlaybackScript()).toBeNull();
   });
 });
 
 describe('script tag settings', () => {
   it('reads the panel, label, consent and recording settings', () => {
     const config = readScriptConfig(
-      tag('/recap.min.js', {
+      tag('/playback.min.js', {
         panel: 'false',
         shortcut: 'false',
         labels: 'attributes',
@@ -68,23 +68,23 @@ describe('script tag settings', () => {
       recordings: { maskText: true },
       supabase: { url: 'https://x.supabase.co', anonKey: 'sb_publishable_x' },
     });
-    expect(readScriptConfig(tag('/recap.min.js', { recordings: 'true', maskText: '.ride' })).recordings).toEqual({ maskText: '.ride' });
-    expect(readScriptConfig(tag('/recap.min.js', { labels: 'everything' })).labels).toBeUndefined();
+    expect(readScriptConfig(tag('/playback.min.js', { recordings: 'true', maskText: '.ride' })).recordings).toEqual({ maskText: '.ride' });
+    expect(readScriptConfig(tag('/playback.min.js', { labels: 'everything' })).labels).toBeUndefined();
   });
 
-  it('starts Recap with the tag settings', () => {
-    document.head.append(tag('/recap.min.js', { labels: 'none', touchTrigger: 'false' }));
+  it('starts Playback with the tag settings', () => {
+    document.head.append(tag('/playback.min.js', { labels: 'none', touchTrigger: 'false' }));
     autoInit();
-    expect(Recap.isRecording()).toBe(true);
+    expect(Playback.isRecording()).toBe(true);
     expect(getLabelMode()).toBe('none');
   });
 
   it('with data-auto-init="false", waits for the page to call init(), then uses the tag settings under it', () => {
-    document.head.append(tag('/recap.min.js', { autoInit: 'false', labels: 'none', touchTrigger: 'false' }));
+    document.head.append(tag('/playback.min.js', { autoInit: 'false', labels: 'none', touchTrigger: 'false' }));
     autoInit();
-    expect(Recap.isRecording()).toBe(false);
-    Recap.init({ screenName: (p) => p });
-    expect(Recap.isRecording()).toBe(true);
+    expect(Playback.isRecording()).toBe(false);
+    Playback.init({ screenName: (p) => p });
+    expect(Playback.isRecording()).toBe(true);
     expect(getLabelMode()).toBe('none');
   });
 });
@@ -92,7 +92,7 @@ describe('script tag settings', () => {
 describe('live-site attributes', () => {
   it('reads the gate settings', () => {
     const config = readScriptConfig(
-      tag('/recap.min.js', {
+      tag('/playback.min.js', {
         hosts: 'example.com, *.example.com ,',
         excludePaths: '/account,/admin',
         respectGpc: 'false',
@@ -107,31 +107,31 @@ describe('live-site attributes', () => {
       allowInFrames: true,
       panel: true,
     });
-    expect(readScriptConfig(tag('/recap.min.js', { allowInFrames: 'false', respectGpc: 'true' }))).toMatchObject({
+    expect(readScriptConfig(tag('/playback.min.js', { allowInFrames: 'false', respectGpc: 'true' }))).toMatchObject({
       allowInFrames: false,
       respectGPC: true,
     });
-    const none = readScriptConfig(tag('/recap.min.js'));
+    const none = readScriptConfig(tag('/playback.min.js'));
     for (const k of ['hosts', 'excludePaths', 'respectGPC', 'allowInFrames', 'panel']) expect(none).not.toHaveProperty(k);
   });
 
   it('reads the recording settings', () => {
     const config = readScriptConfig(
-      tag('/recap.min.js', {
+      tag('/playback.min.js', {
         recordings: 'true',
         recordSample: '0.25',
         recordCanvas: '',
-        recordingsSrc: 'https://cdn.example.test/recap-rrweb.min.js',
+        recordingsSrc: 'https://cdn.example.test/playback-rrweb.min.js',
         recordingsIntegrity: 'sha384-abc',
       }),
     );
     expect(config.recordings).toEqual({
       sampleRate: 0.25,
       canvas: true,
-      src: 'https://cdn.example.test/recap-rrweb.min.js',
+      src: 'https://cdn.example.test/playback-rrweb.min.js',
       integrity: 'sha384-abc',
     });
-    const rec = (d: Record<string, string>) => readScriptConfig(tag('/recap.min.js', { recordings: 'true', ...d })).recordings;
+    const rec = (d: Record<string, string>) => readScriptConfig(tag('/playback.min.js', { recordings: 'true', ...d })).recordings;
     expect(rec({ recordSample: '7' })).toEqual({ sampleRate: 1 });
     expect(rec({ recordSample: '-1' })).toEqual({ sampleRate: 0 });
     expect(rec({ recordSample: 'lots' })).toBe(true);
@@ -140,20 +140,20 @@ describe('live-site attributes', () => {
     expect(rec({ recordExcludePaths: '/player, /workout ,' })).toEqual({ excludePaths: ['/player', '/workout'] });
     expect(rec({ recordExcludePaths: ' , ' })).toBe(true);
     // The recording attributes only count with data-recordings="true".
-    expect(readScriptConfig(tag('/recap.min.js', { recordSample: '0.5' })).recordings).toBeUndefined();
+    expect(readScriptConfig(tag('/playback.min.js', { recordSample: '0.5' })).recordings).toBeUndefined();
   });
 });
 
 describe("rrweb's recorder next to the script", () => {
-  it('is in the same folder as recap.min.js', () => {
+  it('is in the same folder as playback.min.js', () => {
     expect(rrwebNextTo(tag('https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap.min.js'))).toBe(
       'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap-rrweb.min.js',
     );
-    expect(rrwebNextTo(tag('/vendor/recap.min.js?v=3'))).toBe(`${location.origin}/vendor/recap-rrweb.min.js`);
+    expect(rrwebNextTo(tag('/vendor/playback.min.js?v=3'))).toBe(`${location.origin}/vendor/playback-rrweb.min.js`);
   });
 
   it("is in the package's dist folder when the tag loads the package root", () => {
-    expect(rrwebNextTo(tag('https://unpkg.com/recap-ux@1.3.0'))).toBe('https://unpkg.com/recap-ux@1.3.0/dist/recap-rrweb.min.js');
+    expect(rrwebNextTo(tag('https://unpkg.com/playback-ux@1.3.0'))).toBe('https://unpkg.com/playback-ux@1.3.0/dist/playback-rrweb.min.js');
   });
 
   it('is unknown for an inline script', () => {
@@ -171,7 +171,7 @@ describe("rrweb's recorder next to the script", () => {
       }),
     );
     autoInit();
-    expect(Recap.status().reason).toBe('running');
+    expect(Playback.status().reason).toBe('running');
     const loaded = Array.from(document.querySelectorAll('script')).map((s) => s.src);
     expect(loaded).toContain('https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.0/dist/recap-rrweb.min.js');
   });
@@ -187,12 +187,12 @@ describe("rrweb's recorder next to the script", () => {
       }),
     );
     autoInit();
-    expect(Array.from(document.querySelectorAll('script')).filter((s) => s.src.includes('recap-rrweb'))).toHaveLength(0);
+    expect(Array.from(document.querySelectorAll('script')).filter((s) => s.src.includes('playback-rrweb'))).toHaveLength(0);
   });
 
   it('data-hosts keeps the tag from starting anywhere else', () => {
-    document.head.append(tag('/recap.min.js', { hosts: 'example.com' }));
+    document.head.append(tag('/playback.min.js', { hosts: 'example.com' }));
     autoInit();
-    expect(Recap.status().reason).toBe('host-not-listed');
+    expect(Playback.status().reason).toBe('host-not-listed');
   });
 });

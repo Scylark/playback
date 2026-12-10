@@ -1,12 +1,14 @@
-import { useEffect as r } from "react";
-import { Recap as o } from "./index.js";
-function a({ onExport: e, ...t }) {
-  return r(() => (o.init(t), () => {
+import { useEffect as a } from "react";
+import { Playback as o } from "./index.js";
+function p({ onExport: n, ...t }) {
+  return a(() => (o.init(t), () => {
     o.destroy();
   }), []), null;
 }
 export {
-  a as Recap,
-  a as RecapComponent,
-  a as default
+  p as Playback,
+  p as PlaybackComponent,
+  p as Recap,
+  p as RecapComponent,
+  p as default
 };

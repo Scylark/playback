@@ -1,4 +1,4 @@
-// With requireConsent, IndexedDB (the copy Recap keeps in this browser) isn't opened before opt-in.
+// With requireConsent, IndexedDB (the copy Playback keeps in this browser) isn't opened before opt-in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../src/storage/idb.js', async (importOriginal) => {
@@ -11,7 +11,7 @@ vi.mock('../../src/storage/idb.js', async (importOriginal) => {
   };
 });
 
-import { Recap } from '../../src/index';
+import { Playback } from '../../src/index';
 import { purgeOldSessions, saveEvents } from '../../src/storage/idb.js';
 
 describe('IndexedDB and consent', () => {
@@ -23,24 +23,24 @@ describe('IndexedDB and consent', () => {
     document.body.innerHTML = '<button id="b">Go</button>';
   });
 
-  afterEach(() => Recap.destroy());
+  afterEach(() => Playback.destroy());
 
   it('with requireConsent, is not touched until optIn()', async () => {
-    Recap.init({ requireConsent: true, panel: false });
+    Playback.init({ requireConsent: true, panel: false });
     (document.getElementById('b') as HTMLElement).click();
-    await Recap.flush();
+    await Playback.flush();
     expect(purgeOldSessions).not.toHaveBeenCalled();
     expect(saveEvents).not.toHaveBeenCalled();
 
-    Recap.optIn();
+    Playback.optIn();
     (document.getElementById('b') as HTMLElement).click();
-    await Recap.flush();
+    await Playback.flush();
     expect(purgeOldSessions).toHaveBeenCalledTimes(1);
     expect(saveEvents).toHaveBeenCalled();
   });
 
   it('without requireConsent, old sessions are purged at start as before', () => {
-    Recap.init({ panel: false });
+    Playback.init({ panel: false });
     expect(purgeOldSessions).toHaveBeenCalledTimes(1);
   });
 });

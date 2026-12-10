@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Recap } from '../../src/index';
+import { Playback } from '../../src/index';
 
-describe('Recap.init with Supabase settings', () => {
+describe('Playback.init with Supabase settings', () => {
   afterEach(() => {
-    Recap.destroy();
+    Playback.destroy();
     vi.unstubAllGlobals();
   });
 
@@ -16,10 +16,10 @@ describe('Recap.init with Supabase settings', () => {
         return { ok: true, status: 200 } as Response;
       }),
     );
-    Recap.destroy(); // undo the auto-start from importing the module
-    Recap.init({ appId: 'site', supabase: { url: 'https://x.supabase.co', anonKey: 'sb_publishable_abc' }, touchTrigger: false });
-    Recap.track('signed_up', { plan: 'pro' });
-    await Recap.flush();
+    Playback.destroy(); // undo the auto-start from importing the module
+    Playback.init({ appId: 'site', supabase: { url: 'https://x.supabase.co', anonKey: 'sb_publishable_abc' }, touchTrigger: false });
+    Playback.track('signed_up', { plan: 'pro' });
+    await Playback.flush();
     const ingest = bodies.filter((b) => b.url.endsWith('/rpc/recap_ingest'));
     expect(ingest.length).toBeGreaterThan(0);
     expect(ingest[0]!.payload.appId).toBe('site');
@@ -32,10 +32,10 @@ describe('Recap.init with Supabase settings', () => {
   it('sends nothing without Supabase settings', async () => {
     const f = vi.fn();
     vi.stubGlobal('fetch', f);
-    Recap.destroy();
-    Recap.init({ touchTrigger: false });
-    Recap.track('ignored');
-    await Recap.flush();
+    Playback.destroy();
+    Playback.init({ touchTrigger: false });
+    Playback.track('ignored');
+    await Playback.flush();
     expect(f).not.toHaveBeenCalled();
   });
 });

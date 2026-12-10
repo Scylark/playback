@@ -47,12 +47,12 @@
     }
     nav a:hover { opacity: 1; }
     nav a.active { opacity: 1; color: #fff; }
-    #open-recap {
+    #open-playback {
       background: var(--blue-btn); color: #fff; border: none;
       border-radius: 980px; padding: 5px 14px; font-size: 12px; font-family: inherit;
       cursor: pointer; white-space: nowrap; transition: background 0.2s;
     }
-    #open-recap:hover { background: var(--blue-btn-hover); }
+    #open-playback:hover { background: var(--blue-btn-hover); }
 
     /* Layout */
     main { max-width: 1040px; margin: 0 auto; padding: 40px 24px 72px; min-height: calc(100vh - 52px - 120px); }
@@ -171,7 +171,7 @@
       <a href="/phone" data-ut-label="DemoPhone nav">DemoPhone</a>
       <a href="/pad" data-ut-label="DemoPad nav">DemoPad</a>
     </nav>
-    <button id="open-recap" type="button">Open Recap panel</button>
+    <button id="open-playback" type="button">Open Playback panel</button>
   </header>
 
   <main id="app"><!-- content renders here --></main>
@@ -182,16 +182,16 @@
       <a href="/phone" data-ut-label="Footer DemoPhone link">DemoPhone</a>
       <a href="/pad" data-ut-label="Footer DemoPad link">DemoPad</a>
     </div>
-    <p>DemoApp — Recap UX Demo &nbsp;·&nbsp; Press <kbd>Alt+Shift+Y</kbd> (or hold 3 fingers for 1.5s on touch) to open the researcher panel</p>
+    <p>DemoApp — Playback Demo &nbsp;·&nbsp; Press <kbd>Alt+Shift+Y</kbd> (or hold 3 fingers for 1.5s on touch) to open the researcher panel</p>
   </footer>
 
   <script type="module">
-    import { Recap } from 'recap-ux';
+    import { Playback } from 'playback-ux';
     // With the test shop's .env present, sessions also go to your Supabase and show in the
     // dashboard as app "demo-web", platform "web". Without it, everything stays in this browser.
-    const supabaseUrl = import.meta.env?.EXPO_PUBLIC_RECAP_SUPABASE_URL;
-    const supabaseKey = import.meta.env?.EXPO_PUBLIC_RECAP_SUPABASE_ANON_KEY;
-    Recap.init({
+    const supabaseUrl = import.meta.env?.EXPO_PUBLIC_PLAYBACK_SUPABASE_URL;
+    const supabaseKey = import.meta.env?.EXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY;
+    Playback.init({
       showPanel: false,
       // The panel is the point of this demo: keep it on when sessions also go to the dashboard,
       // where it is off by default.
@@ -201,7 +201,7 @@
         ? { supabase: { url: supabaseUrl, anonKey: supabaseKey }, appId: 'demo-web', appVersion: '1.0.0' }
         : {}),
     });
-    document.getElementById('open-recap').addEventListener('click', () => Recap.openPanel());
+    document.getElementById('open-playback').addEventListener('click', () => Playback.openPanel());
 
     // ── Page content ───────────────────────────────────────────────────────────
 
@@ -406,12 +406,12 @@
     }
 
     // Only the top nav changes page. Every other link is inert in this demo, so
-    // links in the content and footer never jump away. Recap's own panel is left alone.
+    // links in the content and footer never jump away. Playback's own panel is left alone.
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]');
-      // Leave Recap's panel alone, and leave download links (the panel's exports) alone,
+      // Leave Playback's panel alone, and leave download links (the panel's exports) alone,
       // otherwise the browser never gets to save the file.
-      if (!a || a.closest('.recap-panel-root') || a.hasAttribute('download')) return;
+      if (!a || a.closest('.playback-panel-root') || a.hasAttribute('download')) return;
       const url = new URL(a.href, location.origin);
       if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
       e.preventDefault();

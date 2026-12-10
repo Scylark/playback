@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rebuild the dashboard with sample data (no database, no sign-in) and deploy it to the public demo,
-# https://recap-dashboard-demo.vercel.app (Vercel project "recap-demo"). Needs the Vercel CLI, signed in.
+# https://playback-dashboard-demo.vercel.app (Vercel project "recap-demo"). Needs the Vercel CLI, signed in.
 set -eu
 cd "$(dirname "$0")/../dashboard"
 npm run build:demo

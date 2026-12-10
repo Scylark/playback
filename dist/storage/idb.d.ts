@@ -1,6 +1,6 @@
 import type { AnyEvent } from '../types.js';
 /**
- * Delete every event kept in this browser: closes Recap's own connection first (an open
+ * Delete every event kept in this browser: closes Playback's own connection first (an open
  * connection would block the delete) and removes the whole database. Used when the visitor opts out.
  */
 export declare function deleteLocalData(): Promise<void>;

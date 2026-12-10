@@ -11,7 +11,7 @@ const touch = vi.hoisted(() => ({ initTouchTrigger: vi.fn(() => () => {}) }));
 vi.mock('../src/viz/panel.js', () => panel);
 vi.mock('../src/capture/touch-trigger.js', () => touch);
 
-import { Recap } from '../src/index';
+import { Playback } from '../src/index';
 import type { RrwebEvent } from '../src/remote/remote';
 
 type Body = { url: string; payload: { events?: { type: string; screen: string | null; data: Record<string, unknown> }[] } };
@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  Recap.destroy();
+  Playback.destroy();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   vi.restoreAllMocks();
@@ -69,26 +69,26 @@ afterEach(() => {
   at('/');
 });
 
-describe('Recap.status()', () => {
+describe('Playback.status()', () => {
   it("is 'not-started' before init(), then 'running'", () => {
-    expect(Recap.status()).toEqual({ running: false, recording: false, reason: 'not-started' });
-    Recap.init({});
-    expect(Recap.status()).toEqual({ running: true, recording: false, reason: 'running' });
+    expect(Playback.status()).toEqual({ running: false, recording: false, reason: 'not-started' });
+    Playback.init({});
+    expect(Playback.status()).toEqual({ running: true, recording: false, reason: 'running' });
   });
 
   it('says when the page is being recorded', async () => {
     stubFetch();
     const { record } = recorder();
-    Recap.init({ supabase, recordings: { record } });
+    Playback.init({ supabase, recordings: { record } });
     expect(record).toHaveBeenCalledTimes(1);
-    expect(Recap.status()).toEqual({ running: true, recording: true, reason: 'running' });
+    expect(Playback.status()).toEqual({ running: true, recording: true, reason: 'running' });
   });
 
   it('logs the reason once in debug mode', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    Recap.init({ hosts: ['example.com'], debug: true });
-    Recap.init({});
-    Recap.status();
+    Playback.init({ hosts: ['example.com'], debug: true });
+    Playback.init({});
+    Playback.status();
     const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('not running'));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain('host-not-listed');
@@ -97,7 +97,7 @@ describe('Recap.status()', () => {
 
   it('logs nothing about it without debug', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    Recap.init({ hosts: ['example.com'] });
+    Playback.init({ hosts: ['example.com'] });
     expect(log).not.toHaveBeenCalled();
   });
 });
@@ -105,17 +105,17 @@ describe('Recap.status()', () => {
 describe('hosts', () => {
   it('does nothing on a hostname that is not listed (localhost here)', async () => {
     const { fn } = stubFetch();
-    Recap.init({ supabase, hosts: ['example.com', '*.example.com'] });
+    Playback.init({ supabase, hosts: ['example.com', '*.example.com'] });
     click();
-    Recap.track('signed_up');
-    await Recap.flush();
+    Playback.track('signed_up');
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.isRecording()).toBe(false);
-    expect(Recap.status()).toMatchObject({ running: false, reason: 'host-not-listed' });
+    expect(Playback.isRecording()).toBe(false);
+    expect(Playback.status()).toMatchObject({ running: false, reason: 'host-not-listed' });
   });
 
   it('starts nothing at all there, not even the panel of a local-only setup', async () => {
-    Recap.init({ hosts: ['example.com'] });
+    Playback.init({ hosts: ['example.com'] });
     expect(touch.initTouchTrigger).not.toHaveBeenCalled();
     window.dispatchEvent(altShiftY());
     await tick();
@@ -124,71 +124,71 @@ describe('hosts', () => {
 
   it('runs on a listed hostname', async () => {
     const { events } = stubFetch();
-    Recap.init({ supabase, hosts: ['localhost'] });
-    await Recap.flush();
-    expect(Recap.status().reason).toBe('running');
+    Playback.init({ supabase, hosts: ['localhost'] });
+    await Playback.flush();
+    expect(Playback.status().reason).toBe('running');
     expect(events().map((e) => e.type)).toContain('screen');
   });
 
   it('a later init() that lists the host starts it', () => {
-    Recap.init({ hosts: ['example.com'] });
-    expect(Recap.isRecording()).toBe(false);
-    Recap.init({ hosts: ['example.com', 'localhost'] });
-    expect(Recap.isRecording()).toBe(true);
+    Playback.init({ hosts: ['example.com'] });
+    expect(Playback.isRecording()).toBe(false);
+    Playback.init({ hosts: ['example.com', 'localhost'] });
+    expect(Playback.isRecording()).toBe(true);
   });
 });
 
-describe('?recap= test switches', () => {
-  it('?recap=on runs regardless of hosts, sends even an unsampled session, and logs', async () => {
+describe('?playback= test switches', () => {
+  it('?playback=on runs regardless of hosts, sends even an unsampled session, and logs', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const { events } = stubFetch();
-    at('/?recap=on');
-    Recap.init({ hosts: ['example.com'], remote: { appId: 'site', supabase, sampleRate: 0 } });
-    await Recap.flush();
-    expect(Recap.status().reason).toBe('running');
+    at('/?playback=on');
+    Playback.init({ hosts: ['example.com'], remote: { appId: 'site', supabase, sampleRate: 0 } });
+    await Playback.flush();
+    expect(Playback.status().reason).toBe('running');
     expect(events().map((e) => e.type)).toContain('screen');
-    expect(log.mock.calls.some((c) => String(c[0]).startsWith('[Recap] running'))).toBe(true);
-    expect(sessionStorage.getItem('recap-switch')).toBe('on');
+    expect(log.mock.calls.some((c) => String(c[0]).startsWith('[Playback] running'))).toBe(true);
+    expect(sessionStorage.getItem('playback-switch')).toBe('on');
   });
 
-  it('?recap=record also records this tab, whatever recordings.sampleRate says', () => {
+  it('?playback=record also records this tab, whatever recordings.sampleRate says', () => {
     stubFetch();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const { record } = recorder();
-    at('/?recap=record');
-    Recap.init({ supabase, hosts: ['example.com'], recordings: { record, sampleRate: 0 } });
+    at('/?playback=record');
+    Playback.init({ supabase, hosts: ['example.com'], recordings: { record, sampleRate: 0 } });
     expect(record).toHaveBeenCalledTimes(1);
-    expect(Recap.status()).toMatchObject({ running: true, recording: true });
+    expect(Playback.status()).toMatchObject({ running: true, recording: true });
   });
 
   it('without the switch, sampleRate 0 records nothing', () => {
     stubFetch();
     const { record } = recorder();
-    Recap.init({ supabase, recordings: { record, sampleRate: 0 } });
+    Playback.init({ supabase, recordings: { record, sampleRate: 0 } });
     expect(record).not.toHaveBeenCalled();
-    expect(Recap.status()).toMatchObject({ running: true, recording: false });
+    expect(Playback.status()).toMatchObject({ running: true, recording: false });
   });
 
-  it('?recap=off stops Recap in this tab, also on the next page, until ?recap=auto', async () => {
+  it('?playback=off stops Playback in this tab, also on the next page, until ?playback=auto', async () => {
     const { fn } = stubFetch();
-    at('/?recap=off');
-    Recap.init({ supabase });
+    at('/?playback=off');
+    Playback.init({ supabase });
     click();
-    await Recap.flush();
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status().reason).toBe('switched-off');
+    expect(Playback.status().reason).toBe('switched-off');
 
     // The next page in the same tab, without the switch in the address.
-    Recap.destroy();
+    Playback.destroy();
     at('/next');
-    Recap.init({ supabase });
-    expect(Recap.status().reason).toBe('switched-off');
+    Playback.init({ supabase });
+    expect(Playback.status().reason).toBe('switched-off');
 
-    Recap.destroy();
-    at('/next?recap=auto');
-    Recap.init({ supabase });
-    expect(Recap.status().reason).toBe('running');
-    expect(sessionStorage.getItem('recap-switch')).toBeNull();
+    Playback.destroy();
+    at('/next?playback=auto');
+    Playback.init({ supabase });
+    expect(Playback.status().reason).toBe('running');
+    expect(sessionStorage.getItem('playback-switch')).toBeNull();
   });
 });
 
@@ -196,37 +196,37 @@ describe('excludePaths', () => {
   it('runs nothing on a matching page', async () => {
     const { fn } = stubFetch();
     at('/admin/users');
-    Recap.init({ supabase, excludePaths: ['/admin'] });
+    Playback.init({ supabase, excludePaths: ['/admin'] });
     click();
-    Recap.track('opened');
-    await Recap.flush();
+    Playback.track('opened');
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status()).toMatchObject({ running: false, reason: 'excluded-path' });
+    expect(Playback.status()).toMatchObject({ running: false, reason: 'excluded-path' });
   });
 
   it('accepts RegExps', () => {
     at('/orders/42');
-    Recap.init({ excludePaths: [/^\/orders\/\d+/] });
-    expect(Recap.status().reason).toBe('excluded-path');
+    Playback.init({ excludePaths: [/^\/orders\/\d+/] });
+    expect(Playback.status().reason).toBe('excluded-path');
   });
 
   it('in a single-page app, stops capture on an excluded page and page recording for the rest of the page load', async () => {
     const { events } = stubFetch();
     const { record, stop } = recorder();
-    Recap.init({ supabase, excludePaths: ['/account'], recordings: { record } });
+    Playback.init({ supabase, excludePaths: ['/account'], recordings: { record } });
     expect(record).toHaveBeenCalledTimes(1);
-    await Recap.flush();
+    await Playback.flush();
 
     history.pushState({}, '', '/account');
     click();
-    Recap.track('account_opened');
-    expect(Recap.status()).toMatchObject({ running: false, reason: 'excluded-path' });
+    Playback.track('account_opened');
+    expect(Playback.status()).toMatchObject({ running: false, reason: 'excluded-path' });
     expect(stop).toHaveBeenCalled();
 
     history.pushState({}, '', '/shop');
     click();
-    await Recap.flush();
-    expect(Recap.status()).toEqual({ running: true, recording: false, reason: 'running' });
+    await Playback.flush();
+    expect(Playback.status()).toEqual({ running: true, recording: false, reason: 'running' });
     const sent = events();
     expect(sent.map((e) => e.screen)).not.toContain('/account');
     expect(sent.filter((e) => e.type === 'custom')).toHaveLength(0);
@@ -238,10 +238,10 @@ describe('excludePaths', () => {
     const { events } = stubFetch();
     const { record } = recorder();
     at('/account');
-    Recap.init({ supabase, excludePaths: ['/account'], recordings: { record } });
+    Playback.init({ supabase, excludePaths: ['/account'], recordings: { record } });
     history.pushState({}, '', '/');
-    await Recap.flush();
-    expect(Recap.status().reason).toBe('running');
+    await Playback.flush();
+    expect(Playback.status().reason).toBe('running');
     expect(events().map((e) => e.type)).toEqual(['screen']);
     expect(record).not.toHaveBeenCalled();
   });
@@ -255,13 +255,13 @@ describe('recordings.excludePaths: pages counted but not recorded', () => {
     const { events, bodies } = stubFetch();
     const { record } = recorder();
     at('/player/42');
-    Recap.init({ supabase, recordings: { record, excludePaths: ['/player'] } });
+    Playback.init({ supabase, recordings: { record, excludePaths: ['/player'] } });
     click();
-    Recap.track('workout_started');
-    await Recap.flush();
-    await Recap.flush();
+    Playback.track('workout_started');
+    await Playback.flush();
+    await Playback.flush();
     expect(record).not.toHaveBeenCalled();
-    expect(Recap.status()).toEqual({ running: true, recording: false, reason: 'running' });
+    expect(Playback.status()).toEqual({ running: true, recording: false, reason: 'running' });
     expect(events().map((e) => e.type)).toEqual(['screen', 'tap', 'custom']);
     expect(domEvents(bodies)).toHaveLength(0);
   });
@@ -269,23 +269,23 @@ describe('recordings.excludePaths: pages counted but not recorded', () => {
   it('in a single-page app, pauses on a listed page and starts again from a fresh snapshot when it leaves', async () => {
     const { events, bodies } = stubFetch();
     const { record, stop } = recorder();
-    Recap.init({ supabase, recordings: { record, excludePaths: [/^\/player\b/] } });
+    Playback.init({ supabase, recordings: { record, excludePaths: [/^\/player\b/] } });
     expect(record).toHaveBeenCalledTimes(1);
-    expect(Recap.status().recording).toBe(true);
+    expect(Playback.status().recording).toBe(true);
 
     history.pushState({}, '', '/player');
     click();
     expect(stop).toHaveBeenCalledTimes(1);
-    expect(Recap.status()).toEqual({ running: true, recording: false, reason: 'running' });
+    expect(Playback.status()).toEqual({ running: true, recording: false, reason: 'running' });
 
     history.pushState({}, '', '/player/2'); // still a listed page: nothing restarts
     expect(record).toHaveBeenCalledTimes(1);
 
     history.pushState({}, '', '/dashboard');
     expect(record).toHaveBeenCalledTimes(2);
-    expect(Recap.status().recording).toBe(true);
-    await Recap.flush();
-    await Recap.flush();
+    expect(Playback.status().recording).toBe(true);
+    await Playback.flush();
+    await Playback.flush();
 
     // Both visits to the page and the tap there are counted; the recording has two full snapshots.
     expect(events().filter((e) => e.type === 'tap').map((e) => e.screen)).toEqual(['/player']);
@@ -301,25 +301,25 @@ describe('recordings.excludePaths: pages counted but not recorded', () => {
       opts.emit({ type: 2, timestamp: Date.now(), data: { node: {} } });
       return () => undefined;
     });
-    Recap.init({ supabase, recordings: { record, excludePaths: ['/player'] } });
+    Playback.init({ supabase, recordings: { record, excludePaths: ['/player'] } });
     history.pushState({}, '', '/player');
     firstEmit!({ type: 3, timestamp: Date.now(), data: { source: 0, late: 'while paused' } });
     history.pushState({}, '', '/');
     firstEmit!({ type: 3, timestamp: Date.now(), data: { source: 0, late: 'after restart' } });
-    await Recap.flush();
-    await Recap.flush();
+    await Playback.flush();
+    await Playback.flush();
     expect(domEvents(bodies).map((e) => e.type)).toEqual([2, 2]);
   });
 
   it('never starts again after the top-level excludePaths stopped recording for the page load', () => {
     stubFetch();
     const { record } = recorder();
-    Recap.init({ supabase, excludePaths: ['/account'], recordings: { record, excludePaths: ['/player'] } });
+    Playback.init({ supabase, excludePaths: ['/account'], recordings: { record, excludePaths: ['/player'] } });
     history.pushState({}, '', '/player');
     history.pushState({}, '', '/account');
     history.pushState({}, '', '/');
     expect(record).toHaveBeenCalledTimes(1);
-    expect(Recap.status().recording).toBe(false);
+    expect(Playback.status().recording).toBe(false);
   });
 });
 
@@ -328,9 +328,9 @@ describe('page addresses in recordings', () => {
     const { bodies } = stubFetch();
     const { record } = recorder(); // its Meta event carries location.href
     at('/coach-rider.html?rider=abc#x');
-    Recap.init({ supabase, recordings: { record }, ...extra });
-    await Recap.flush();
-    await Recap.flush();
+    Playback.init({ supabase, recordings: { record }, ...extra });
+    await Playback.flush();
+    await Playback.flush();
     const dom = bodies.filter((b) => b.url.endsWith('recap_dom')).flatMap((b) => (b.payload as unknown as { events: RrwebEvent[] }).events);
     return (dom.find((e) => e.type === 4)?.['data'] as { href?: string } | undefined)?.href;
   }
@@ -350,39 +350,39 @@ describe('Global Privacy Control', () => {
   it('is respected by default once sending: nothing is captured', async () => {
     gpc();
     const { fn } = stubFetch();
-    Recap.init({ supabase });
+    Playback.init({ supabase });
     click();
-    await Recap.flush();
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status()).toMatchObject({ running: false, reason: 'gpc' });
+    expect(Playback.status()).toMatchObject({ running: false, reason: 'gpc' });
   });
 
   it('respectGPC: false opts out of that', async () => {
     gpc();
     const { events } = stubFetch();
-    Recap.init({ supabase, respectGPC: false });
-    await Recap.flush();
+    Playback.init({ supabase, respectGPC: false });
+    await Playback.flush();
     expect(events().map((e) => e.type)).toContain('screen');
   });
 
   it('does not stop a local-only setup, where nothing leaves the browser', () => {
     gpc();
-    Recap.init({});
-    expect(Recap.status().reason).toBe('running');
-    Recap.destroy();
-    Recap.init({ respectGPC: true });
-    expect(Recap.status().reason).toBe('gpc');
+    Playback.init({});
+    expect(Playback.status().reason).toBe('running');
+    Playback.destroy();
+    Playback.init({ respectGPC: true });
+    expect(Playback.status().reason).toBe('gpc');
   });
 
   it('applies from connect() on', async () => {
     gpc();
     const { fn } = stubFetch();
-    Recap.init({});
-    Recap.connect({ appId: 'site', supabase });
+    Playback.init({});
+    Playback.connect({ appId: 'site', supabase });
     click();
-    await Recap.flush();
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status().reason).toBe('gpc');
+    expect(Playback.status().reason).toBe('gpc');
   });
 });
 
@@ -390,12 +390,12 @@ describe('secret keys', () => {
   it('refuses a service_role key with a console error and sends nothing', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { fn } = stubFetch();
-    Recap.init({ supabase: { url: supabase.url, anonKey: jwtKey('service_role') } });
+    Playback.init({ supabase: { url: supabase.url, anonKey: jwtKey('service_role') } });
     click();
-    Recap.track('x');
-    await Recap.flush();
+    Playback.track('x');
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status()).toMatchObject({ running: false, reason: 'secret-key' });
+    expect(Playback.status()).toMatchObject({ running: false, reason: 'secret-key' });
     expect(error).toHaveBeenCalledTimes(1);
     expect(String(error.mock.calls[0]![0])).toContain('service_role');
   });
@@ -403,19 +403,19 @@ describe('secret keys', () => {
   it('refuses an sb_secret_ key, also through connect()', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { fn } = stubFetch();
-    Recap.init({});
-    Recap.connect({ appId: 'site', supabase: { url: supabase.url, anonKey: 'sb_secret_abc' } });
+    Playback.init({});
+    Playback.connect({ appId: 'site', supabase: { url: supabase.url, anonKey: 'sb_secret_abc' } });
     click();
-    await Recap.flush();
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status().reason).toBe('secret-key');
+    expect(Playback.status().reason).toBe('secret-key');
     expect(String(error.mock.calls[0]![0])).toContain('sb_secret_');
   });
 
   it('lets the anon key through', async () => {
     const { events } = stubFetch();
-    Recap.init({ supabase: { url: supabase.url, anonKey: jwtKey('anon') } });
-    await Recap.flush();
+    Playback.init({ supabase: { url: supabase.url, anonKey: jwtKey('anon') } });
+    await Playback.flush();
     expect(events().length).toBeGreaterThan(0);
   });
 });
@@ -426,32 +426,32 @@ describe('iframes', () => {
   it('nothing runs in a frame once sending', async () => {
     framed();
     const { fn } = stubFetch();
-    Recap.init({ supabase });
+    Playback.init({ supabase });
     click();
-    await Recap.flush();
+    await Playback.flush();
     expect(fn).not.toHaveBeenCalled();
-    expect(Recap.status().reason).toBe('in-frame');
+    expect(Playback.status().reason).toBe('in-frame');
   });
 
   it('allowInFrames: true runs there', async () => {
     framed();
     const { events } = stubFetch();
-    Recap.init({ supabase, allowInFrames: true });
-    await Recap.flush();
+    Playback.init({ supabase, allowInFrames: true });
+    await Playback.flush();
     expect(events().map((e) => e.type)).toContain('screen');
   });
 
   it('a local-only setup still runs in frames (prototypes inside artefacts)', () => {
     framed();
-    Recap.init({});
-    expect(Recap.status().reason).toBe('running');
+    Playback.init({});
+    expect(Playback.status().reason).toBe('running');
   });
 });
 
 describe('the panel once sending to a dashboard', () => {
   it('is off by default: no panel, shortcut or touch-hold', async () => {
     stubFetch();
-    Recap.init({ supabase, showPanel: true });
+    Playback.init({ supabase, showPanel: true });
     expect(touch.initTouchTrigger).not.toHaveBeenCalled();
     window.dispatchEvent(altShiftY());
     await tick();
@@ -460,7 +460,7 @@ describe('the panel once sending to a dashboard', () => {
 
   it('panel: true turns it on', async () => {
     stubFetch();
-    Recap.init({ supabase, panel: true });
+    Playback.init({ supabase, panel: true });
     expect(touch.initTouchTrigger).toHaveBeenCalledTimes(1);
     window.dispatchEvent(altShiftY());
     await vi.waitFor(() => expect(panel.openPanel).toHaveBeenCalledTimes(1));
@@ -470,9 +470,9 @@ describe('the panel once sending to a dashboard', () => {
     stubFetch();
     const stopTouch = vi.fn();
     touch.initTouchTrigger.mockImplementation(() => stopTouch);
-    Recap.init({});
+    Playback.init({});
     expect(touch.initTouchTrigger).toHaveBeenCalledTimes(1);
-    Recap.connect({ appId: 'site', supabase });
+    Playback.connect({ appId: 'site', supabase });
     expect(stopTouch).toHaveBeenCalled();
     window.dispatchEvent(altShiftY());
     await tick();
@@ -483,11 +483,11 @@ describe('the panel once sending to a dashboard', () => {
   it("uses 'attributes' tap labels, as before", async () => {
     const { events } = stubFetch();
     document.body.innerHTML = '<button id="b" aria-label="Checkout">Jo Bloggs basket</button>';
-    Recap.init({ supabase });
+    Playback.init({ supabase });
     click();
-    await Recap.flush();
+    await Playback.flush();
     await tick();
-    await Recap.flush();
+    await Playback.flush();
     expect(events().find((e) => e.type === 'tap')?.data['label']).toBe('Checkout');
   });
 });

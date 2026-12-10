@@ -3,10 +3,10 @@
 import { BRAND } from './brand';
 
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
-export const RECAP_WEB = {
-  version: '1.4.0',
-  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.4.0/dist/recap.min.js',
-  integrity: 'sha384-7+2gNLkAtIvYYIZpdOVF5025rQ7+S7S/USsDlLVIXUmkqrtzkOao5K8ZI65B0U4h',
+export const PLAYBACK_WEB = {
+  version: '2.0.0',
+  src: 'https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.0/dist/playback.min.js',
+  integrity: 'sha384-ie/RojtE2DMjs5WiRn43gXwEp5fX21J9Z1+v9XsnQzu5QSGqCCEGl9k5UsNT/I7/',
 };
 
 export const PLACEHOLDER_URL = 'https://YOUR-PROJECT.supabase.co';
@@ -78,8 +78,8 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 export function scriptTag(o: WebInstall, url: string, key: string): string {
   const lines = [
     `<script defer data-${BRAND.slug}`,
-    `  src="${RECAP_WEB.src}"`,
-    `  integrity="${RECAP_WEB.integrity}" crossorigin="anonymous"`,
+    `  src="${PLAYBACK_WEB.src}"`,
+    `  integrity="${PLAYBACK_WEB.integrity}" crossorigin="anonymous"`,
     `  data-app-id="${attr(cleanAppId(o.appId) || 'my-site')}"`,
     `  data-supabase-url="${attr(url)}"`,
     `  data-supabase-key="${attr(key)}"`,
@@ -92,7 +92,7 @@ export function scriptTag(o: WebInstall, url: string, key: string): string {
   if (o.record && o.canvas) lines.push(`  data-record-canvas="true"`);
   const unrecorded = o.record ? skipValue(o.noRecord ?? '') : '';
   if (unrecorded) lines.push(`  data-record-exclude-paths="${attr(unrecorded)}"`);
-  // On Shopify the store's own cookie banner decides, so Recap follows it instead of waiting for optIn().
+  // On Shopify the store's own cookie banner decides, so Playback follows it instead of waiting for optIn().
   if (o.shopify) lines.push(`  data-shopify-consent="true"`);
   else if (o.consent) lines.push(`  data-require-consent="true"`);
   return `${lines.join('\n')}></script>`;
@@ -118,29 +118,29 @@ export function keyProblem(key: string): string | null {
   return null;
 }
 
-/** A prompt for a coding agent (Claude Code, Cursor, Codex) that installs Recap in the open project. */
+/** A prompt for a coding agent (Claude Code, Cursor, Codex) that installs Playback in the open project. */
 export function agentPrompt(kind: 'web' | 'app', appId: string, url: string, key: string, site = ''): string {
   const id = cleanAppId(appId) || (kind === 'web' ? 'my-site' : 'my-app');
   const common = [
-    `Recap Supabase URL: ${url}`,
-    `Recap publishable key (public, safe to ship): ${key}`,
+    `Playback Supabase URL: ${url}`,
+    `Playback publishable key (public, safe to ship): ${key}`,
     `App id: ${id}`,
   ];
   if (kind === 'app') {
     return [
-      'Add Recap session analytics to this React Native / Expo app.',
-      'Follow https://github.com/Scylark/recap/blob/main/AGENTS.md step by step, skipping Step 1 (the database is ready) and Step 6 (the dashboard is already deployed).',
+      'Add Playback session analytics to this React Native / Expo app.',
+      'Follow https://github.com/Scylark/playback/blob/main/AGENTS.md step by step, skipping Step 1 (the database is ready) and Step 6 (the dashboard is already deployed).',
       ...common,
       'Ask me the questions the guide marks "Ask" (consent, private screens, recordings) before turning anything on in production.',
     ].join('\n');
   }
   const hosts = hostsValue(site, false);
   return [
-    'Add Recap session analytics to this website.',
-    'Follow the "Websites and web apps" section of https://github.com/Scylark/recap/blob/main/AGENTS.md. Use the script tag (or the recap-ux package if this project has a bundler), and don\'t write a wrapper around it.',
+    'Add Playback session analytics to this website.',
+    'Follow the "Websites and web apps" section of https://github.com/Scylark/playback/blob/main/AGENTS.md. Use the script tag (or the playback-ux package if this project has a bundler), and don\'t write a wrapper around it.',
     ...common,
     ...(hosts ? [`Production hostnames: ${hosts}`] : ['Ask me for the production hostnames.']),
-    'Ask me which pages or parts of pages show personal details, mark them with data-recap-private, and wire Recap.optOut() to a settings switch.',
+    'Ask me which pages or parts of pages show personal details, mark them with data-playback-private, and wire Playback.optOut() to a settings switch.',
     "Ask me which pages stay open a long time and change every second (a video or workout player, a game, a live dashboard), and list them in data-record-exclude-paths so they're counted but not recorded.",
   ].join('\n');
 }

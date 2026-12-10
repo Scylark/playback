@@ -105,7 +105,7 @@ describe('RemoteSink', () => {
     // Every text field is masked, hidden fields too (rrweb's maskAllInputs leaves those out).
     expect(record.mock.calls[0]![0]).toMatchObject({ maskInputOptions: { text: true, password: true, hidden: true } });
     expect(record.mock.calls[0]![0]).not.toHaveProperty('maskAllInputs');
-    expect(String((record.mock.calls[0]![0] as { blockSelector: string }).blockSelector)).toContain('.recap-private');
+    expect(String((record.mock.calls[0]![0] as { blockSelector: string }).blockSelector)).toContain('.playback-private');
     emit!({ type: 2, timestamp: Date.now(), data: { node: {} } }); // full snapshot, before the session is uploaded
     expect(calls).toHaveLength(0);
     sink.handle(nav('/'));
@@ -368,11 +368,11 @@ describe('RemoteSink recordings text masking', () => {
     return (record.mock.calls[0] as unknown as [Record<string, unknown>])[0];
   }
 
-  // The mask marker: data-recap-mask and recap-mask (and under earlier names), the older ut-mask; and
+  // The mask marker: data-playback-mask and playback-mask (and under earlier names), the older ut-mask; and
   // editable regions.
   const MASK = `${MASK_SELECTOR}, [contenteditable]:not([contenteditable="false"]), [role="textbox"]`;
   it('the mask marker selector has the marker and the older ut-mask', () => {
-    expect(MASK_SELECTOR.startsWith('[data-recap-mask], .recap-mask')).toBe(true);
+    expect(MASK_SELECTOR.startsWith('[data-playback-mask], .playback-mask')).toBe(true);
     expect(MASK_SELECTOR).toContain('.ut-mask');
   });
   const FIELDS = { maskInputOptions: { text: true, email: true, hidden: true } };
@@ -389,7 +389,7 @@ describe('RemoteSink recordings text masking', () => {
   });
 
   it('keeps blocking private parts as well as masking text', () => {
-    expect(String(optionsFor(true)['blockSelector'])).toContain('.recap-private');
+    expect(String(optionsFor(true)['blockSelector'])).toContain('.playback-private');
   });
 });
 
@@ -407,7 +407,7 @@ describe('RemoteSink.discard', () => {
     sink.start();
     sink.handle(nav('/'));
     await sink.flush();
-    expect(localStorage.getItem('recap-remote-anon')).not.toBeNull();
+    expect(localStorage.getItem('playback-remote-anon')).not.toBeNull();
     const before = calls.length;
     sink.track('waiting');
     emit!({ type: 3, timestamp: Date.now() });
@@ -416,7 +416,7 @@ describe('RemoteSink.discard', () => {
     expect(calls.length).toBe(before);
     expect(sink.pending()).toHaveLength(0);
     expect(stop).toHaveBeenCalled();
-    expect(localStorage.getItem('recap-remote-anon')).toBeNull();
+    expect(localStorage.getItem('playback-remote-anon')).toBeNull();
   });
 });
 

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RECAP_WEB, agentPrompt, cleanAppId, hostsValue, keyProblem, scriptTag, siteHosts, skipValue } from '../src/lib/install';
+import { PLAYBACK_WEB, agentPrompt, cleanAppId, hostsValue, keyProblem, scriptTag, siteHosts, skipValue } from '../src/lib/install';
 
 const base = { appId: 'My Shop!', site: 'https://www.example.com/shop', subdomains: false, skip: 'account, /admin', record: true, canvas: false, consent: false };
 
@@ -9,18 +9,18 @@ describe('install page helpers', () => {
   it('hands out the same script and hash as the README', () => {
     // Run from dashboard/ (npm test) or from the repo root (the root vitest picks these up too).
     const path = [join(process.cwd(), '..', 'README.md'), join(process.cwd(), 'README.md')].find(
-      (p) => existsSync(p) && readFileSync(p, 'utf8').includes('recap.min.js'),
+      (p) => existsSync(p) && readFileSync(p, 'utf8').includes('playback.min.js'),
     );
     expect(path).toBeDefined();
     const readme = readFileSync(path!, 'utf8');
-    expect(readme).toContain(`src="${RECAP_WEB.src}"`);
-    expect(readme).toContain(`integrity="${RECAP_WEB.integrity}"`);
-    expect(RECAP_WEB.src).toContain(`@v${RECAP_WEB.version}/`);
+    expect(readme).toContain(`src="${PLAYBACK_WEB.src}"`);
+    expect(readme).toContain(`integrity="${PLAYBACK_WEB.integrity}"`);
+    expect(PLAYBACK_WEB.src).toContain(`@v${PLAYBACK_WEB.version}/`);
     // Every copy of the script tag, and every "install it from GitHub" line, names this release.
     const agents = readFileSync(join(path!, '..', 'AGENTS.md'), 'utf8');
     for (const doc of [readme, agents]) {
-      for (const [, v] of doc.matchAll(/Scylark\/recap[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(RECAP_WEB.version);
-      expect(doc).toContain(`npm install github:Scylark/recap#v${RECAP_WEB.version}`);
+      for (const [, v] of doc.matchAll(/Scylark\/playback[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(PLAYBACK_WEB.version);
+      expect(doc).toContain(`npm install github:Scylark/playback#v${PLAYBACK_WEB.version}`);
     }
   });
 
@@ -43,7 +43,7 @@ describe('install page helpers', () => {
     expect(tag).toContain('data-recordings="true"');
     expect(tag).not.toContain('data-record-canvas');
     expect(tag).not.toContain('data-require-consent');
-    expect(tag.startsWith('<script defer data-recap')).toBe(true);
+    expect(tag.startsWith('<script defer data-playback')).toBe(true);
     expect(tag.endsWith('></script>')).toBe(true);
     const all = scriptTag({ ...base, canvas: true, consent: true, record: true }, 'u', 'k');
     expect(all).toContain('data-record-canvas="true"');

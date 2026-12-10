@@ -31,10 +31,10 @@ describe('scroll capture', () => {
     const handler = vi.fn();
     const cleanup = initScrollCapture(handler);
     await nextTick();
-    const sentinelsBefore = document.querySelectorAll('[data-recap-sentinel]').length;
+    const sentinelsBefore = document.querySelectorAll('[data-playback-sentinel]').length;
     expect(sentinelsBefore).toBe(4);
     cleanup();
-    const sentinelsAfter = document.querySelectorAll('[data-recap-sentinel]').length;
+    const sentinelsAfter = document.querySelectorAll('[data-playback-sentinel]').length;
     expect(sentinelsAfter).toBe(0);
   });
 
@@ -46,9 +46,9 @@ describe('scroll capture', () => {
     const handler = vi.fn();
     const cleanup = initScrollCapture(handler);
     await nextTick();
-    const sentinels = document.querySelectorAll('[data-recap-sentinel]');
+    const sentinels = document.querySelectorAll('[data-playback-sentinel]');
     const pcts = Array.from(sentinels).map((s) =>
-      Number(s.getAttribute('data-recap-sentinel'))
+      Number(s.getAttribute('data-playback-sentinel'))
     );
     expect(pcts).toEqual(expect.arrayContaining([25, 50, 75, 100]));
     cleanup();
@@ -60,7 +60,7 @@ describe('scroll capture', () => {
     // Simulate an SPA that renders its content after init has run.
     Object.defineProperty(document.body, 'scrollHeight', { configurable: true, value: 3000 });
     await nextTick();
-    const half = document.querySelector('[data-recap-sentinel="50"]') as HTMLElement;
+    const half = document.querySelector('[data-playback-sentinel="50"]') as HTMLElement;
     expect(half.style.top).toBe('1500px');
     cleanup();
     delete (document.body as unknown as Record<string, unknown>)['scrollHeight'];
@@ -71,7 +71,7 @@ describe('scroll capture', () => {
     const cleanup = initScrollCapture(handler);
     cleanup();
     await nextTick();
-    expect(document.querySelectorAll('[data-recap-sentinel]').length).toBe(0);
+    expect(document.querySelectorAll('[data-playback-sentinel]').length).toBe(0);
   });
 
   it('suppresses capture while paused, and resumes after resumeScrollCapture', async () => {
@@ -121,7 +121,7 @@ describe('scroll capture', () => {
     state.mockReturnValue('interactive');
     document.dispatchEvent(new Event('DOMContentLoaded'));
     await nextTick();
-    expect(document.querySelectorAll('[data-recap-sentinel]').length).toBe(4);
+    expect(document.querySelectorAll('[data-playback-sentinel]').length).toBe(4);
     expect(errors).not.toHaveBeenCalled();
     cleanup();
     state.mockRestore();

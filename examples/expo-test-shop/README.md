@@ -1,8 +1,8 @@
 # Expo test shop
 
-A five-screen Expo shop (Home, Product, Basket, Checkout, Confirmation) with the Recap SDK wired in the way
-AGENTS.md describes: React Navigation screen tracking, labelled buttons with `recapPress`, scroll depth with
-`useRecapScroll`, custom events, screen pictures, screen recordings (checkout wrapped in `<RecapPrivate>`) and AsyncStorage for the offline queue.
+A five-screen Expo shop (Home, Product, Basket, Checkout, Confirmation) with the Playback SDK wired in the way
+AGENTS.md describes: React Navigation screen tracking, labelled buttons with `playbackPress`, scroll depth with
+`usePlaybackScroll`, custom events, screen pictures, screen recordings (checkout wrapped in `<PlaybackPrivate>`) and AsyncStorage for the offline queue.
 
 It has the things real apps have, so the dashboard has something to show: category chips, a sort dropdown,
 a size dropdown that blocks "Add to basket" until you choose, colour chips, quantity steppers, a reviews
@@ -38,5 +38,5 @@ psql -d recap_e2e -c "select type, screen, data from recap_events order by sessi
 
 ## Run it against your own Supabase project
 
-Set `EXPO_PUBLIC_RECAP_SUPABASE_URL` and `EXPO_PUBLIC_RECAP_SUPABASE_ANON_KEY`, then `npx expo start` and
+Set `EXPO_PUBLIC_PLAYBACK_SUPABASE_URL` and `EXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY`, then `npx expo start` and
 open it on a phone with Expo Go, or press `w` for the browser.

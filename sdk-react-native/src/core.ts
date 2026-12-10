@@ -1,4 +1,4 @@
-// Recap core: session handling, consent, sampling, the offline queue and uploads.
+// Playback core: session handling, consent, sampling, the offline queue and uploads.
 // Pure TypeScript with no React Native imports, so it runs (and is tested) anywhere.
 
 import { endpointTransport, secretKeyKind, secretKeyMessage, supabaseTransport } from './transports';
@@ -7,9 +7,9 @@ import type {
   DeviceInfo,
   FramesPayload,
   IngestBatch,
-  RecapConfig,
-  RecapEvent,
-  RecapEventType,
+  PlaybackConfig,
+  PlaybackEvent,
+  PlaybackEventType,
   RecordingOptions,
   ScreenCapture,
   SessionInfo,
@@ -18,20 +18,20 @@ import type {
   Transport,
 } from './types';
 
-export const SDK_VERSION = '0.3.1';
+export const SDK_VERSION = '0.4.0';
 
-/** The console prefix, e.g. "[Recap]". */
+/** The console prefix, e.g. "[Playback]". */
 const LOG = `[${BRAND.name}]`;
 
 /** Every lower-case name, current first (src/brand.ts). Storage is read under each. */
 const SLUGS: readonly string[] = [BRAND.slug, ...LEGACY.slugs.filter((s) => s !== BRAND.slug)];
 
-/** A storage key under every name, current first: keysFor('consent') is ["recap:consent", …]. */
+/** A storage key under every name, current first: keysFor('consent') is ["playback:consent", …]. */
 function keysFor(suffix: string): string[] {
   return SLUGS.map((s) => `${s}:${suffix}`);
 }
 
-// Storage keys, as suffixes of the name: 'queue' is recap:queue.
+// Storage keys, as suffixes of the name: 'queue' is playback:queue.
 const KEY_QUEUE = 'queue';
 const KEY_CONSENT = 'consent';
 const KEY_INSTALL = 'install';
@@ -47,7 +47,7 @@ const SCREEN_SETTLE_MS = 450;
 
 type ConsentState = 'granted' | 'denied' | 'unknown';
 
-interface QueuedEvent extends RecapEvent {
+interface QueuedEvent extends PlaybackEvent {
   sessionId: string;
 }
 
@@ -102,8 +102,8 @@ export function uuid(random: () => number = Math.random, onWeak?: () => void): s
   });
 }
 
-export class RecapCore {
-  private config: RecapConfig | null = null;
+export class PlaybackCore {
+  private config: PlaybackConfig | null = null;
   private transport: Transport | null = null;
   private storage: StorageAdapter | null = null;
   private device: DeviceInfo = DEFAULT_DEVICE;
@@ -179,7 +179,7 @@ export class RecapCore {
 
   // ---------------------------------------------------------------- setup
 
-  async init(config: RecapConfig, device: Partial<DeviceInfo> = {}): Promise<void> {
+  async init(config: PlaybackConfig, device: Partial<DeviceInfo> = {}): Promise<void> {
     if (!config.appId) throw new Error(`${BRAND.name}: appId is required`);
     this.config = config;
     this.storage = config.storage ?? null;
@@ -346,7 +346,7 @@ export class RecapCore {
     this.maybeScreenshot(name);
   }
 
-  /** Used by RecapProvider to plug in react-native-view-shot. */
+  /** Used by PlaybackProvider to plug in react-native-view-shot. */
   setScreenCapture(capture: ScreenCapture | null): void {
     this.capture = capture;
     if (capture && this.currentScreen) this.maybeScreenshot(this.currentScreen);
@@ -370,7 +370,7 @@ export class RecapCore {
 
   /**
    * Pause recording frames while something private is on screen. Returns a function that ends
-   * the pause. <RecapPrivate> does this for you.
+   * the pause. <PlaybackPrivate> does this for you.
    */
   holdPrivacy(): () => void {
     this.privacyHolds++;
@@ -382,7 +382,7 @@ export class RecapCore {
     };
   }
 
-  /** RecapProvider calls this as the keyboard opens and closes; recording pauses while typing. */
+  /** PlaybackProvider calls this as the keyboard opens and closes; recording pauses while typing. */
   setKeyboardOpen(open: boolean): void {
     this.keyboardOpen = open;
   }
@@ -594,7 +594,7 @@ export class RecapCore {
   }
 
   /**
-   * Name the thing the user just pressed. Call it from onPress, or use recapPress().
+   * Name the thing the user just pressed. Call it from onPress, or use playbackPress().
    * It labels the tap recorded just before or just after it.
    */
   labelTap(label: string): void {
@@ -704,7 +704,7 @@ export class RecapCore {
   }
 
   /** Events waiting to be uploaded. Useful for tests and an in-app debug view. */
-  pending(): readonly RecapEvent[] {
+  pending(): readonly PlaybackEvent[] {
     return this.queue;
   }
 
@@ -752,7 +752,7 @@ export class RecapCore {
     });
   }
 
-  private record(type: RecapEventType, data: Record<string, unknown>): void {
+  private record(type: PlaybackEventType, data: Record<string, unknown>): void {
     if (!this.session || this.blocked) return;
     const t = this.now();
     const event: QueuedEvent = {

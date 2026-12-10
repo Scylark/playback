@@ -24,7 +24,7 @@ labels: bug
 
 ## Environment
 
-- Recap version: <!-- e.g. 1.0.0 — check npm or the script tag -->
+- Playback version: <!-- e.g. 1.0.0 — check npm or the script tag -->
 - Browser + version: <!-- e.g. Chrome 124, Safari 17 -->
 - Integration: <!-- Script tag / ES module / React -->
 - Prototype framework: <!-- e.g. plain HTML, Next.js, Framer — or n/a -->

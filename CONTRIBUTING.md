@@ -1,12 +1,12 @@
-# Contributing to Recap
+# Contributing to Playback
 
-Thank you for your interest in contributing. Recap is a small, focused library — contributions that keep it small and focused are most welcome.
+Thank you for your interest in contributing. Playback is a small, focused library — contributions that keep it small and focused are most welcome.
 
 ## Local setup
 
 ```bash
-git clone https://github.com/Scylark/recap.git
-cd recap
+git clone https://github.com/Scylark/playback.git
+cd playback
 npm install
 npm run dev     # Starts the dev server with the example page at localhost:5173
 ```
@@ -59,4 +59,4 @@ Breaking changes: add `!` after the type (`feat!:`) and include a `BREAKING CHAN
 
 ## Questions
 
-Open an [issue](https://github.com/Scylark/recap/issues) for questions and ideas as well as bugs and feature requests.
+Open an [issue](https://github.com/Scylark/playback/issues) for questions and ideas as well as bugs and feature requests.

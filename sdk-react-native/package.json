@@ -1,7 +1,7 @@
 {
-  "name": "@recap-ux/react-native",
-  "version": "0.3.1",
-  "description": "Recap for React Native and Expo apps. Self-hosted, privacy-first session analytics: taps, screens, scroll depth and AI-ready session summaries, stored in your own database.",
+  "name": "@playback-ux/react-native",
+  "version": "0.4.0",
+  "description": "Playback for React Native and Expo apps. Self-hosted, privacy-first session analytics: taps, screens, scroll depth and AI-ready session summaries, stored in your own database.",
   "license": "MIT",
   "author": "James Vickers (https://manual-focus.co.uk)",
   "main": "src/index.ts",
@@ -29,7 +29,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Scylark/recap.git",
+    "url": "git+https://github.com/Scylark/playback.git",
     "directory": "sdk-react-native"
   },
   "peerDependencies": {
@@ -43,8 +43,8 @@
     "typescript": "~5.9.0",
     "vitest": "^4.1.12"
   },
-  "homepage": "https://github.com/Scylark/recap/tree/main/sdk-react-native#readme",
+  "homepage": "https://github.com/Scylark/playback/tree/main/sdk-react-native#readme",
   "bugs": {
-    "url": "https://github.com/Scylark/recap/issues"
+    "url": "https://github.com/Scylark/playback/issues"
   }
 }

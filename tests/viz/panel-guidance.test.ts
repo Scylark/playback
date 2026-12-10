@@ -84,7 +84,7 @@ describe('participant guidance in panel', () => {
   it('renders session tooltip content beside the session label', async () => {
     await openPanel();
 
-    const labelWithHelp = document.querySelector('#recap-panel-session-help-wrap');
+    const labelWithHelp = document.querySelector('#playback-panel-session-help-wrap');
     expect(labelWithHelp?.textContent).toContain('Session');
     expect(
       labelWithHelp?.textContent
@@ -93,28 +93,28 @@ describe('participant guidance in panel', () => {
 
   it('tracks tooltip hover and open-tab clicks', async () => {
     const events: Array<{ action: string }> = [];
-    window.addEventListener('recap:participant-guidance', (event) => {
+    window.addEventListener('playback:participant-guidance', (event) => {
       const custom = event as CustomEvent<{ action: string }>;
       events.push(custom.detail);
     });
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => window);
 
     await openPanel();
-    (document.querySelector('#recap-panel-session-help-wrap') as HTMLDivElement).dispatchEvent(
+    (document.querySelector('#playback-panel-session-help-wrap') as HTMLDivElement).dispatchEvent(
       new MouseEvent('mouseenter', { bubbles: true })
     );
-    (document.querySelector('.recap-panel-btn-open-participant') as HTMLButtonElement).click();
+    (document.querySelector('.playback-panel-btn-open-participant') as HTMLButtonElement).click();
 
     expect(openSpy).toHaveBeenCalledWith(location.href, '_blank', 'noopener,noreferrer');
     expect(events.some((e) => e.action === 'tooltip_opened')).toBe(true);
     expect(events.some((e) => e.action === 'open_tab_clicked')).toBe(true);
   });
 
-  it('opens Recap UX docs from the session row button', async () => {
+  it('opens Playback docs from the session row button', async () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => window);
 
     await openPanel();
-    (document.querySelector('#recap-panel-btn-docs-link') as HTMLButtonElement).click();
+    (document.querySelector('#playback-panel-btn-docs-link') as HTMLButtonElement).click();
 
     expect(openSpy).toHaveBeenCalledWith(BRAND.homeUrl, '_blank', 'noopener,noreferrer');
   });

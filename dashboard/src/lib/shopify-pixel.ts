@@ -1,7 +1,7 @@
-// The Recap checkout pixel for Shopify: the code a store owner pastes into Settings → Customer
+// The Playback checkout pixel for Shopify: the code a store owner pastes into Settings → Customer
 // events → Add custom pixel. Shopify doesn't let any outside script run on its checkout pages, but
 // custom pixels run there in a sandboxed frame and receive its checkout events. This one sends the
-// checkout steps and the order to the same Recap tables as the storefront script.
+// checkout steps and the order to the same Playback tables as the storefront script.
 //
 // Inside Shopify's sandbox the pixel has `analytics`, `browser` and `init` (and `api`):
 // https://shopify.dev/docs/api/web-pixels-api. `browser.sessionStorage` and `browser.localStorage`
@@ -24,7 +24,7 @@ export interface PixelSettings {
   url: string;
   key: string;
   /**
-   * The storefront script's storage names, current first (recap for recap-session-id). Defaults to
+   * The storefront script's storage names, current first (playback for playback-session-id). Defaults to
    * the product's current and earlier names, so the pixel follows a storefront script from before or
    * after a rename, and an opt-out saved under any of them stops it.
    */
@@ -34,9 +34,9 @@ export interface PixelSettings {
 /** The pixel's code, with this dashboard's database address, key and app name filled in. */
 export function shopifyPixel({ appId, url, key, names = SLUGS }: PixelSettings): string {
   const settings = JSON.stringify({ appId, url, key, sessionTimeoutMinutes: 30, debug: false }, null, 2);
-  return `// Recap checkout pixel (${PIXEL_VERSION}), from your Recap dashboard's Install page.
-// Counts checkout steps and orders in Recap. Sends no names, emails, addresses or order numbers.
-const RECAP = ${settings};
+  return `// Playback checkout pixel (${PIXEL_VERSION}), from your Playback dashboard's Install page.
+// Counts checkout steps and orders in Playback. Sends no names, emails, addresses or order numbers.
+const PLAYBACK = ${settings};
 
 // The storefront script's storage names, current first. Read under each, written under each, so the
 // checkout continues the storefront's session whichever version the theme has. An opt-out under
@@ -52,7 +52,7 @@ const STEPS = [
   'checkout_completed',
 ];
 
-const log = (...a) => RECAP.debug && console.log('[Recap pixel]', ...a);
+const log = (...a) => PLAYBACK.debug && console.log('[Playback pixel]', ...a);
 const uuid = () =>
   crypto.randomUUID
     ? crypto.randomUUID()
@@ -109,7 +109,7 @@ async function optedOut(store) {
   return false;
 }
 
-// This tab's Recap session: the storefront's, unless it went quiet too long ago. null: send nothing.
+// This tab's Playback session: the storefront's, unless it went quiet too long ago. null: send nothing.
 async function session() {
   if (!allowed || navigator.globalPrivacyControl === true) return null;
   const s = browser.sessionStorage;
@@ -119,7 +119,7 @@ async function session() {
   let id = await read(s, 'session-id');
   let start = Number(await read(s, 'remote-start'));
   const last = Number(await read(s, 'remote-active'));
-  if (!id || !(start > 0) || (last > 0 && now - last > RECAP.sessionTimeoutMinutes * 60000)) {
+  if (!id || !(start > 0) || (last > 0 && now - last > PLAYBACK.sessionTimeoutMinutes * 60000)) {
     id = uuid();
     start = now;
     await write(s, 'session-id', id);
@@ -158,15 +158,15 @@ async function send(event, type, data, screen) {
   const at = new Date(event.timestamp || Date.now());
   const body = {
     payload: {
-      appId: RECAP.appId,
+      appId: PLAYBACK.appId,
       sdkVersion: '${PIXEL_VERSION}',
       session: { id: s.id, startedAt: new Date(s.start).toISOString(), userId: null, anonymousId: s.anon, device: device() },
       events: [{ type, t: Math.max(0, at.getTime() - s.start), at: at.toISOString(), screen, data }],
     },
   };
-  const headers = { 'Content-Type': 'application/json', apikey: RECAP.key };
-  if (RECAP.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + RECAP.key;
-  const res = await fetch(RECAP.url.replace(/\\/+$/, '') + '/rest/v1/rpc/recap_ingest', {
+  const headers = { 'Content-Type': 'application/json', apikey: PLAYBACK.key };
+  if (PLAYBACK.key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + PLAYBACK.key;
+  const res = await fetch(PLAYBACK.url.replace(/\\/+$/, '') + '/rest/v1/rpc/recap_ingest', {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -199,8 +199,8 @@ function summary(event) {
   return out;
 }
 
-if (secretKey(RECAP.key)) {
-  console.error('[Recap pixel] Not sending: this is a secret Supabase key. Use the publishable or anon key.');
+if (secretKey(PLAYBACK.key)) {
+  console.error('[Playback pixel] Not sending: this is a secret Supabase key. Use the publishable or anon key.');
 } else {
   // Storefront pages are counted by the script in the theme; this counts the checkout pages.
   analytics.subscribe('page_viewed', (event) => {
