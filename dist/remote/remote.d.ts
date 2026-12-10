@@ -1,5 +1,5 @@
 import type { AnyEvent } from '../types.js';
-export declare const REMOTE_SDK_VERSION = "web-0.3.4";
+export declare const REMOTE_SDK_VERSION = "web-0.4.0";
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
  * editors) and custom text boxes. Their text is always masked in recordings, like form fields.

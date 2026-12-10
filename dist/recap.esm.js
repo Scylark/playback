@@ -3392,7 +3392,7 @@ class DomCleaner {
     });
   }
 }
-const REMOTE_SDK_VERSION = "web-0.3.4";
+const REMOTE_SDK_VERSION = "web-0.4.0";
 const EDITABLE_SELECTOR = '[contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 const MASK_INPUT_OPTIONS = {
   color: true,
@@ -4184,6 +4184,71 @@ class RemoteSink {
     else console.log(`[Recap] ${msg}`);
   }
 }
+const FEATURE = "consent-tracking-api";
+const VERSIONS = ["1.0", "0.1"];
+function shopify() {
+  try {
+    return typeof window !== "undefined" ? window.Shopify : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function shopifyAnalyticsAllowed() {
+  const privacy = shopify()?.customerPrivacy;
+  const check = privacy?.analyticsProcessingAllowed;
+  if (typeof check !== "function") return null;
+  try {
+    return check.call(privacy) === true;
+  } catch {
+    return null;
+  }
+}
+function watchShopifyConsent(onChange, log = () => {
+}) {
+  let stopped = false;
+  let last = null;
+  const report = (allowed2) => {
+    if (stopped || allowed2 === null || allowed2 === last) return;
+    last = allowed2;
+    onChange(allowed2);
+  };
+  const onCollected = (e) => {
+    const detail = e.detail;
+    report(shopifyAnalyticsAllowed() ?? (typeof detail?.analyticsAllowed === "boolean" ? detail.analyticsAllowed : null));
+  };
+  document.addEventListener("visitorConsentCollected", onCollected);
+  const now = shopifyAnalyticsAllowed();
+  if (now !== null) {
+    report(now);
+  } else {
+    const s = shopify();
+    if (typeof s?.loadFeatures !== "function") {
+      log("shopifyConsent is on, but this page has no Shopify Customer Privacy API (window.Shopify), so Recap waits");
+    } else {
+      const load = (i) => {
+        const version = VERSIONS[i];
+        if (version === void 0 || stopped) return;
+        try {
+          s.loadFeatures([{ name: FEATURE, version }], (error) => {
+            if (error && shopifyAnalyticsAllowed() === null) {
+              if (i + 1 < VERSIONS.length) return load(i + 1);
+              log(`could not load Shopify's Customer Privacy API, so Recap waits: ${String(error)}`);
+              return;
+            }
+            report(shopifyAnalyticsAllowed());
+          });
+        } catch (err) {
+          log(`could not load Shopify's Customer Privacy API, so Recap waits: ${String(err)}`);
+        }
+      };
+      load(0);
+    }
+  }
+  return () => {
+    stopped = true;
+    document.removeEventListener("visitorConsentCollected", onCollected);
+  };
+}
 const KEY_CONSENT = "recap-consent";
 let _initialized = false;
 let _capturing = false;
@@ -4203,6 +4268,8 @@ let _keyChecked;
 let _secretKey = null;
 let _sawExcludedPath = false;
 let _loggedReason = null;
+let _shopifyAllowed = null;
+let _shopifyStop = null;
 function consent() {
   if (_consent === null) {
     try {
@@ -4214,9 +4281,12 @@ function consent() {
   }
   return _consent;
 }
+function shopifyBlocks() {
+  return _config.shopifyConsent === true && _shopifyAllowed !== true;
+}
 function mayKeep() {
   const c = consent();
-  return c !== "denied" && !(_config.requireConsent === true && c !== "granted");
+  return c !== "denied" && !(_config.requireConsent === true && c !== "granted") && !shopifyBlocks();
 }
 setSessionKeeping(mayKeep);
 function saveConsent(value) {
@@ -4265,6 +4335,7 @@ function blockReason() {
   const c = consent();
   if (c === "denied") return "opted-out";
   if (_config.requireConsent && c !== "granted") return "consent-needed";
+  if (shopifyBlocks()) return "consent-needed";
   return null;
 }
 function allowed() {
@@ -4293,7 +4364,7 @@ function explain(reason) {
     case "opted-out":
       return "Recap.optOut() was called in this browser; Recap.optIn() undoes it";
     case "consent-needed":
-      return "requireConsent is on and Recap.optIn() has not been called";
+      return _config.requireConsent && consent() !== "granted" ? "requireConsent is on and Recap.optIn() has not been called" : _shopifyAllowed === false ? "shopifyConsent is on and the store's cookie banner doesn't allow analytics for this visitor" : "shopifyConsent is on and Shopify's Customer Privacy API hasn't answered yet";
     default:
       return reason;
   }
@@ -4405,6 +4476,11 @@ const Recap = {
     }
     applyPanel(starting ? _config.showPanel === true : config.showPanel === true);
     connectIfAllowed();
+    if (_capturing && _config.shopifyConsent === true && !_shopifyStop) {
+      _shopifyStop = watchShopifyConsent(onShopifyConsent, (m) => {
+        if (debugOn()) console.log(`[Recap] ${m}`);
+      });
+    }
     reportStatus();
   },
   /**
@@ -4512,6 +4588,9 @@ const Recap = {
     _secretKey = null;
     _sawExcludedPath = false;
     _loggedReason = null;
+    _shopifyStop?.();
+    _shopifyStop = null;
+    _shopifyAllowed = null;
     _purged = false;
     setScreenNamer(null);
     setLabelMode("text");
@@ -4536,6 +4615,13 @@ function resumeAfterOptIn(wasRecording) {
   purgeOnce();
   connectIfAllowed();
   if (!wasRecording && allowed()) emitCurrentPage();
+}
+function onShopifyConsent(ok) {
+  const was = _capturing && allowed();
+  _shopifyAllowed = ok;
+  if (ok) resumeAfterOptIn(was);
+  else stopAfterOptOut();
+  reportStatus();
 }
 function onConsentChangedElsewhere(e) {
   if (e.key !== KEY_CONSENT && e.key !== null) return;

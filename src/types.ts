@@ -169,6 +169,14 @@ export interface RecapConfig {
    * data-require-consent="true".
    */
   requireConsent?: boolean;
+  /**
+   * On a Shopify store: follow the store's cookie banner (Shopify's Customer Privacy API). Nothing
+   * is recorded or kept in the browser until Shopify allows analytics for the visitor, which it
+   * does at once where no consent is needed. If the visitor declines or changes their mind, Recap
+   * stops and deletes anything not yet sent. Recap.optIn() isn't needed; Recap.optOut() still
+   * works. Default false. Script tag: data-shopify-consent="true".
+   */
+  shopifyConsent?: boolean;
 
   /** Enable the touch-hold gesture that opens/closes the panel on touch devices. Default: true. */
   touchTrigger?: boolean;

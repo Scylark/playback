@@ -35,6 +35,12 @@ and the same run passed again. Its iOS and Android bundles also compile with Her
 
 ## Not yet covered
 
+- Shopify: the web script's `shopifyConsent` and the checkout pixel are tested against Shopify's documented
+  APIs with fakes (`tests/remote/shopify-consent.test.ts`, `dashboard/tests/shopify-pixel.test.ts`), not yet
+  on a real store. Still to see there: which Customer Privacy API version `loadFeatures` takes, whether a
+  checkout on the store's own domain shares the storefront tab's sessionStorage (so it continues the visit),
+  and that Supabase accepts the pixel's requests from Shopify's sandbox.
+
 - The SDK has run on an Android phone, not yet on an iPhone.
 - Recordings have not yet run on a real phone, so frame size and battery use there are estimates.
 - Screen pictures on a real phone use react-native-view-shot, which isn't available in the browser build,

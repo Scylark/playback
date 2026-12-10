@@ -123,8 +123,8 @@ logs an error and sends nothing.
 
 ```html
 <script defer
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
-  integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.4.0/dist/recap.min.js"
+  integrity="sha384-7+2gNLkAtIvYYIZpdOVF5025rQ7+S7S/USsDlLVIXUmkqrtzkOao5K8ZI65B0U4h" crossorigin="anonymous"
   data-app-id="my-site"
   data-supabase-url="https://your-project.supabase.co"
   data-supabase-key="sb_publishable_…"
@@ -163,7 +163,8 @@ With that tag Recap:
 Form fields are always masked. The older names `data-ut-no-track`, `ut-block` and `ut-mask` keep working.
 
 **4. Consent.** If your visitors must opt in first, add `data-require-consent="true"` and call `Recap.optIn()`
-from your cookie banner. Either way, give them a way out:
+from your cookie banner. On a Shopify store, add `data-shopify-consent="true"` instead: Recap follows the
+store's own cookie banner (see [Recap on a Shopify store](./docs/shopify.md)). Either way, give them a way out:
 
 ```js
 Recap.optIn();   // remembered in this browser
@@ -201,7 +202,7 @@ recorded for replay, and `reason` why:
 | `excluded-path` | This page matches `excludePaths` |
 | `gpc` | The browser sends Global Privacy Control |
 | `opted-out` | The visitor called `Recap.optOut()` |
-| `consent-needed` | `requireConsent` is on and `Recap.optIn()` hasn't been called |
+| `consent-needed` | `requireConsent` is on and `Recap.optIn()` hasn't been called, or `shopifyConsent` is on and the store's cookie banner doesn't allow analytics (yet) |
 | `in-frame` | The page is inside an iframe |
 | `secret-key` | The Supabase key is a secret key |
 | `switched-off` | `?recap=off` was opened in this tab |
@@ -228,6 +229,7 @@ dashboard (`supabase`, `remote` or `Recap.connect()`); without one, the old prot
 | `data-recordings-integrity` | `recordings.integrity` | none | Subresource integrity hash for that file |
 | `data-mask-text` | `recordings.maskText` | the mask marker | `"true"` replaces all text in replays with `*`, or a CSS selector for the parts to mask |
 | `data-require-consent="true"` | `requireConsent` | `false` | Record nothing until `Recap.optIn()` |
+| `data-shopify-consent="true"` | `shopifyConsent` | `false` | On a Shopify store: record nothing until the store's cookie banner allows analytics, and stop if the visitor withdraws (see [Recap on a Shopify store](./docs/shopify.md)) |
 | `data-panel="true"` | `panel` | off when sending, on otherwise | The researcher panel, its shortcut and touch-hold. `"false"` turns them off everywhere |
 | `data-labels` | `labels` | `'attributes'` when sending, `'text'` otherwise | Where tap labels come from (see [Element labelling](#element-labelling)) |
 | `data-respect-gpc="false"` | `respectGPC` | `true` when sending | Whether Global Privacy Control stops capture |
@@ -273,7 +275,7 @@ stop for that session, so mark large parts `data-recap-private`. Recordings need
 
 ### With a bundler
 
-`npm install github:Scylark/recap#v1.3.4` (which installs rrweb 2.2.2 with it). It installs as `recap-ux`, the
+`npm install github:Scylark/recap#v1.4.0` (which installs rrweb 2.2.2 with it). It installs as `recap-ux`, the
 package's name. (`npm install recap-ux` from the npm registry gets an older, browser-only release.) Importing the
 module starts nothing until you call `Recap.init()`:
 
@@ -294,6 +296,13 @@ Recap.track('signed_up', { plan: 'pro' }); // custom events for funnels
 
 Without `record` or `src`, a module build can't find the recorder, and debug mode says so.
 
+### On a Shopify store
+
+Paste the tag into your theme's `layout/theme.liquid` with `data-shopify-consent="true"`, and add the
+checkout pixel to Shopify's Customer events, so checkout steps and orders are counted too. The dashboard's
+Install page writes both: tick **Shopify store**. [Recap on a Shopify store](./docs/shopify.md) has the
+steps, what the pixel sends and how to test it.
+
 ### In a Capacitor app
 
 Inside a Capacitor app the page's hostname is `localhost` by default, so `hosts` leaves the app out, like
@@ -311,6 +320,16 @@ in your own script:
 ```
 
 The same pattern passes `screenName` or RegExp `excludePaths`.
+
+### Upgrading to 1.4.0
+
+Update the tag's version and its `integrity` hash (above); self-hosted, copy `recap.min.js` from the release
+(`recap-rrweb.min.js` is unchanged).
+
+- New: Shopify stores. `data-shopify-consent="true"` (or `shopifyConsent: true`) follows the store's own
+  cookie banner through Shopify's Customer Privacy API, and a checkout pixel from the dashboard's Install
+  page counts checkout steps and orders. See [Recap on a Shopify store](./docs/shopify.md).
+- Nothing changes for sites that don't set it.
 
 ### Upgrading to 1.3.4
 
@@ -370,8 +389,8 @@ recorder is now checked against a hash built into `recap.min.js`, and an older o
 Add one line to any prototype:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
-  integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.4.0/dist/recap.min.js"
+  integrity="sha384-7+2gNLkAtIvYYIZpdOVF5025rQ7+S7S/USsDlLVIXUmkqrtzkOao5K8ZI65B0U4h" crossorigin="anonymous"></script>
 ```
 
 That's it. Recap starts recording silently. When you're ready to review, press `Alt+Shift+Y` to open the researcher panel.
@@ -409,6 +428,7 @@ live-site gate, are under [Add Recap to a live website](#options).
 | `data-shortcut` | `"alt+shift+y"` | Keyboard shortcut for the researcher panel. Format: modifiers and one key joined by `+`, e.g. `"ctrl+shift+y"`. `"false"` for none |
 | `data-labels` | `"text"`, or `"attributes"` with Supabase | Where tap labels come from: `"text"`, `"attributes"` or `"none"` (see [Element labelling](#element-labelling)) |
 | `data-require-consent` | `"false"` | Record nothing until the page calls `Recap.optIn()` |
+| `data-shopify-consent` | `"false"` | On a Shopify store: follow the store's cookie banner (see [Recap on a Shopify store](./docs/shopify.md)) |
 | `data-auto-init` | `"true"` | `"false"` waits for the page to call `Recap.init()`, with the tag's settings underneath |
 | `data-recap` | none | Marks this tag as Recap's, if you renamed the file. It marks nothing on the page: the privacy markers are `data-recap-private` and `data-recap-mask` |
 | `data-supabase-url` | none | Your Supabase project URL. With `data-supabase-key`, sessions also go to the Recap dashboard (see [Add Recap to a live website](#add-recap-to-a-live-website)) |

@@ -55,15 +55,17 @@ later on the dashboard's **Storage** page.
 
 The quickest way: open the dashboard's **Install** page. It writes the tag below with your database address
 and key filled in, from your site's address and a few ticks, and says where to paste it in Google Tag
-Manager, WordPress, Webflow, Shopify, Framer, Squarespace and Wix. It also has a prompt to paste into a
+Manager, WordPress, Webflow, Shopify, Framer, Squarespace and Wix. For a Shopify store, tick **Shopify
+store**: the tag then follows the store's cookie banner, and the page adds a pixel that counts the checkout
+(see [Recap on a Shopify store](./shopify.md)). It also has a prompt to paste into a
 coding agent, and a button that checks whether your first visit has arrived.
 
 Or put this in the `<head>` of every page you want counted:
 
 ```html
 <script defer data-recap
-  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
-  integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.4.0/dist/recap.min.js"
+  integrity="sha384-7+2gNLkAtIvYYIZpdOVF5025rQ7+S7S/USsDlLVIXUmkqrtzkOao5K8ZI65B0U4h" crossorigin="anonymous"
   data-supabase-url="https://YOUR-REF.supabase.co"
   data-supabase-key="sb_publishable_YOUR_KEY"
   data-app-id="my-site"

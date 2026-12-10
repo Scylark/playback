@@ -36,6 +36,7 @@ import {
   type RecapStatusReason,
   type TabSwitch,
 } from './gate.js';
+import { watchShopifyConsent } from './shopify.js';
 
 // --- State ---
 
@@ -74,6 +75,9 @@ let _secretKey: 'service_role' | 'sb_secret' | null = null;
 let _sawExcludedPath = false;
 /** The status reason last logged in debug mode, so each is logged once. */
 let _loggedReason: RecapStatusReason | null = null;
+/** With shopifyConsent: whether the store's cookie banner allows analytics. null: not known yet. */
+let _shopifyAllowed: boolean | null = null;
+let _shopifyStop: (() => void) | null = null;
 
 function consent(): Consent {
   if (_consent === null) {
@@ -87,13 +91,19 @@ function consent(): Consent {
   return _consent;
 }
 
+/** With shopifyConsent, the store's cookie banner hasn't allowed analytics (yet). */
+function shopifyBlocks(): boolean {
+  return _config.shopifyConsent === true && _shopifyAllowed !== true;
+}
+
 /**
  * Whether Recap may keep anything in this browser yet (the session id, the local copy in
- * IndexedDB): not after an opt-out, and with requireConsent not until the visitor opts in.
+ * IndexedDB): not after an opt-out, with requireConsent not until the visitor opts in, and with
+ * shopifyConsent not until the store's banner allows analytics.
  */
 function mayKeep(): boolean {
   const c = consent();
-  return c !== 'denied' && !(_config.requireConsent === true && c !== 'granted');
+  return c !== 'denied' && !(_config.requireConsent === true && c !== 'granted') && !shopifyBlocks();
 }
 
 // The session id is only written to sessionStorage once mayKeep() says so.
@@ -158,6 +168,7 @@ function blockReason(): RecapStatusReason | null {
   const c = consent();
   if (c === 'denied') return 'opted-out';
   if (_config.requireConsent && c !== 'granted') return 'consent-needed';
+  if (shopifyBlocks()) return 'consent-needed';
   return null;
 }
 
@@ -190,7 +201,11 @@ function explain(reason: RecapStatusReason): string {
     case 'opted-out':
       return 'Recap.optOut() was called in this browser; Recap.optIn() undoes it';
     case 'consent-needed':
-      return 'requireConsent is on and Recap.optIn() has not been called';
+      return _config.requireConsent && consent() !== 'granted'
+        ? 'requireConsent is on and Recap.optIn() has not been called'
+        : _shopifyAllowed === false
+          ? "shopifyConsent is on and the store's cookie banner doesn't allow analytics for this visitor"
+          : "shopifyConsent is on and Shopify's Customer Privacy API hasn't answered yet";
     default:
       return reason;
   }
@@ -329,6 +344,13 @@ export const Recap = {
     // The first call opens the panel if any setting asks; later calls only if they ask themselves.
     applyPanel(starting ? _config.showPanel === true : config.showPanel === true);
     connectIfAllowed();
+    // On a Shopify store, wait for its cookie banner. The answer may come at once (theme loaded the
+    // API already), later, or change while the page is open.
+    if (_capturing && _config.shopifyConsent === true && !_shopifyStop) {
+      _shopifyStop = watchShopifyConsent(onShopifyConsent, (m) => {
+        if (debugOn()) console.log(`[Recap] ${m}`);
+      });
+    }
     reportStatus();
   },
 
@@ -450,6 +472,9 @@ export const Recap = {
     _secretKey = null;
     _sawExcludedPath = false;
     _loggedReason = null;
+    _shopifyStop?.();
+    _shopifyStop = null;
+    _shopifyAllowed = null;
     _purged = false;
     setScreenNamer(null);
     setLabelMode('text');
@@ -483,6 +508,19 @@ function resumeAfterOptIn(wasRecording: boolean): void {
   connectIfAllowed();
   // Start the session on the page they're on, since nothing was recorded until now.
   if (!wasRecording && allowed()) emitCurrentPage();
+}
+
+/**
+ * The Shopify store's banner answered, or the visitor changed their choice in it. Allowed: start
+ * as after an opt-in (nothing is saved: Shopify keeps the choice). Not allowed: stop and delete
+ * anything not yet sent, and what an earlier page kept, as after an opt-out.
+ */
+function onShopifyConsent(ok: boolean): void {
+  const was = _capturing && allowed();
+  _shopifyAllowed = ok;
+  if (ok) resumeAfterOptIn(was);
+  else stopAfterOptOut();
+  reportStatus();
 }
 
 /**

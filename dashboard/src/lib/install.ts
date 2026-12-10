@@ -2,9 +2,9 @@
 
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
 export const RECAP_WEB = {
-  version: '1.3.4',
-  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js',
-  integrity: 'sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc',
+  version: '1.4.0',
+  src: 'https://cdn.jsdelivr.net/gh/Scylark/recap@v1.4.0/dist/recap.min.js',
+  integrity: 'sha384-7+2gNLkAtIvYYIZpdOVF5025rQ7+S7S/USsDlLVIXUmkqrtzkOao5K8ZI65B0U4h',
 };
 
 export const PLACEHOLDER_URL = 'https://YOUR-PROJECT.supabase.co';
@@ -22,6 +22,8 @@ export interface WebInstall {
   /** Path prefixes counted but not recorded (players, games, live dashboards), comma or newline separated. */
   noRecord?: string;
   consent: boolean;
+  /** A Shopify store: follow its cookie banner (data-shopify-consent), and add the checkout pixel. */
+  shopify?: boolean;
 }
 
 /** A short, stable app id: lowercase letters, digits and dashes. */
@@ -88,7 +90,9 @@ export function scriptTag(o: WebInstall, url: string, key: string): string {
   if (o.record && o.canvas) lines.push(`  data-record-canvas="true"`);
   const unrecorded = o.record ? skipValue(o.noRecord ?? '') : '';
   if (unrecorded) lines.push(`  data-record-exclude-paths="${attr(unrecorded)}"`);
-  if (o.consent) lines.push(`  data-require-consent="true"`);
+  // On Shopify the store's own cookie banner decides, so Recap follows it instead of waiting for optIn().
+  if (o.shopify) lines.push(`  data-shopify-consent="true"`);
+  else if (o.consent) lines.push(`  data-require-consent="true"`);
   return `${lines.join('\n')}></script>`;
 }
 

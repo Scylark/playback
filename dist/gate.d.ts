@@ -18,7 +18,10 @@ export type RecapStatusReason =
  | 'gpc'
 /** The visitor called Recap.optOut() in this browser. */
  | 'opted-out'
-/** `requireConsent` is on and Recap.optIn() hasn't been called. */
+/**
+ * `requireConsent` is on and Recap.optIn() hasn't been called, or `shopifyConsent` is on and the
+ * store's cookie banner doesn't allow analytics (or hasn't answered yet).
+ */
  | 'consent-needed';
 export interface RecapStatus {
     /** Recap is capturing on this page. */

@@ -134,6 +134,7 @@ export function readScriptConfig(el: HTMLScriptElement): RecapConfig {
   if (d['recordings'] === 'true') config.recordings = recordingsFrom(d);
   if (d['labels'] === 'none' || d['labels'] === 'attributes' || d['labels'] === 'text') config.labels = d['labels'];
   if (d['requireConsent'] === 'true') config.requireConsent = true;
+  if (d['shopifyConsent'] === 'true') config.shopifyConsent = true;
   if (d['debug'] === 'true') config.debug = true;
   if (d['shortcut']) config.shortcut = d['shortcut'] === 'false' ? false : d['shortcut'];
   if (d['stripQueryParams'] === 'false') config.stripQueryParams = false;

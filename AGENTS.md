@@ -308,8 +308,8 @@ option table.
    `data-app-id` from the mobile app:
    ```html
    <script defer
-     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.3.4/dist/recap.min.js"
-     integrity="sha384-ehWvdv6W02f1184vKS9ARNrGY/A7Excz0oBHhXW9Ot2XIWvWtbE2LuOXVelsEgYc" crossorigin="anonymous"
+     src="https://cdn.jsdelivr.net/gh/Scylark/recap@v1.4.0/dist/recap.min.js"
+     integrity="sha384-7+2gNLkAtIvYYIZpdOVF5025rQ7+S7S/USsDlLVIXUmkqrtzkOao5K8ZI65B0U4h" crossorigin="anonymous"
      data-app-id="my-site-web"
      data-supabase-url="https://abcd1234.supabase.co"
      data-supabase-key="sb_publishable_…"
@@ -317,7 +317,7 @@ option table.
      data-exclude-paths="/account,/admin"
      data-recordings="true"></script>
    ```
-   With a bundler: `npm install github:Scylark/recap#v1.3.4` (it installs as `recap-ux` and brings `rrweb@2.2.2`;
+   With a bundler: `npm install github:Scylark/recap#v1.4.0` (it installs as `recap-ux` and brings `rrweb@2.2.2`;
    `npm install recap-ux` from the registry is an older, browser-only release) and call, once at start-up,
    `Recap.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate, excludePaths } })`
    with `import { record } from 'rrweb'`. Importing the module starts nothing until `init()`.
@@ -338,7 +338,10 @@ option table.
    touching it, add `data-session-timeout-minutes="90"` (or `sessionTimeoutMs`) so it stays one session.
 6. **Consent. Ask** the same question as on mobile (Step 5). If they need opt-in, add `data-require-consent="true"`
    (or `requireConsent: true`) and call `Recap.optIn()` from their consent banner. Either way, wire
-   `Recap.optOut()` to a settings switch. Global Privacy Control is respected by default.
+   `Recap.optOut()` to a settings switch. Global Privacy Control is respected by default. On a **Shopify store**,
+   use `data-shopify-consent="true"` instead (it follows the store's own cookie banner), paste the tag into
+   `layout/theme.liquid`, and have the owner add the checkout pixel from the dashboard's Install page: see
+   [docs/shopify.md](docs/shopify.md). Don't build a consent bridge of your own.
 7. If one screen has several addresses (`/plan` and `/plan.html`, or ids in the path), pass
    `screenName: (path) => …` in the first `init()` call so they count as one screen. With the script tag, add
    `data-auto-init="false"` and call `Recap.init({ screenName })` on `DOMContentLoaded`; the tag's settings still apply.

@@ -449,4 +449,5 @@ pre.code { white-space: pre-wrap; word-break: break-all; margin: 0 0 12px; }
 .places summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .places summary::marker { color: var(--muted); }
 .places details p { margin: 8px 0 0; }
+pre.code.scroll { max-height: 280px; overflow: auto; }
 .agent-prompt { margin-bottom: 16px; }

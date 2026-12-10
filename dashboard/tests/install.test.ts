@@ -51,6 +51,13 @@ describe('install page helpers', () => {
     expect(scriptTag({ ...base, record: false, canvas: true }, 'u', 'k')).not.toMatch(/data-record/);
   });
 
+  it("on a Shopify store, follows the store's cookie banner instead of waiting for optIn()", () => {
+    const shop = scriptTag({ ...base, shopify: true, consent: true }, 'u', 'k');
+    expect(shop).toContain('data-shopify-consent="true"');
+    expect(shop).not.toContain('data-require-consent');
+    expect(scriptTag(base, 'u', 'k')).not.toContain('data-shopify-consent');
+  });
+
   it('lists pages to count but not record, only when recording', () => {
     expect(scriptTag({ ...base, noRecord: 'player, /watch\n' }, 'u', 'k')).toContain('data-record-exclude-paths="/player,/watch"');
     expect(scriptTag({ ...base, noRecord: ' ' }, 'u', 'k')).not.toContain('data-record-exclude-paths');

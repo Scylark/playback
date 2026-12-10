@@ -12,6 +12,7 @@ import {
   skipValue,
   type WebInstall,
 } from '../lib/install';
+import { shopifyPixel } from '../lib/shopify-pixel';
 import { db, isDemo } from '../lib/supabase';
 import { formatDateTime } from '../lib/util';
 
@@ -32,7 +33,7 @@ const PLACES: { name: string; steps: string }[] = [
   {
     name: 'Shopify',
     steps:
-      'Online Store → Themes → ⋯ → Edit code → layout/theme.liquid, and paste the tag just before </head>. Not in Customer events: custom pixels run in a sandboxed frame, where Recap does nothing. Checkout pages can\'t load it.',
+      'Tick "Shopify store" above first. Then Online Store → Themes → ⋯ → Edit code → layout/theme.liquid, and paste the tag just before </head>. Not in Customer events: the tag needs the page itself, which pixels can\'t see. Checkout pages can\'t load it, so step 3 adds a pixel for those.',
   },
   { name: 'Framer', steps: 'Site settings → General → Custom code → End of <head> tag. Paste, save, publish.' },
   { name: 'Squarespace', steps: 'Code Injection → Header (in the site settings; needs a plan that allows custom code).' },
@@ -74,6 +75,7 @@ export function Install({ appId }: { appId: string }) {
     canvas: false,
     noRecord: '',
     consent: false,
+    shopify: false,
   });
   const [copied, copy] = useCopy();
   const [check, setCheck] = useState<string | null>(null);
@@ -81,6 +83,8 @@ export function Install({ appId }: { appId: string }) {
   const id = cleanAppId(o.appId) || 'my-site';
   const tag = scriptTag(o, url, key);
   const firstHost = siteHosts(o.site)[0];
+  const pixel = shopifyPixel({ appId: id, url, key });
+  const n = (step: number) => (o.shopify && step >= 3 ? step + 1 : step);
 
   async function checkNow() {
     setCheck('Checking…');
@@ -163,6 +167,16 @@ export function Install({ appId }: { appId: string }) {
                 </span>
                 <small>For shop.example.com, blog.example.com and so on.</small>
               </label>
+              <label className="check">
+                <span>
+                  <input type="checkbox" checked={o.shopify ?? false} onChange={(e) => set('shopify', e.target.checked)} /> Shopify
+                  store
+                </span>
+                <small>
+                  Recap follows your store's cookie banner, and a pixel counts checkout steps and orders. Add your
+                  .myshopify.com address to the site's address too.
+                </small>
+              </label>
               <label>
                 <span>Pages to skip</span>
                 <input value={o.skip} onChange={(e) => set('skip', e.target.value)} />
@@ -197,16 +211,18 @@ export function Install({ appId }: { appId: string }) {
                   </small>
                 </label>
               )}
-              <label className="check">
-                <span>
-                  <input type="checkbox" checked={o.consent} onChange={(e) => set('consent', e.target.checked)} /> Ask
-                  visitors first
-                </span>
-                <small>
-                  Nothing is counted until your cookie banner calls <code>Recap.optIn()</code>. Often needed for EU
-                  visitors.
-                </small>
-              </label>
+              {!o.shopify && (
+                <label className="check">
+                  <span>
+                    <input type="checkbox" checked={o.consent} onChange={(e) => set('consent', e.target.checked)} /> Ask
+                    visitors first
+                  </span>
+                  <small>
+                    Nothing is counted until your cookie banner calls <code>Recap.optIn()</code>. Often needed for EU
+                    visitors.
+                  </small>
+                </label>
+              )}
             </fieldset>
           </form>
 
@@ -218,7 +234,7 @@ export function Install({ appId }: { appId: string }) {
             <button className="primary" onClick={() => copy('Tag copied', tag)}>
               Copy tag
             </button>
-            {copied && <span className="ok small">{copied}</span>}
+            {copied?.startsWith('Tag') && <span className="ok small">{copied}</span>}
           </div>
 
           <h3>2. Paste it into every page's &lt;head&gt;</h3>
@@ -251,13 +267,42 @@ Recap.init({
           skipValue(o.noRecord ?? '') ? `, excludePaths: [${skipValue(o.noRecord ?? '').split(',').map((p) => `'${p}'`).join(', ')}]` : ''
         } },`
       : ''
-  }${o.consent ? '\n  requireConsent: true,' : ''}
+  }${o.shopify ? '\n  shopifyConsent: true,' : o.consent ? '\n  requireConsent: true,' : ''}
 });`}</pre>
             </details>
           </div>
           <p className="muted small">Menu names change from time to time: look for "custom code", "code injection" or "head".</p>
 
-          <h3>3. Check it works</h3>
+          {o.shopify && (
+            <>
+              <h3>3. Add the checkout pixel</h3>
+              <p className="small">
+                Shopify doesn't let any outside script run on its checkout, so the tag can't see it. This pixel counts the
+                checkout steps and the order in the same visit. It sends the number of items, the total and the currency,
+                never names, emails, addresses or order numbers, and there's no replay of the checkout.
+              </p>
+              <ol className="small">
+                <li>In Shopify, Settings → Customer events → Add custom pixel. Name it Recap.</li>
+                <li>
+                  Under Customer privacy, set Permission to Required with only Analytics ticked (untick Marketing). Under
+                  Data sale, choose the option that says the data doesn't qualify as a data sale: it goes to your own
+                  database.
+                </li>
+                <li>Replace the code box's contents with this, then Save and Connect.</li>
+              </ol>
+              <div className="row">
+                <button className="primary" onClick={() => copy('Pixel copied', pixel)}>
+                  Copy pixel
+                </button>
+                {copied?.startsWith('Pixel') && <span className="ok small">{copied}</span>}
+              </div>
+              <pre className="code scroll" data-testid="install-pixel">
+                {pixel}
+              </pre>
+            </>
+          )}
+
+          <h3>{n(3)}. Check it works</h3>
           <p className="small">
             Open {firstHost ? <code>https://{firstHost}/?recap=on</code> : 'your site with ?recap=on added to the address'}, move
             between two pages, then press Check. <code>?recap=on</code> also logs what Recap does in the browser console, and{' '}
@@ -269,8 +314,14 @@ Recap.init({
             </button>
             {check && <span className="small">{check}</span>}
           </div>
+          {o.shopify && (
+            <p className="small">
+              To check the pixel, place a test order (a development store's test gateway, or Shopify Payments in test
+              mode). The visit should show <code>/checkout</code> and a <code>checkout_completed</code> event.
+            </p>
+          )}
 
-          <h3>4. Before you go live</h3>
+          <h3>{n(4)}. Before you go live</h3>
           <ul className="small">
             <li>
               Add a switch to your settings that calls <code>Recap.optOut()</code>, and say in your privacy policy that you

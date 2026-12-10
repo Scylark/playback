@@ -11,7 +11,7 @@ import { EXCLUDE_SELECTOR, MASK_SELECTOR } from '../privacy/sanitize.js';
 import { pathExcluded, secretKeyKind, secretKeyMessage } from '../gate.js';
 import { DomCleaner } from './clean-dom.js';
 
-export const REMOTE_SDK_VERSION = 'web-0.3.4';
+export const REMOTE_SDK_VERSION = 'web-0.4.0';
 
 /**
  * Places people type that aren't form fields: contenteditable regions (chat boxes, rich-text
