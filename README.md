@@ -13,7 +13,7 @@
   </p>
 
   <br />
-  <img src="./assets/recap-demo.gif" alt="The Playback dashboard: a phone session replaying with each tap listed beside it, then a tap heatmap and a funnel" width="800" />
+  <img src="./assets/playback-demo.gif" alt="The Playback dashboard: a phone session replaying with each tap listed beside it, then a tap heatmap and a funnel" width="800" />
   <p><a href="https://playback-dashboard-demo.vercel.app"><strong>Open the live demo</strong></a> · sample data, no sign-up</p>
 </div>
 
