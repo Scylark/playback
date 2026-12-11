@@ -549,7 +549,8 @@ Contributions welcome. Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before
 
 ## Licence
 
-MIT. See [LICENSE](./LICENSE).
+The code is MIT. See [LICENSE](./LICENSE). The popcorn mascot isn't covered by that licence: it's stock artwork licensed
+from Vecteezy for Playback's own use, so please don't reuse it in other projects.
 
 ---
 
