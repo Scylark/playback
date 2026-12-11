@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/playback-logo.png" alt="Playback: a waving popcorn bucket above the word Playback" width="280" />
+  <img src="./assets/playback-logo.png" alt="Playback: a striped popcorn bucket walking and waving, above the word Playback" width="280" />
   <h1>Playback</h1>
   <p><strong>Open-source session replay, heatmaps and product analytics for websites and React Native apps, running in your own Supabase.</strong></p>
   <p>Maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>

@@ -129,11 +129,11 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 .card > h3:first-child { margin-top: 0; }
 .login { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
 .login label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
-.login-mascot { display: block; width: 210px; height: auto; margin: -150px auto 0; filter: drop-shadow(0 8px 0 rgba(19, 19, 19, 0.08)); }
+.login-mascot { display: block; width: 210px; height: auto; margin: -200px auto 0; filter: drop-shadow(0 8px 0 rgba(19, 19, 19, 0.08)); }
 .login-title { text-align: center; margin: 0; font-size: 48px; }
 .login-title + .label { text-align: center; margin: -6px 0 6px; }
 .login > p.muted { text-align: center; margin: 0 0 4px; }
-.login.with-mascot { margin-top: 140px; }
+.login.with-mascot { margin-top: 190px; }
 .code { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12px; font-family: var(--font-mono); }
 .empty { max-width: 560px; }
 .empty-mascot { width: 112px; height: auto; float: right; margin: -8px -4px 8px 20px; }
@@ -144,7 +144,7 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
   position: sticky; top: 0; z-index: 2;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 400; font-size: 30px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
-.brand img { width: 56px; height: 56px; display: block; margin: -4px 0; transition: transform 0.2s ease; transform-origin: 50% 90%; }
+.brand img { width: auto; height: 56px; display: block; margin: -4px 0; transition: transform 0.2s ease; transform-origin: 50% 90%; }
 .brand:hover img { transform: rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) { .brand img { transition: none; } }
 nav { display: flex; gap: 2px; }
@@ -271,7 +271,7 @@ table.clickable tbody tr:focus-visible { outline: 2px solid var(--text); outline
   /* The big header would cover too much of a phone screen while scrolling. */
   .shell header { padding: 12px 16px; gap: 12px; position: static; }
   .brand { font-size: 28px; }
-  .brand img { width: 46px; height: 46px; }
+  .brand img { width: auto; height: 46px; }
   .bulk { bottom: 12px; }
   .bulk .hint { display: none; }
   .controls { margin-left: 0; }

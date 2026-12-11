@@ -73,7 +73,7 @@ function SignedIn({ email }: { email: string }) {
       <p className="muted">Loading…</p>
     ) : (
       <div className="card empty">
-        <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={111} />
+        <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={141} />
         <h3>Waiting for your first session</h3>
         <p>
           Your database is connected, but no site or app has sent data yet. The Install page has the script tag for a
@@ -114,7 +114,7 @@ function SignedIn({ email }: { email: string }) {
       )}
       <header>
         <a className="brand" href="#/overview">
-          <img src="./mascot.png" alt="" width={56} height={56} /> Playback
+          <img src="./mascot.png" alt="" width={45} height={56} /> Playback
         </a>
         <nav>
           {nav('overview', 'Overview')}

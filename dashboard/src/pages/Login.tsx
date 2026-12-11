@@ -37,7 +37,7 @@ export function Login() {
   return (
     <div className="centre">
       <form className="card login with-mascot" onSubmit={submit}>
-        <img className="login-mascot" src="./mascot.png" alt="" width={210} height={209} />
+        <img className="login-mascot" src="./mascot.png" alt="" width={210} height={263} />
         <h1 className="login-title">Playback</h1>
         <p className="label">Replays · Heatmaps · Analytics</p>
         <p className="muted">Sign in to see how people use your site and app.</p>

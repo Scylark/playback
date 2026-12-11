@@ -82,7 +82,7 @@ function Kpi({ label, value }: { label: string; value: string }) {
 export function Empty() {
   return (
     <div className="card empty">
-      <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={111} />
+      <img className="empty-mascot" src="./mascot.png" alt="" width={112} height={141} />
       <h3>No sessions yet</h3>
       <p>
         Once Playback is on your site or in your app and someone opens it, sessions appear here within about ten seconds.
