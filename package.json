@@ -58,7 +58,7 @@
   "bugs": {
     "url": "https://github.com/Scylark/playback/issues"
   },
-  "homepage": "https://playback-ux.vercel.app",
+  "homepage": "https://playbackux.com",
   "engines": {
     "node": ">=18"
   },

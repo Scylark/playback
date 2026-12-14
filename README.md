@@ -2,7 +2,7 @@
   <img src="./assets/playback-logo.png" alt="Playback: a striped popcorn bucket walking and waving, above the word Playback" width="280" />
   <h1>Playback</h1>
   <p><strong>Open-source session replay, heatmaps and product analytics for websites and React Native apps, running in your own Supabase.</strong></p>
-  <p><a href="https://playback-ux.vercel.app"><strong>playback-ux.vercel.app</strong></a> · Maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+  <p><a href="https://playbackux.com"><strong>playbackux.com</strong></a> · Maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
 
   <p>
     <a href="https://github.com/Scylark/playback/tags"><img src="https://img.shields.io/github/v/tag/Scylark/playback?color=131313&label=release" alt="latest release" /></a>

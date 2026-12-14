@@ -25,8 +25,10 @@ scripts/deploy-site.sh          # a preview address
 scripts/deploy-site.sh --prod   # the live site
 ```
 
-The site's address appears in `index.html` (canonical and social tags), `robots.txt` and `sitemap.xml`.
-Change all of them when the domain changes.
+The site lives at https://playbackux.com (registered at IONOS, DNS there: `A` records for `@` and `www`
+to Vercel's 76.76.21.21). `vercel.json` sends www and playback-ux.vercel.app to it. The address also
+appears in `index.html` (canonical and social tags), `robots.txt`, `sitemap.xml`, the README and
+`package.json`.
 
 ## Remaking the pictures
 
