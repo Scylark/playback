@@ -147,7 +147,8 @@ h1 mark, h2 mark { display: inline-block; line-height: 1; padding: 0.04em 0.14em
 }
 
 /* Film strip */
-.reel { position: relative; background: var(--ink); padding: 30px 0; overflow: hidden; }
+/* clip, not hidden: hidden would make the strip a scroll container, and its scroll-linked animation would follow that, not the page */
+.reel { position: relative; background: var(--ink); padding: 30px 0; overflow: hidden; overflow: clip; }
 .reel::before, .reel::after {
   content: ''; position: absolute; left: 0; right: 0; height: 10px;
   background: url('/img/sprocket.svg') repeat-x 0 0 / 26px 10px;
@@ -319,7 +320,7 @@ details p { padding: 0 0 22px; max-width: 64ch; }
   50% { transform: rotate(0deg) translateY(0); }
   75% { transform: rotate(4deg) translateY(-5%); }
 }
-@keyframes reel { to { transform: translateX(-36%); } }
+@keyframes reel { to { transform: translateX(-14%); } }
 @keyframes rise { from { opacity: 0; translate: 0 36px; } }
 @media (prefers-reduced-motion: no-preference) {
   .hero h1 mark { animation: swipe 0.8s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
