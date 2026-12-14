@@ -2,9 +2,9 @@ name: Mobile SDK, dashboard and database
 
 on:
   push:
-    paths: ['sdk-react-native/**', 'dashboard/**', 'supabase/**', 'scripts/**', 'src/analysis/**', 'src/types.ts', '.github/workflows/mobile.yml']
+    paths: ['sdk-react-native/**', 'dashboard/**', 'supabase/**', 'scripts/**', 'src/analysis/**', 'src/types.ts', 'site/**', '.github/workflows/mobile.yml']
   pull_request:
-    paths: ['sdk-react-native/**', 'dashboard/**', 'supabase/**', 'scripts/**', 'src/analysis/**', 'src/types.ts', '.github/workflows/mobile.yml']
+    paths: ['sdk-react-native/**', 'dashboard/**', 'supabase/**', 'scripts/**', 'src/analysis/**', 'src/types.ts', 'site/**', '.github/workflows/mobile.yml']
   workflow_dispatch: # run it by hand: gh workflow run mobile.yml
 
 jobs:
