@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playback-ux.vercel.app/sitemap.xml

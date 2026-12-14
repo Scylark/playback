@@ -22,6 +22,11 @@ describe('install page helpers', () => {
       for (const [, v] of doc.matchAll(/Scylark\/playback[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(PLAYBACK_WEB.version);
       expect(doc).toContain(`npm install github:Scylark/playback#v${PLAYBACK_WEB.version}`);
     }
+    // The website (site/) shows the same tag.
+    const site = readFileSync(join(path!, '..', 'site', 'index.html'), 'utf8');
+    expect(site).toContain(`src="${PLAYBACK_WEB.src}"`);
+    expect(site).toContain(`integrity="${PLAYBACK_WEB.integrity}"`);
+    for (const [, v] of site.matchAll(/Scylark\/playback[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(PLAYBACK_WEB.version);
   });
 
   it('cleans names and addresses', () => {

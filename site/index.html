@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Playback: open-source session replay in your own Supabase</title>
+  <meta name="description" content="See how people really use your website or React Native app, with replays, tap heatmaps, funnels and an AI-ready summary of any session. It runs in your own Supabase, so the data stays in your database. Free and MIT-licensed." />
+  <link rel="canonical" href="https://playback-ux.vercel.app/" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="Playback: open-source session replay in your own Supabase" />
+  <meta property="og:description" content="Replays, tap heatmaps, funnels and AI-ready session summaries for websites and React Native apps. Free, MIT-licensed, and the data stays in your own database." />
+  <meta property="og:url" content="https://playback-ux.vercel.app/" />
+  <meta property="og:image" content="https://playback-ux.vercel.app/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:alt" content="Playback: session replay that runs in your own Supabase, beside a phone session in the replay player" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="#features">Features</a></li>
+          <li class="nav-extra"><a href="#install">Install</a></li>
+          <li class="nav-extra"><a href="#faq">FAQ</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Session replay that runs in <mark>your own</mark> Supabase</h1>
+          <p class="lede">Replays, heatmaps, funnels and <span class="nowrap">AI-ready</span> session summaries for websites and React Native apps.</p>
+          <ul class="pills" aria-label="At a glance">
+            <li>Open source · MIT</li>
+            <li>Web, iOS and Android</li>
+            <li>No Playback server</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+          <p class="note">The demo has sample data and needs no <span class="nowrap">sign-up</span>.</p>
+        </div>
+        <figure class="hero-media">
+          <div class="frame">
+            <video id="demo-video" src="/img/demo.mp4" poster="/img/demo-poster.webp" width="800" height="500" autoplay muted loop playsinline preload="metadata" aria-describedby="demo-caption"></video>
+            <button class="video-toggle" type="button" data-video-toggle hidden>Pause</button>
+          </div>
+          <figcaption id="demo-caption">A phone session replaying with each tap listed beside it, then a tap heatmap and a funnel, in the demo dashboard.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">See what people actually do</h2>
+
+        <article class="feature">
+          <div class="feature-copy">
+            <h3>Watch any visit back</h3>
+            <p>Every screen, tap and scroll, from a website or a phone app, with each step listed beside the replay.</p>
+            <p>Website replays use rrweb. Phone replays are built from small screen pictures, about one a second, and pause while the keyboard is open or a private screen is showing.</p>
+          </div>
+          <figure class="shot">
+            <img src="/img/replay.webp" width="1400" height="765" loading="lazy" alt="A phone session in the replay player, with each screen and tap listed beside it: Home, tapped Search, Product, tapped Add to basket, Basket, tapped Checkout." />
+          </figure>
+        </article>
+
+        <article class="feature flip">
+          <div class="feature-copy">
+            <h3>Heatmaps over the real thing</h3>
+            <p>Taps are drawn over real app screens and full-length web pages, for phone, tablet and desktop.</p>
+            <p>On websites they also show scroll depth, the fold, rage taps and dead taps, with a table of the most-tapped elements.</p>
+          </div>
+          <figure class="shot">
+            <img src="/img/heatmap.webp" width="1400" height="1021" loading="lazy" alt="A tap heatmap over a shoe shop's home page on a phone, next to a table of the most-tapped elements, with two marked as dead taps." />
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div class="feature-copy">
+            <h3>Product analytics, built in</h3>
+            <p>Trends, funnels, retention, breakdowns and custom events, in the style of Mixpanel.</p>
+            <p>Filter by platform and app version to see what changed in a release.</p>
+          </div>
+          <figure class="shot">
+            <img src="/img/funnels.webp" width="1400" height="527" loading="lazy" alt="A four-step funnel from Viewed Home to order completed, with 27% overall conversion and the drop-off at each step." />
+          </figure>
+        </article>
+
+        <div class="extras">
+          <div class="card">
+            <h3>AI-ready summaries</h3>
+            <p><strong>Copy AI summary</strong> turns any session into notes that Claude or ChatGPT can reason about: where people hesitated, tapped again and again, or went back and forth. Playback itself sends nothing to any AI service.</p>
+          </div>
+          <div class="card">
+            <h3>Your coding agent can install it</h3>
+            <p>The repo's <a href="https://github.com/Scylark/playback/blob/main/AGENTS.md">AGENTS.md</a> walks Claude Code, Cursor, Codex or Copilot through every step, including the privacy questions. The dashboard's Install page writes the prompt for you.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="your-data" class="section section-paper" aria-labelledby="data-title">
+      <div class="wrap">
+        <h2 id="data-title"><span class="line">No Playback server.</span> <span class="line"><mark>Your</mark> data stays in <mark>your</mark> database.</span></h2>
+        <ol class="steps">
+          <li>
+            <h3>Your website or app</h3>
+            <p>One script tag, or the React Native SDK. Form fields are always masked.</p>
+          </li>
+          <li>
+            <h3>Your Supabase project</h3>
+            <p>The free plan is enough. The public key can only add sessions, never read them.</p>
+          </li>
+          <li>
+            <h3>Your dashboard</h3>
+            <p>A static site on your own Vercel or Netlify. Only your team sees the data.</p>
+          </li>
+        </ol>
+        <p class="after-steps">No Playback account, API key or fee. Storage limits keep it inside Supabase's free 500&nbsp;MB, and old data is deleted after 90 days. An admin can change both on the dashboard's Storage page.</p>
+      </div>
+    </section>
+
+    <section id="privacy" class="section" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <h2 id="privacy-title">Private by default</h2>
+        <ul class="checks">
+          <li>Form fields are always masked, and typed text is never sent.</li>
+          <li>Anything you mark private is left out of recordings.</li>
+          <li>No cookies, and no IP addresses stored.</li>
+          <li>Nothing is captured when a visitor's browser sends Global Privacy Control.</li>
+          <li>Opt-in consent if you need it, and an opt-out that deletes anything not yet sent.</li>
+          <li>The web script only runs on the hostnames you list, so preview deploys and localhost stay out.</li>
+        </ul>
+        <p class="more"><a href="https://github.com/Scylark/playback/blob/main/docs/privacy-and-store-labels.md">Privacy policy wording and App Store and Google Play answers</a></p>
+      </div>
+    </section>
+
+    <section id="install" class="section section-paper" aria-labelledby="install-title">
+      <div class="wrap">
+        <h2 id="install-title">Set it up in about 30 minutes</h2>
+        <p class="section-lede">Make a free Supabase project, paste one SQL file into it, deploy the dashboard, then add Playback to your site or app.</p>
+        <div class="install-grid">
+          <div class="card">
+            <h3>A website</h3>
+            <p>One script tag, pinned to a release with a hash. The dashboard's Install page fills in your keys and says where to paste it in Google Tag Manager, WordPress, Webflow, Shopify, Framer, Squarespace or Wix.</p>
+            <p><a href="https://github.com/Scylark/playback/blob/main/docs/quickstart-web.md">Website guide</a></p>
+          </div>
+          <div class="card">
+            <h3>A React Native or Expo app</h3>
+            <p>One provider around your app. Pure TypeScript with no native module of its own, for React Native 0.72+ and Expo SDK 50+ on iOS and Android.</p>
+            <p><a href="https://github.com/Scylark/playback/blob/main/AGENTS.md">App guide</a></p>
+          </div>
+          <div class="card">
+            <h3>A coding agent</h3>
+            <p>Copy the prompt from the dashboard's Install page, or point Claude Code, Cursor, Codex or Copilot at AGENTS.md and ask it to install Playback.</p>
+            <p><a href="https://github.com/Scylark/playback/blob/main/AGENTS.md">AGENTS.md</a></p>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head">
+            <span>The website tag, with your own project's values</span>
+            <button type="button" class="copy" data-copy="script-tag" hidden>Copy</button>
+          </div>
+<pre tabindex="0" aria-label="The website script tag"><code id="script-tag">&lt;script defer
+  src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.0/dist/playback.min.js"
+  integrity="sha384-ie/RojtE2DMjs5WiRn43gXwEp5fX21J9Z1+v9XsnQzu5QSGqCCEGl9k5UsNT/I7/" crossorigin="anonymous"
+  data-app-id="my-site"
+  data-supabase-url="https://your-project.supabase.co"
+  data-supabase-key="sb_publishable_…"
+  data-hosts="example.com,*.example.com"
+  data-recordings="true"&gt;&lt;/script&gt;</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="wrap narrow">
+        <h2 id="faq-title">Questions</h2>
+        <details>
+          <summary>Is it really free?</summary>
+          <p>Yes. Playback is MIT-licensed, and there's no Playback account or fee. The data goes into your own Supabase project, where the free plan is enough to start, and the dashboard is a static site that Vercel's or Netlify's free plan can host.</p>
+        </details>
+        <details>
+          <summary>Who can see the data?</summary>
+          <p>Only the people you add to the dashboard. The key inside your site or app can add sessions but can't read anything, so it's safe to ship. If you paste a secret key by mistake, Playback refuses it and sends nothing.</p>
+        </details>
+        <details>
+          <summary>What does it work with?</summary>
+          <p>Any website, and React Native 0.72+ or Expo SDK 50+ apps on iOS and Android, including Expo Go. Native Swift and Kotlin apps and Flutter aren't supported yet.</p>
+        </details>
+        <details>
+          <summary>Is it on npm?</summary>
+          <p>Not yet. Websites load the script from jsDelivr, pinned to a release, or install it from a GitHub release tag. The React Native SDK installs from GitHub too.</p>
+        </details>
+        <details>
+          <summary>Does Playback send my sessions to an AI?</summary>
+          <p>No. <strong>Copy AI summary</strong> puts a prompt and the session on your clipboard, for you to paste into Claude, ChatGPT or another assistant. Playback sends nothing to any AI service.</p>
+        </details>
+        <details>
+          <summary>Wasn't this called <!-- rename:keep -->Recap<!-- /rename:keep -->?</summary>
+          <p>Yes, until version 2.0.0 in December 2026. Sites and apps set up under the old name keep working. The web script began as <!-- rename:keep -->recap-ux<!-- /rename:keep -->, an MIT-licensed browser tool for testing prototypes, whose author keeps the <!-- rename:keep -->Recap<!-- /rename:keep --> name.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Have a look around</h2>
+          <p>The demo is the whole dashboard with sample data from a made-up shop app and website. Nothing you do there is saved.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="https://www.producthunt.com/products/recap-10">Product Hunt</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>
