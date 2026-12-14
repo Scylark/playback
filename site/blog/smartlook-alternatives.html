@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smartlook shutdown: dates, data export and alternatives</title>
+  <meta name="description" content="Smartlook stops renewals, then shuts down on 30 September 2027. The dates, how to export your data, and alternatives for websites and React Native apps." />
+  <link rel="canonical" href="https://playbackux.com/blog/smartlook-alternatives" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="Smartlook shutdown: dates, data export and alternatives" />
+  <meta property="og:description" content="Smartlook stops renewals, then shuts down on 30 September 2027. The dates, how to export your data, and alternatives for websites and React Native apps." />
+  <meta property="og:url" content="https://playbackux.com/blog/smartlook-alternatives" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/smartlook-alternatives.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/smartlook-alternatives#article","headline":"Smartlook is shutting down: the dates, exporting your data, and alternatives","description":"Smartlook stops renewals, then shuts down on 30 September 2027. The dates, how to export your data, and alternatives for websites and React Native apps.","abstract":"Smartlook is being wound down. It stopped selling new plans on 31 May 2026 and renewals on 31 August 2026. Paid subscriptions and support end on 31 August 2027, and the platform shuts down with its data deleted on 30 September 2027. Export what you need through Smartlook's REST API before then. Alternatives include Splunk's Digital Experience Analytics, PostHog, Microsoft Clarity, LogRocket and Playback.","url":"https://playbackux.com/blog/smartlook-alternatives","mainEntityOfPage":"https://playbackux.com/blog/smartlook-alternatives","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"smartlook alternative, smartlook shutting down, smartlook end of life, smartlook replacement, mobile session replay","wordCount":806,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"Smartlook is shutting down: the dates, exporting your data, and alternatives","item":"https://playbackux.com/blog/smartlook-alternatives"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When does Smartlook shut down?","acceptedAnswer":{"@type":"Answer","text":"The platform is decommissioned on 30 September 2027, when remaining data is deleted. Before that, paid subscriptions and support end on 31 August 2027. New plans stopped on 31 May 2026 and renewals on 31 August 2026."}},{"@type":"Question","name":"Can I export my Smartlook data?","acceptedAnswer":{"@type":"Answer","text":"Yes, through the Smartlook REST API, before your subscription ends and no later than 31 August 2027. Splunk won't migrate historical data to its successor product."}},{"@type":"Question","name":"What replaces Smartlook?","acceptedAnswer":{"@type":"Answer","text":"Splunk's own successor is Digital Experience Analytics in Splunk Observability Cloud, and subscriptions don't move over automatically. Other options include PostHog, Microsoft Clarity, LogRocket, FullStory, UXCam and Playback."}},{"@type":"Question","name":"Is there a free Smartlook alternative for mobile apps?","acceptedAnswer":{"@type":"Answer","text":"Yes. Microsoft Clarity is free with no traffic limits, PostHog includes 2,500 mobile recordings a month, and LogRocket includes 1,000 sessions a month. Playback is free and open source and supports React Native and Expo apps."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>Smartlook is shutting down: the dates, exporting your data, and alternatives</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 4 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>Smartlook is being wound down. It stopped selling new plans on 31 May 2026 and renewals on 31 August 2026. Paid subscriptions and support end on 31 August 2027, and the platform shuts down with its data deleted on 30 September 2027. Export what you need through Smartlook's REST API before then. Alternatives include Splunk's Digital Experience Analytics, PostHog, Microsoft Clarity, LogRocket and Playback.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#the-dates">The dates</a></li><li><a href="#what-happens-to-your-data">What happens to your data</a></li><li><a href="#what-to-look-for-in-a-replacement">What to look for in a replacement</a></li><li><a href="#alternatives-compared">Alternatives compared</a></li><li><a href="#migration-checklist">Migration checklist</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p>Smartlook recorded sessions on websites and in mobile apps, which made it one of the few tools that covered both. It's now being shut down, and its historical data won't be carried over to its successor. If you rely on it, you have until August 2027 to export your data and switch.</p>
+<p>I maintain <a href="/">Playback</a>, one of the alternatives below. It's in the table with the same columns as the rest. The dates and figures come from <a href="https://www.smartlook.com/">smartlook.com</a> and each vendor's own pricing and docs, checked on 14 December 2026.</p>
+<h2 id="the-dates">The dates</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Date</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">31 May 2026</th><td>End of sale: no new paid plans</td></tr><tr><th scope="row">31 August 2026</th><td>End of renewals: existing accounts can't renew or expand</td></tr><tr><th scope="row">31 August 2027</th><td>All paid subscriptions end and support stops; last day to export data</td></tr><tr><th scope="row">30 September 2027</th><td>Platform shut down; remaining data deleted</td></tr></tbody></table></div>
+<p>Smartlook's successor is <strong>Digital Experience Analytics</strong> in Splunk Observability Cloud. Subscriptions don't move over automatically.</p>
+<h2 id="what-happens-to-your-data">What happens to your data</h2>
+<p>Splunk won't migrate Smartlook's historical data. <a href="https://www.smartlook.com/">Smartlook's notice</a> says to export what you need through the Smartlook REST API before your subscription ends, and by 31 August 2027 at the latest. Before you start:</p>
+<ul><li><strong>Decide what's worth keeping.</strong> Old recordings are rarely watched. Funnel results, event counts and notes on known problems usually matter more.</li><li><strong>Check your retention promises.</strong> If your privacy policy says recordings are deleted after a set time, exported copies must follow the same rule.</li><li><strong>Keep exports somewhere access-controlled.</strong> A folder of session data on someone's laptop is a privacy problem.</li></ul>
+<h2 id="what-to-look-for-in-a-replacement">What to look for in a replacement</h2>
+<p>Smartlook covered websites and apps in one product, so check five things:</p>
+<ol><li><strong>Mobile SDKs that match your app.</strong> Native iOS and Android, React Native or Flutter. For Expo, check whether the SDK needs a development build: most do.</li><li><strong>Web and mobile in one place,</strong> if you used Smartlook for both.</li><li><strong>The pricing model.</strong> Per session, per recording, or quote-only.</li><li><strong>Where the data lives,</strong> and whether the vendor can reuse it.</li><li><strong>Masking defaults</strong> for typed text and personal details on screen.</li></ol>
+<h2 id="alternatives-compared">Alternatives compared</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Tool</th><th scope="col">Websites</th><th scope="col">Mobile apps</th><th scope="col">Free allowance</th><th scope="col">Paid from</th><th scope="col">Open source</th></tr></thead><tbody><tr><th scope="row">Splunk Digital Experience Analytics</th><td>Yes</td><td>Smartlook's successor; check SDK coverage</td><td>Not checked</td><td>Part of Splunk Observability Cloud</td><td>No</td></tr><tr><th scope="row"><a href="https://posthog.com/pricing">PostHog</a></th><td>Yes</td><td>Yes, including React Native</td><td>5,000 web and 2,500 mobile recordings a month</td><td>$0.005 per web recording after that</td><td>MIT</td></tr><tr><th scope="row"><a href="https://learn.microsoft.com/en-us/clarity/faq">Microsoft Clarity</a></th><td>Yes</td><td>Yes, including React Native</td><td>No traffic limits; recordings kept 30 days</td><td>Free</td><td>No</td></tr><tr><th scope="row"><a href="https://logrocket.com/pricing">LogRocket</a></th><td>Yes</td><td>Yes, including React Native</td><td>1,000 sessions a month</td><td>$83 a month (annual) for 10,000 sessions</td><td>No</td></tr><tr><th scope="row"><a href="https://www.fullstory.com/plans/">FullStory</a></th><td>Yes</td><td>Yes; free-plan coverage not stated</td><td>30,000 sessions a month</td><td>Not published</td><td>No</td></tr><tr><th scope="row"><a href="https://uxcam.com/plans/">UXCam</a></th><td>Not checked</td><td>Yes, mobile-first</td><td>No free plan; 14-day trial</td><td>Quote only</td><td>No</td></tr><tr><th scope="row"><a href="https://github.com/Scylark/playback">Playback</a></th><td>Yes</td><td>React Native and Expo</td><td>Free; limited only by your Supabase plan</td><td>Free</td><td>MIT</td></tr></tbody></table></div>
+<h3 id="which-one-fits">Which one fits</h3>
+<ul><li><strong>You want the official path:</strong> Splunk's Digital Experience Analytics, especially if you already use Splunk for monitoring.</li><li><strong>You want a free hosted tool:</strong> Microsoft Clarity. It has no traffic limits and covers apps, but recordings last 30 days and the data goes to Microsoft.</li><li><strong>You want analytics and replay together:</strong> PostHog. It has a large free allowance and US or EU hosting.</li><li><strong>You mostly used Smartlook to debug:</strong> LogRocket.</li><li><strong>You want web and React Native in your own database:</strong> Playback. It's free and MIT-licensed, the data goes straight into your own Supabase project, and the SDK runs in Expo Go because it has no native modules.</li></ul>
+<p>Playback is new (version 2.0.0, December 2026). Its mobile SDK has run on Android but not yet on an iPhone, and it doesn't support native Swift, Kotlin or Flutter apps. If you need those, or a support contract, pick another tool.</p>
+<h2 id="migration-checklist">Migration checklist</h2>
+<ol><li>Export the data you need through Smartlook's REST API before 31 August 2027.</li><li>List every place Smartlook runs: each website, each app and each build flavour.</li><li>Choose the replacement and add it alongside Smartlook, so you can compare for a few weeks.</li><li>Recreate your key events, funnels and saved filters in the new tool.</li><li>Check masking on every screen that shows personal details.</li><li>Update your consent banner, privacy policy, and App Store and Google Play answers to name the new tool.</li><li>Remove the Smartlook SDK and script, and release new app versions without it.</li><li>Delete exported data once you no longer need it, following your retention policy.</li></ol>
+<h2 id="questions">Questions</h2>
+<h3 id="when-does-smartlook-shut-down">When does Smartlook shut down?</h3>
+<p>The platform is decommissioned on 30 September 2027, when remaining data is deleted. Before that, paid subscriptions and support end on 31 August 2027. New plans stopped on 31 May 2026 and renewals on 31 August 2026.</p>
+<h3 id="can-i-export-my-smartlook-data">Can I export my Smartlook data?</h3>
+<p>Yes, through the Smartlook REST API, before your subscription ends and no later than 31 August 2027. Splunk won't migrate historical data to its successor product.</p>
+<h3 id="what-replaces-smartlook">What replaces Smartlook?</h3>
+<p>Splunk's own successor is Digital Experience Analytics in Splunk Observability Cloud, and subscriptions don't move over automatically. Other options include PostHog, Microsoft Clarity, LogRocket, FullStory, UXCam and Playback.</p>
+<h3 id="is-there-a-free-smartlook-alternative-for-mobile-apps">Is there a free Smartlook alternative for mobile apps?</h3>
+<p>Yes. Microsoft Clarity is free with no traffic limits, PostHog includes 2,500 mobile recordings a month, and LogRocket includes 1,000 sessions a month. Playback is free and open source and supports React Native and Expo apps.</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/react-native-session-replay">Session replay for React Native and Expo: how it works and which tool to use</a><span>How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.</span></li><li><a href="/blog/free-hotjar-alternatives">Free Hotjar alternatives in 2026: what's actually free, and what you give up</a><span>Hotjar no longer takes new sign-ups. Free alternatives compared on session limits, retention, mobile apps and who holds the data: Clarity, PostHog and more.</span></li><li><a href="/blog/open-source-session-replay">Open-source and self-hosted session replay: what you actually have to run</a><span>Open-source and self-hosted session replay compared on licence, the servers each needs, mobile support and support status: PostHog, OpenReplay, rrweb and more.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>

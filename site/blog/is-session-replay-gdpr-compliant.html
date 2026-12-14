@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Is session replay GDPR compliant? CNIL, EDPB and ICO</title>
+  <meta name="description" content="Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist." />
+  <link rel="canonical" href="https://playbackux.com/blog/is-session-replay-gdpr-compliant" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="Is session replay GDPR compliant? CNIL, EDPB and ICO" />
+  <meta property="og:description" content="Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist." />
+  <meta property="og:url" content="https://playbackux.com/blog/is-session-replay-gdpr-compliant" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/is-session-replay-gdpr-compliant.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/is-session-replay-gdpr-compliant#article","headline":"Is session replay GDPR compliant? What the CNIL, EDPB and ICO say","description":"Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist.","abstract":"It can be, but that depends on how you set it up, not on the tool. In the EU, session replay needs the visitor's consent before it starts. France's CNIL said so in a recommendation adopted in October 2026, which covers websites and apps. You also need masking, short retention and a contract with any vendor. The UK's new analytics exception is narrower than it looks.","url":"https://playbackux.com/blog/is-session-replay-gdpr-compliant","mainEntityOfPage":"https://playbackux.com/blog/is-session-replay-gdpr-compliant","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"is session replay gdpr compliant, session replay gdpr, session replay privacy, session recording consent, cnil session replay","wordCount":1902,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"Is session replay GDPR compliant? What the CNIL, EDPB and ICO say","item":"https://playbackux.com/blog/is-session-replay-gdpr-compliant"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need a cookie banner for session replay if it doesn't use cookies?","acceptedAnswer":{"@type":"Answer","text":"In the EU, yes. The consent rule covers reading and storing information on a device by any means, not only cookies. The EDPB says it includes SDKs and similar technologies, and the CNIL's session replay recommendation covers mobile identifiers in apps."}},{"@type":"Question","name":"Is Microsoft Clarity GDPR compliant?","acceptedAnswer":{"@type":"Answer","text":"That depends on how you use it, as with any tool. Microsoft has required a valid consent signal for visitors from the EEA, the UK and Switzerland since 31 October 2025. Without one, Clarity doesn't work fully for those visitors."}},{"@type":"Question","name":"Does self-hosting make session replay GDPR compliant?","acceptedAnswer":{"@type":"Answer","text":"No. Keeping recordings in your own database removes a third party and makes deletion and retention easier to control. You still need consent, masking, a retention limit and a privacy notice."}},{"@type":"Question","name":"How long can I keep session recordings?","acceptedAnswer":{"@type":"Answer","text":"The CNIL suggests a few months for fixing errors and improving the experience, limited to the current version of the site. For customer support it suggests a few hours after the session ends. Set automatic deletion rather than relying on someone to clear them."}},{"@type":"Question","name":"Is session replay legal in the US?","acceptedAnswer":{"@type":"Answer","text":"There's no federal ban, but it has drawn class actions under state wiretap laws. Disclose it in your privacy policy, ask for consent where you can and mask sensitive data."}},{"@type":"Question","name":"Does the UK's new analytics exception cover session replay?","acceptedAnswer":{"@type":"Answer","text":"The ICO's guidance doesn't say. The exception covers aggregate statistics to improve a service, not monitoring individuals. My reading is that individual replays need consent, while aggregated heatmaps and counts may fit the exception if you give clear information and a simple way to object."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>Is session replay GDPR compliant? What the CNIL, EDPB and ICO say</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 8 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>It can be, but that depends on how you set it up, not on the tool. In the EU, session replay needs the visitor's consent before it starts. France's CNIL said so in a recommendation adopted in October 2026, which covers websites and apps. You also need masking, short retention and a contract with any vendor. The UK's new analytics exception is narrower than it looks.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#two-laws-two-questions">Two laws, two questions</a></li><li><a href="#does-session-replay-need-consent-in-the-eu">Does session replay need consent in the EU?</a></li><li><a href="#the-uk-pecr-and-the-new-analytics-exception">The UK: PECR and the new analytics exception</a></li><li><a href="#what-the-cnil-expects-in-practice">What the CNIL expects in practice</a></li><li><a href="#controller-processor-or-neither">Controller, processor, or neither?</a></li><li><a href="#consent-in-practice">Consent in practice</a></li><li><a href="#the-us-wiretap-lawsuits">The US: wiretap lawsuits</a></li><li><a href="#app-store-and-google-play-disclosures">App Store and Google Play disclosures</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p>Most of the pages answering this question are written by companies that sell session replay. Their answer is &quot;yes, with our tool&quot;. The honest answer is that compliance depends on how you set replay up, and since late 2026 there's a regulator's text that says exactly what that means.</p>
+<p>This guide sets out what the regulators have published, with links to the primary texts, and separates what they say from my own reading. It was last checked on 14 December 2026. It isn't legal advice; for a product that handles health, financial or children's data, talk to a lawyer.</p>
+<p>I maintain <a href="/">Playback</a>, an open-source session replay tool. Where its settings are relevant I say so, but nothing here depends on using it.</p>
+<h2 id="two-laws-two-questions">Two laws, two questions</h2>
+<p>Session replay is covered by two separate sets of rules, and most confusion comes from mixing them up.</p>
+<ol><li><strong>Device access: the ePrivacy rules.</strong> Article 5(3) of the ePrivacy Directive says you need consent to store information on, or read information from, someone's device, unless it's strictly necessary for the service they asked for. In France it's Article 82 of the Data Protection Act. In the UK it's regulation 6 of PECR. This applies whether or not the data is personal.</li><li><strong>The data itself: the GDPR.</strong> A recording that can be linked to a person is personal data. You need a lawful basis, a clear privacy notice, data minimisation, a retention limit, a way to honour people's rights, and a contract with anyone who processes the data for you.</li></ol>
+<p>&quot;We don't use cookies&quot; doesn't get you out of the first one. The European Data Protection Board's <a href="https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf">Guidelines 2/2023</a>, adopted in final form on 7 October 2024, say Article 5(3) covers &quot;similar technologies&quot; as well as cookies. Their examples include tracking pixels, URL tracking and local processing. Paragraph 34 says that instructing a device to send stored information through a protocol or an SDK is covered too. A replay script or SDK reads from the device to do its job.</p>
+<h2 id="does-session-replay-need-consent-in-the-eu">Does session replay need consent in the EU?</h2>
+<p>Yes, according to the only EU regulator that has published guidance specifically about it.</p>
+<p>France's data protection authority, the CNIL, adopted a <a href="https://www.cnil.fr/fr/rejeu-de-session-recommandation">recommendation on session replay</a> on 8 October 2026 (Deliberation 2026-114) and published it on 5 November 2026. The <a href="https://www.cnil.fr/sites/default/files/2026-11/rejeu_session_recommandation.pdf">full text (PDF, in French)</a> says the trackers session replay uses involve read and write operations on the device. Those operations need prior consent: they don't exist only to make communication possible, and they aren't strictly necessary, because the service could be provided without them.</p>
+<p>It applies to websites and mobile apps. On the web the trackers can be cookies; in apps, mobile identifiers.</p>
+<p>Two caveats:</p>
+<ul><li>The recommendation says it isn't regulatory in character and isn't exhaustive. It isn't a new law. It's how the CNIL reads the existing law, and what it will measure you against.</li><li>I found no other EU or UK regulator with guidance dedicated to session replay as of December 2026. The CNIL's reasoning follows the EDPB's reading of Article 5(3), which applies across the EU. Assume consent is needed elsewhere in the EU unless your own regulator says otherwise.</li></ul>
+<h2 id="the-uk-pecr-and-the-new-analytics-exception">The UK: PECR and the new analytics exception</h2>
+<p>The UK changed its rules in 2026. Section 112 of the Data (Use and Access) Act 2025 came into force on <a href="https://www.legislation.gov.uk/uksi/2026/82/made">5 February 2026</a>. It adds an exception to PECR's consent rule for storage and access whose sole purpose is collecting statistical information about how a service is used, in order to improve it. To rely on it you must give clear information and a simple, free way to object.</p>
+<p>The ICO published its <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/">final guidance on storage and access technologies</a> on 29 April 2026. Its <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/">chapter on the exceptions</a> says the statistical exception is &quot;not a broad exception&quot;. It covers aggregate statistics, not identifying, tracking or monitoring individuals. The ICO also says the same technology can't be used for other purposes at the same time.</p>
+<p>The guidance doesn't mention session replay, session recording or heatmaps anywhere. What follows is <strong>my reading, not the ICO's</strong>. Counting visits and pooling tap positions into a heatmap look like aggregate statistics. Replaying one person's visit is watching an individual, which is what the ICO says the exception doesn't cover. Until the ICO says otherwise, ask UK visitors for consent before recording replays.</p>
+<h2 id="what-the-cnil-expects-in-practice">What the CNIL expects in practice</h2>
+<p>The CNIL's recommendation is more practical than most guidance. These are its main measures, with the section of the PDF each comes from.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">CNIL expects</th><th scope="col">What that means</th><th scope="col">How to do it</th></tr></thead><tbody><tr><th scope="row">Limited purposes (§4)</th><td>Only three: finding technical errors, improving the experience, and customer support. Not ad retargeting</td><td>Write the purpose down; don't feed recordings into advertising</td></tr><tr><th scope="row">Clear banner wording (§5.2)</th><td>Session replay named as its own purpose on the first layer of the banner, with detail one click away</td><td>A separate consent toggle for &quot;recording your visit to fix problems&quot;</td></tr><tr><th scope="row">Masking on by default (§7.1)</th><td>Images, forms, text fields, fields filled in dynamically, clicks on on-screen keypads, chatbot conversations</td><td>Turn masking on before recording, then unmask only what you need</td></tr><tr><th scope="row">Never collect passwords or bank details (§7.3)</th><td>Blocked at collection, not hidden in the player</td><td>Use a tool that never sends them, and check it on your own forms</td></tr><tr><th scope="row">Record fewer sessions (§7.1)</th><td>Random sampling, recording only after a trigger event, or deleting unneeded sessions quickly</td><td>A sample rate, or recording only around an error</td></tr><tr><th scope="row">Fewer identifiers (§7.1)</th><td>A random session ID or a pseudonymous ID, not an account ID</td><td>Don't attach emails or names to sessions</td></tr><tr><th scope="row">Short retention (§7.2, annex 1)</th><td>A few months for errors and UX work, limited to the current version of the site; a few hours after the session ends for support</td><td>Automatic deletion, set per purpose</td></tr><tr><th scope="row">Delete one session (§7.2)</th><td>Tools should let you delete an individual session</td><td>Check you can find and delete one person's recordings</td></tr></tbody></table></div>
+<h2 id="controller-processor-or-neither">Controller, processor, or neither?</h2>
+<p>The CNIL's roles (§3.2) matter when you sign the contract:</p>
+<ul><li><strong>You</strong>, the site or app publisher, are generally the controller.</li><li><strong>A vendor that only processes recordings for you</strong> is a processor. You need a data processing agreement under Article 28 of the GDPR.</li><li><strong>A vendor that reuses the data for its own purposes</strong>, such as improving its product, is a controller for that reuse. It is also a joint controller with you for the read and write operations on the device. That needs an Article 26 arrangement, which is a much bigger commitment than a standard processing agreement.</li></ul>
+<p>Read the vendor's terms for any right to use your session data for its own purposes.</p>
+<p>With a self-hosted or own-database tool there's no replay vendor in the data path. Your hosting provider is your processor instead (for Playback, that's Supabase), so you need its processing agreement. Self-hosting removes a third party. It doesn't remove the need for consent, masking or retention limits.</p>
+<h2 id="consent-in-practice">Consent in practice</h2>
+<p>On a website:</p>
+<ul><li>Don't load or start recording until the visitor agrees, and stop when they withdraw.</li><li>Respect Global Privacy Control where you can.</li><li>Put the consent switch where people can find it later, not just in the first banner.</li></ul>
+<p>In an app:</p>
+<ul><li>Ask on your existing consent screen and start recording only after a yes.</li><li>Give a settings switch that turns it off and deletes anything not yet uploaded.</li></ul>
+<p>With Playback, <code>data-require-consent=&quot;true&quot;</code> on a website (or <code>requireConsent: true</code> in an app) records nothing until you call <code>Playback.optIn()</code> (<code>playback.optIn()</code> in apps). <code>optOut()</code> stops recording and deletes what wasn't sent, and Global Privacy Control is respected by default. On Shopify, <code>data-shopify-consent=&quot;true&quot;</code> follows the store's own cookie banner.</p>
+<h2 id="the-us-wiretap-lawsuits">The US: wiretap lawsuits</h2>
+<p>There's no federal consent rule for session replay in the US. Instead, website owners and replay vendors have faced class actions under state wiretap laws, especially California's Invasion of Privacy Act. <a href="https://www.loeb.com/en/insights/publications/2025/07/understanding-session-replay-legal-risks-and-how-to-mitigate-them">Loeb &amp; Loeb's July 2025 overview</a> describes the claims and notes that courts disagree on key questions.</p>
+<p>One appeal court decision is worth knowing. In <a href="https://cdn.ca9.uscourts.gov/datastore/opinions/2025/08/26/24-14.pdf">Popa v. Microsoft</a> (9th Circuit, 26 August 2025), a shopper sued over Microsoft Clarity recordings on a pet-supplies retailer's website. She claimed under Pennsylvania's wiretap law and for intrusion upon seclusion. The court upheld the dismissal because she hadn't shown a concrete injury, so she had no standing to sue in federal court. It didn't decide whether session replay is lawful, and state courts and other circuits may see it differently.</p>
+<p>The practical steps are the same as in Europe:</p>
+<ul><li>Disclose session replay in your privacy policy.</li><li>Ask for consent where you can.</li><li>Mask anything sensitive.</li><li>Don't record pages where people type health or financial details.</li></ul>
+<h2 id="app-store-and-google-play-disclosures">App Store and Google Play disclosures</h2>
+<p>Both stores make you declare what analytics SDKs collect, including third-party ones:</p>
+<ul><li><strong>Apple's <a href="https://developer.apple.com/app-store/app-privacy-details/">App Privacy details</a></strong> list taps, clicks and scrolling under <strong>Product Interaction</strong>. You must declare collection by &quot;third-party partners whose code you integrate&quot;. The data counts as linked to the user if you attach a user ID. It counts as tracking only if it's combined with other companies' data for advertising, or shared with data brokers.</li><li><strong>Google Play's <a href="https://support.google.com/googleplay/android-developer/answer/10787469">Data safety form</a></strong> covers this under <strong>App activity → App interactions</strong>, and you must include what third-party libraries and SDKs collect.</li></ul>
+<p>Playback's <a href="https://github.com/Scylark/playback/blob/main/docs/mobile-privacy.md">mobile privacy notes</a> have copy-paste answers for both forms and a privacy manifest block.</p>
+<h2 id="checklist">Checklist</h2>
+<ul><li><strong>Purpose:</strong> written down, limited to fixing errors, improving the experience or support. Not advertising.</li><li><strong>Consent:</strong> collected before recording starts, separately named in the banner, easy to withdraw.</li><li><strong>Masking:</strong> on by default; form fields, passwords and payment details never collected; personal text on screen marked private.</li><li><strong>Sampling:</strong> record a share of sessions, or only after a trigger.</li><li><strong>Identifiers:</strong> random or pseudonymous, not emails.</li><li><strong>Retention:</strong> automatic deletion; months at most for UX work, hours for support.</li><li><strong>Rights:</strong> you can find and delete one person's sessions.</li><li><strong>Contracts:</strong> a processing agreement with your vendor or host, and checked terms on reuse.</li><li><strong>Disclosure:</strong> privacy policy, App Store and Google Play answers updated.</li><li><strong>Test it:</strong> watch your own session on every sensitive screen before going live.</li></ul>
+<h2 id="questions">Questions</h2>
+<h3 id="do-i-need-a-cookie-banner-for-session-replay-if-it-doesn-t-use-cookies">Do I need a cookie banner for session replay if it doesn't use cookies?</h3>
+<p>In the EU, yes. The consent rule covers reading and storing information on a device by any means, not only cookies. The EDPB says it includes SDKs and similar technologies, and the CNIL's session replay recommendation covers mobile identifiers in apps.</p>
+<h3 id="is-microsoft-clarity-gdpr-compliant">Is Microsoft Clarity GDPR compliant?</h3>
+<p>That depends on how you use it, as with any tool. Microsoft has required a valid consent signal for visitors from the EEA, the UK and Switzerland since <a href="https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode">31 October 2025</a>. Without one, Clarity doesn't work fully for those visitors.</p>
+<h3 id="does-self-hosting-make-session-replay-gdpr-compliant">Does self-hosting make session replay GDPR compliant?</h3>
+<p>No. Keeping recordings in your own database removes a third party and makes deletion and retention easier to control. You still need consent, masking, a retention limit and a privacy notice.</p>
+<h3 id="how-long-can-i-keep-session-recordings">How long can I keep session recordings?</h3>
+<p>The CNIL suggests a few months for fixing errors and improving the experience, limited to the current version of the site. For customer support it suggests a few hours after the session ends. Set automatic deletion rather than relying on someone to clear them.</p>
+<h3 id="is-session-replay-legal-in-the-us">Is session replay legal in the US?</h3>
+<p>There's no federal ban, but it has drawn class actions under state wiretap laws. Disclose it in your privacy policy, ask for consent where you can and mask sensitive data.</p>
+<h3 id="does-the-uk-s-new-analytics-exception-cover-session-replay">Does the UK's new analytics exception cover session replay?</h3>
+<p>The ICO's guidance doesn't say. The exception covers aggregate statistics to improve a service, not monitoring individuals. My reading is that individual replays need consent, while aggregated heatmaps and counts may fit the exception if you give clear information and a simple way to object.</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/what-is-session-replay">What is session replay? How it works, what it records, and when to use it</a><span>How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using.</span></li><li><a href="/blog/react-native-session-replay">Session replay for React Native and Expo: how it works and which tool to use</a><span>How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.</span></li><li><a href="/blog/open-source-session-replay">Open-source and self-hosted session replay: what you actually have to run</a><span>Open-source and self-hosted session replay compared on licence, the servers each needs, mobile support and support status: PostHog, OpenReplay, rrweb and more.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>

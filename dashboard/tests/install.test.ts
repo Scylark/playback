@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PLAYBACK_WEB, agentPrompt, cleanAppId, hostsValue, keyProblem, scriptTag, siteHosts, skipValue } from '../src/lib/install';
@@ -26,7 +26,16 @@ describe('install page helpers', () => {
     const site = readFileSync(join(path!, '..', 'site', 'index.html'), 'utf8');
     expect(site).toContain(`src="${PLAYBACK_WEB.src}"`);
     expect(site).toContain(`integrity="${PLAYBACK_WEB.integrity}"`);
-    for (const [, v] of site.matchAll(/Scylark\/playback[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(PLAYBACK_WEB.version);
+    // So do the blog's sources and the pages and AI-tool files written from them.
+    const siteDir = join(path!, '..', 'site');
+    const pages = ['index.html', 'llms.txt', 'llms-full.txt'];
+    for (const dir of ['blog', 'posts']) if (existsSync(join(siteDir, dir))) for (const f of readdirSync(join(siteDir, dir))) if (/\.(html|md)$/.test(f)) pages.push(join(dir, f));
+    for (const f of pages) {
+      if (!existsSync(join(siteDir, f))) continue;
+      const text = readFileSync(join(siteDir, f), 'utf8');
+      for (const [, v] of text.matchAll(/Scylark\/playback[@#]v(\d+\.\d+\.\d+)/g)) expect(v, f).toBe(PLAYBACK_WEB.version);
+      for (const [, v] of text.matchAll(/integrity="(sha384-[^"]+)"/g)) expect(v, f).toBe(PLAYBACK_WEB.integrity);
+    }
   });
 
   it('cleans names and addresses', () => {

@@ -1,24 +1,53 @@
 # The Playback website
 
-A one-page site for Playback: plain HTML, CSS and a few lines of JavaScript, with no build step and
-nothing loaded from other sites. Fonts, pictures and the demo video are all served from here.
+A small site for Playback, a home page and a blog: plain HTML, CSS and a few lines of JavaScript, with
+no build step on the host and nothing loaded from other sites. Fonts, pictures and the demo video are
+all served from here.
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The page. Its copy follows `README.md` and the launch kit's checked facts |
 | `styles.css`, `main.js` | Styles, and the video pause button and the copy button (the page works without it) |
 | `vercel.json` | Security headers (a strict Content-Security-Policy: everything comes from this site) and caching |
-| `404.html`, `robots.txt`, `sitemap.xml` | The rest of a small site |
+| `posts/` | The blog's sources: one Markdown file per post, and `_llms.md` for `llms.txt`. Not deployed |
+| `blog/`, `feed.xml`, `sitemap.xml`, `llms.txt`, `llms-full.txt` | Written from `posts/` by `scripts/build-site.mjs`; don't edit them by hand |
+| `404.html`, `robots.txt` | The rest of a small site |
 | `img/` | Mascot and icons from `dashboard/public/`, the social image from `assets/launch/`, the demo loop made from `assets/playback-demo.gif`, and screenshots of the live demo |
 | `fonts/` | Young Serif, Inter and IBM Plex Mono (SIL Open Font Licence, files alongside), the same faces as the dashboard |
 
 The script tag on the page must match the current release. When the tag changes in the README, change it
 here too: `dashboard/tests/install.test.ts` fails until they match.
 
+## The blog
+
+Write a post as `posts/<slug>.md`, then run `node scripts/build-site.mjs` and commit what it writes.
+CI runs `node scripts/build-site.mjs --check`, which fails if a written page is out of date.
+
+```markdown
+---
+title: The heading on the page
+seo_title: Optional, at most 60 characters, for search results (the title is used if it's missing)
+description: At most 165 characters, for search results and link previews
+date: 2026-12-14
+updated: Optional, the date it last changed
+summary: Two or three sentences that answer the question. Shown as "Short answer" and given to AI tools
+keywords: comma, separated
+related: other-post-slug, another-post-slug
+---
+```
+
+- An `## Questions` section whose questions are `###` headings becomes FAQ structured data.
+- Each post gets a contents list (three or more `##` sections), Article and breadcrumb structured data,
+  a plain Markdown copy at `/blog/<slug>.md`, and a place in the feed, the sitemap and `llms.txt`.
+- The build fails on a link to a post or file that doesn't exist, and on a `related` slug that doesn't.
+- Posts compare Playback with other tools, under James's name. Check every figure against the vendor's
+  own page, link to it, say when it was checked, write "not stated" rather than guess, and keep a
+  "when not to use Playback" section. Change `updated` when you recheck a post.
+
 ## Preview and deploy
 
 Any static server works, for example `python3 -m http.server -d site`. (That won't send the headers in
-`vercel.json`.)
+`vercel.json`, and blog addresses need `.html` on the end, because only Vercel drops it.)
 
 ```bash
 scripts/deploy-site.sh          # a preview address

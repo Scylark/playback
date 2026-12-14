@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open-source and self-hosted session replay compared</title>
+  <meta name="description" content="Open-source and self-hosted session replay compared on licence, the servers each needs, mobile support and support status: PostHog, OpenReplay, rrweb and more." />
+  <link rel="canonical" href="https://playbackux.com/blog/open-source-session-replay" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="Open-source and self-hosted session replay compared" />
+  <meta property="og:description" content="Open-source and self-hosted session replay compared on licence, the servers each needs, mobile support and support status: PostHog, OpenReplay, rrweb and more." />
+  <meta property="og:url" content="https://playbackux.com/blog/open-source-session-replay" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/open-source-session-replay.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/open-source-session-replay#article","headline":"Open-source and self-hosted session replay: what you actually have to run","description":"Open-source and self-hosted session replay compared on licence, the servers each needs, mobile support and support status: PostHog, OpenReplay, rrweb and more.","abstract":"The main open-source options are PostHog (MIT, but self-hosting is unsupported and wants a 16 GB server), OpenReplay (mostly AGPLv3, from an 8 GB server), the rrweb library (MIT, but you build storage and the dashboard yourself) and Playback (MIT, runs in a free Supabase project with no server of your own). Sentry is source-available rather than open source, and Matomo's session recording is a paid plugin.","url":"https://playbackux.com/blog/open-source-session-replay","mainEntityOfPage":"https://playbackux.com/blog/open-source-session-replay","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"open source session replay, self-hosted session replay, self hosted session recording, rrweb session replay, open source hotjar alternative","wordCount":1487,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"Open-source and self-hosted session replay: what you actually have to run","item":"https://playbackux.com/blog/open-source-session-replay"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is PostHog self-hosting still supported?","acceptedAnswer":{"@type":"Answer","text":"You can still self-host PostHog with its MIT Docker Compose deploy, but PostHog says it's officially unsupported and offers no paid support for it. It recommends a 4 vCPU, 16 GB server and suggests self-hosting only below about 300,000 events and 1,000 recordings a month."}},{"@type":"Question","name":"What happened to Highlight.io?","acceptedAnswer":{"@type":"Answer","text":"LaunchDarkly announced it had acquired Highlight on 21 April 2025, and highlight.io now redirects to LaunchDarkly. Lists that still recommend Highlight as a self-hosted option are out of date."}},{"@type":"Question","name":"Can I self-host rrweb?","acceptedAnswer":{"@type":"Answer","text":"rrweb is a library, so there's nothing to host until you build it: it records and replays, and you provide the upload endpoint, storage, search and dashboard. If you want those ready-made, use a tool built on rrweb, such as Playback for websites."}},{"@type":"Question","name":"Is Sentry open source?","acceptedAnswer":{"@type":"Answer","text":"Not in the strict sense. Sentry's self-hosted edition uses the Functional Source License, which is source-available. Each release becomes Apache 2.0 two years after it's published."}},{"@type":"Question","name":"What's the cheapest way to self-host session replay?","acceptedAnswer":{"@type":"Answer","text":"The cheapest setup needs no server at all. Playback writes to a free Supabase project and its dashboard runs on a free static host, so for small apps it costs nothing. If you want a server-based tool, OpenReplay's documented minimum (2 vCPU, 8 GB RAM) is lower than PostHog's (4 vCPU, 16 GB)."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>Open-source and self-hosted session replay: what you actually have to run</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 6 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>The main open-source options are PostHog (MIT, but self-hosting is unsupported and wants a 16 GB server), OpenReplay (mostly AGPLv3, from an 8 GB server), the rrweb library (MIT, but you build storage and the dashboard yourself) and Playback (MIT, runs in a free Supabase project with no server of your own). Sentry is source-available rather than open source, and Matomo's session recording is a paid plugin.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#what-counts-as-open-source-here">What counts as open source here</a></li><li><a href="#the-comparison">The comparison</a></li><li><a href="#tool-by-tool">Tool by tool</a></li><li><a href="#running-costs-what-self-hosting-actually-takes">Running costs: what self-hosting actually takes</a></li><li><a href="#web-react-native-and-expo">Web, React Native and Expo</a></li><li><a href="#privacy-and-data-ownership">Privacy and data ownership</a></li><li><a href="#how-to-choose">How to choose</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p>Search for open-source session replay and almost every result is a vendor's list with the vendor at number one. What those lists leave out is the part that decides whether self-hosting works for you: what you'll have to run, who fixes it when it breaks, and whether it covers your mobile app.</p>
+<p>This comparison covers that. I maintain <a href="/">Playback</a>, which is in the table; I've given it the same columns as everyone else and listed its limits. Facts were checked against each project's own docs, licence and repository on 14 December 2026.</p>
+<h2 id="what-counts-as-open-source-here">What counts as open source here</h2>
+<p>&quot;Open source&quot; gets stretched in this market, and the licence changes what you're allowed to do:</p>
+<ul><li><strong>Permissive (MIT, Apache 2.0):</strong> use, change and host it however you like, including in a commercial product. PostHog's self-hosted deploy, rrweb, Umami and Playback are MIT.</li><li><strong>Copyleft (AGPLv3):</strong> free to use and self-host. If you change the code and offer it to others over a network, you must publish your changes. OpenReplay's core is AGPLv3, and its enterprise features are under a separate commercial licence.</li><li><strong>Source-available (FSL):</strong> you can read and self-host the code, but it isn't an open-source licence. Each release becomes Apache 2.0 two years later. That's Sentry.</li><li><strong>Open core with paid plugins:</strong> Matomo is GPL, but its heatmap and session recording feature is a paid plugin.</li></ul>
+<h2 id="the-comparison">The comparison</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Tool</th><th scope="col">Licence</th><th scope="col">What you have to run</th><th scope="col">Minimum server</th><th scope="col">Mobile app replay</th><th scope="col">Support when self-hosted</th></tr></thead><tbody><tr><th scope="row"><a href="https://posthog.com/docs/self-host">PostHog</a></th><td>MIT (Docker Compose deploy)</td><td>ClickHouse, Postgres, Redis, a Kafka-style queue and object storage</td><td>4 vCPU, 16 GB RAM, 30 GB+ disk</td><td>Yes on PostHog Cloud</td><td>Officially unsupported</td></tr><tr><th scope="row"><a href="https://github.com/openreplay/openreplay">OpenReplay</a></th><td>AGPLv3 (enterprise parts commercial)</td><td>Its own stack, on your servers or cloud</td><td>2 vCPU, 8 GB RAM, 50 GB disk</td><td>iOS, Android and React Native, in beta</td><td>Community, or paid editions</td></tr><tr><th scope="row"><a href="https://github.com/rrweb-io/rrweb">rrweb</a></th><td>MIT</td><td>A recorder and a player; you build upload, storage, search and a dashboard</td><td>Whatever you build</td><td>No</td><td>Community</td></tr><tr><th scope="row"><a href="https://develop.sentry.dev/self-hosted/">Sentry</a></th><td>FSL (source-available)</td><td>Sentry's self-hosted stack</td><td>See Sentry's docs</td><td>Yes</td><td>Community</td></tr><tr><th scope="row"><a href="https://github.com/umami-software/umami">Umami</a></th><td>MIT</td><td>The Umami server and a database</td><td>Not checked</td><td>No</td><td>Community</td></tr><tr><th scope="row"><a href="https://plugins.matomo.org/HeatmapSessionRecording">Matomo</a></th><td>GPL; recordings are a paid plugin</td><td>Matomo (PHP and MySQL) plus the plugin</td><td>Not checked</td><td>Not mentioned</td><td>Paid plugin</td></tr><tr><th scope="row"><a href="https://github.com/Scylark/playback">Playback</a></th><td>MIT</td><td>No server of your own: a Supabase project and a static dashboard</td><td>Supabase's free plan</td><td>React Native and Expo, including Expo Go</td><td>Community (GitHub issues)</td></tr></tbody></table></div>
+<h2 id="tool-by-tool">Tool by tool</h2>
+<h3 id="posthog">PostHog</h3>
+<p>PostHog is the most complete product here: product analytics, session replay, feature flags, experiments and surveys. The <a href="https://posthog.com/docs/self-host">self-hosting docs</a> describe a free Docker Compose deploy under MIT. They also say it's officially unsupported, recommend a 4 vCPU, 16 GB machine, and suggest self-hosting only up to about 300,000 events and 1,000 recordings a month.</p>
+<p><strong>Suits:</strong> teams that want PostHog's features and are happy to run ClickHouse. <strong>Awkward:</strong> above those volumes PostHog itself points you to its cloud, which has a generous free tier (5,000 web and 2,500 mobile recordings a month, per its <a href="https://posthog.com/pricing">pricing page</a>).</p>
+<h3 id="openreplay">OpenReplay</h3>
+<p>OpenReplay is built for self-hosting and centres on session replay for developers and product teams. The <a href="https://github.com/openreplay/openreplay">repository</a> gives a single-VM baseline of 2 vCPU, 8 GB RAM and 50 GB of storage, and it runs on AWS, GCP, Azure and other clouds. Mobile support is marked as beta.</p>
+<p><strong>Suits:</strong> engineering teams who want replay for debugging on their own infrastructure. <strong>Awkward:</strong> the AGPL and the separate enterprise licence need reading before you build on it.</p>
+<h3 id="rrweb">rrweb</h3>
+<p><a href="https://github.com/rrweb-io/rrweb">rrweb</a> is the MIT-licensed library most web replay tools are built on, Playback's web recordings included. It records the page and its changes, and ships a replayer and a player widget. It has no upload service, no storage, no search and no dashboard.</p>
+<p><strong>Suits:</strong> developers building replay into their own product. <strong>Awkward:</strong> you're signing up to build everything around the recording.</p>
+<h3 id="sentry">Sentry</h3>
+<p>Sentry's session replay is designed around errors: you watch what led up to an exception. Self-hosted Sentry is under the <a href="https://develop.sentry.dev/self-hosted/">Functional Source License</a>, which is source-available rather than open source. Its docs don't list replay among the features missing from self-hosted.</p>
+<p><strong>Suits:</strong> teams already using Sentry for errors. <strong>Awkward:</strong> it's an error tool first, not a UX tool, and the licence isn't open source.</p>
+<h3 id="umami">Umami</h3>
+<p>Umami is a privacy-friendly web analytics tool under MIT. It added session replay in version 3.1.0, <a href="https://docs.umami.is/docs/replays">according to its docs</a>. Its <a href="https://umami.is/pricing">pricing page</a> lists replays and heatmaps on its paid cloud plans and doesn't say whether self-hosted installs include them, so check before you plan around it.</p>
+<h3 id="matomo">Matomo</h3>
+<p>Matomo is a long-standing open-source alternative to Google Analytics. <a href="https://plugins.matomo.org/HeatmapSessionRecording">Heatmaps and session recordings</a> are a paid plugin, even on your own server, with a 30-day trial. The plugin's page describes it for websites and doesn't mention apps.</p>
+<h3 id="highlight-io">Highlight.io</h3>
+<p>Highlight was an open-source replay and monitoring tool. LaunchDarkly <a href="https://launchdarkly.com/blog/welcome-highlight-to-launchdarkly/">announced it had acquired Highlight</a> on 21 April 2025, and highlight.io now redirects to LaunchDarkly. Treat older lists that recommend it as out of date.</p>
+<h3 id="playback">Playback</h3>
+<p><a href="https://github.com/Scylark/playback">Playback</a> is replay, heatmaps, journeys and product analytics (trends, funnels, retention) for websites and React Native apps. Instead of a server, the site or app writes straight into your own Supabase project, a managed Postgres with a free plan, through a key that can only add data. The dashboard is a static site you deploy to Vercel, Netlify or any static host. There's nothing to patch except the dashboard, which you redeploy when you update.</p>
+<p><strong>Suits:</strong> small teams who want the data in their own database, and React Native or Expo apps. <strong>Awkward:</strong> it's new (version 2.0.0, December 2026); it's built for small and medium volumes on Postgres, not millions of sessions; and there's no paid support.</p>
+<h2 id="running-costs-what-self-hosting-actually-takes">Running costs: what self-hosting actually takes</h2>
+<p>Session replay produces more data than ordinary analytics, which is why the bigger tools use ClickHouse and object storage. That's the right design at scale, but it means a server with 8–16 GB of memory, backups and upgrades to plan, and someone on call when a disk fills up.</p>
+<p>For small and medium apps there's a lighter option: ordinary Postgres with strict limits on recording size. Playback takes that route. By default it deletes data after 90 days, stops new recordings at 300 MB in total and 10 MB per visit, and pauses new sessions at 400 MB, which keeps a project under Supabase's free 500 MB. An admin can change every limit, and the share of sessions recorded, on the dashboard's Storage page. Busier apps move to a paid Supabase plan rather than a bigger server they have to run themselves.</p>
+<h2 id="web-react-native-and-expo">Web, React Native and Expo</h2>
+<p>Most self-hosted tools are web-first. If you have a mobile app:</p>
+<ul><li><strong>PostHog Cloud</strong> supports React Native replay, but it needs an Expo development build, not Expo Go (<a href="https://posthog.com/docs/session-replay/installation/react-native">docs</a>).</li><li><strong>OpenReplay</strong> has iOS, Android and React Native SDKs, marked beta.</li><li><strong>Sentry</strong> supports React Native and Expo replay.</li><li><strong>Playback</strong> supports React Native 0.72+ and Expo SDK 50+, and its SDK has no native modules, so it runs in Expo Go. It has run on Android but not yet on an iPhone.</li><li><strong>rrweb, Umami and Matomo</strong> are for websites.</li></ul>
+<p><a href="/blog/react-native-session-replay">Session replay for React Native and Expo</a> compares the mobile options in detail, including hosted ones.</p>
+<h2 id="privacy-and-data-ownership">Privacy and data ownership</h2>
+<p>Self-hosting changes who holds the recordings, not whether you need consent. In the EU you still need consent before recording, masking, and a retention limit. <a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant?</a> covers the rules. What self-hosting does give you:</p>
+<ul><li>no replay vendor with access to your users' sessions, or rights to reuse them</li><li>data in the region you choose</li><li>deletion and retention you control, down to a single session</li><li>no surprise bill when a campaign brings in more traffic</li></ul>
+<h2 id="how-to-choose">How to choose</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">If you…</th><th scope="col">Look at</th></tr></thead><tbody><tr><th scope="row">want the most features and can run ClickHouse</th><td>PostHog (or PostHog Cloud)</td></tr><tr><th scope="row">want replay for debugging on your own servers</th><td>OpenReplay</td></tr><tr><th scope="row">already use Sentry for errors</th><td>Sentry's replay</td></tr><tr><th scope="row">are building replay into your own product</th><td>rrweb</td></tr><tr><th scope="row">want web analytics first, with some replay</th><td>Umami or Matomo</td></tr><tr><th scope="row">want replay, heatmaps and funnels with no server, or have a React Native app</th><td>Playback</td></tr></tbody></table></div>
+<h2 id="questions">Questions</h2>
+<h3 id="is-posthog-self-hosting-still-supported">Is PostHog self-hosting still supported?</h3>
+<p>You can still self-host PostHog with its MIT Docker Compose deploy, but PostHog says it's officially unsupported and offers no paid support for it. It recommends a 4 vCPU, 16 GB server and suggests self-hosting only below about 300,000 events and 1,000 recordings a month.</p>
+<h3 id="what-happened-to-highlight-io">What happened to Highlight.io?</h3>
+<p>LaunchDarkly announced it had acquired Highlight on 21 April 2025, and highlight.io now redirects to LaunchDarkly. Lists that still recommend Highlight as a self-hosted option are out of date.</p>
+<h3 id="can-i-self-host-rrweb">Can I self-host rrweb?</h3>
+<p>rrweb is a library, so there's nothing to host until you build it: it records and replays, and you provide the upload endpoint, storage, search and dashboard. If you want those ready-made, use a tool built on rrweb, such as Playback for websites.</p>
+<h3 id="is-sentry-open-source">Is Sentry open source?</h3>
+<p>Not in the strict sense. Sentry's self-hosted edition uses the Functional Source License, which is source-available. Each release becomes Apache 2.0 two years after it's published.</p>
+<h3 id="what-s-the-cheapest-way-to-self-host-session-replay">What's the cheapest way to self-host session replay?</h3>
+<p>The cheapest setup needs no server at all. Playback writes to a free Supabase project and its dashboard runs on a free static host, so for small apps it costs nothing. If you want a server-based tool, OpenReplay's documented minimum (2 vCPU, 8 GB RAM) is lower than PostHog's (4 vCPU, 16 GB).</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/what-is-session-replay">What is session replay? How it works, what it records, and when to use it</a><span>How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using.</span></li><li><a href="/blog/free-hotjar-alternatives">Free Hotjar alternatives in 2026: what's actually free, and what you give up</a><span>Hotjar no longer takes new sign-ups. Free alternatives compared on session limits, retention, mobile apps and who holds the data: Clarity, PostHog and more.</span></li><li><a href="/blog/react-native-session-replay">Session replay for React Native and Expo: how it works and which tool to use</a><span>How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>
