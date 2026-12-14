@@ -7,13 +7,13 @@ all served from here.
 | File | What it is |
 | --- | --- |
 | `index.html` | The page. Its copy follows `README.md` and the launch kit's checked facts |
-| `styles.css`, `main.js` | Styles, and the video pause button, the copy button and the mascot's popcorn (the page works without it). Every animation is off for people who ask for reduced motion |
+| `styles.css`, `main.js` | Styles, and the video pause button, the copy button and the mascot's moonwalk and popcorn (the page works without it). Every animation is off for people who ask for reduced motion |
 | `vercel.json` | Security headers (a strict Content-Security-Policy: everything comes from this site) and caching |
 | `posts/` | The blog's sources: one Markdown file per post, and `_llms.md` for `llms.txt`. Not deployed |
 | `blog/`, `feed.xml`, `sitemap.xml`, `llms.txt`, `llms-full.txt` | Written from `posts/` by `scripts/build-site.mjs`; don't edit them by hand |
 | `404.html`, `robots.txt` | The rest of a small site |
 | `58b7456da904620c38c3ea4f00c66ec4.txt` | The IndexNow key (`scripts/indexnow.mjs`) |
-| `img/` | Mascot and icons from `dashboard/public/`, the popcorn kernel and film sprocket (`kernel.svg`, `sprocket.svg`, drawn for the site and not part of the stock mascot), the social image from `assets/launch/`, the demo loop made from `assets/playback-demo.gif`, and screenshots of the live demo |
+| `img/` | Mascot and icons from `dashboard/public/`; the mascot again in four layers so he can moonwalk (`mascot-body.png`, `mascot-leg-l.png`, `mascot-leg-r.png`, `mascot-shadow.png`, cut from the licensed artwork, which stays out of the repo, so they're the stock mascot too); the popcorn kernel and film sprocket (`kernel.svg`, `sprocket.svg`, drawn for the site and not part of the stock mascot), the social image from `assets/launch/`, the demo loop made from `assets/playback-demo.gif`, and screenshots of the live demo |
 | `fonts/` | Young Serif, Inter and IBM Plex Mono (SIL Open Font Licence, files alongside), the same faces as the dashboard |
 
 The script tag on the page must match the current release. When the tag changes in the README, change it

@@ -126,7 +126,13 @@ h1 mark, h2 mark { display: inline-block; line-height: 1; padding: 0.04em 0.14em
   mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.7) 22%, transparent 62%);
 }
 .stage { position: absolute; z-index: 2; top: 0; right: 7%; width: var(--m); }
-.stage img { width: 100%; transform-origin: 50% 96%; }
+/* The mascot in four layers on one canvas: shadow, legs, then the body over the tops of the legs */
+.stage img { display: block; width: 100%; }
+.stage .m-shadow, .stage .m-leg { position: absolute; left: 0; top: 0; }
+.stage .m-body { position: relative; }
+.dancer { position: relative; transform-origin: 50% 96%; }
+.m-leg-l { transform-origin: 31.3% 93.4%; } /* the front of the left shoe */
+.m-leg-r { transform-origin: 57.2% 96.6%; } /* the heel of the right shoe */
 .stage[role='button'] { cursor: pointer; border-radius: 12px; }
 .kernel { position: absolute; z-index: 3; width: 30px; height: auto; pointer-events: none; }
 .frame {
@@ -267,11 +273,8 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 
 /* Closing call to action */
 .cta { background: var(--pop); padding: clamp(48px, 7vw, 80px) 0; }
-.cta-inner { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 56px); align-items: center; }
-.cta-inner img { width: clamp(96px, 14vw, 140px); }
 .cta p { color: var(--ink); max-width: 56ch; margin-top: 14px; font-size: 1.1rem; }
 .cta .actions { margin-top: 22px; }
-@media (max-width: 560px) { .cta-inner { grid-template-columns: 1fr; } }
 
 .ticket {
   --pad: clamp(22px, 4vw, 40px);
@@ -313,23 +316,34 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 
 /* Motion: all of it is decoration, and none of it runs for people who ask for less */
 @keyframes swipe { from { background-size: 0% 100%; } }
-@keyframes walk-in { from { transform: translateX(270%); } }
-@keyframes waddle {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  25% { transform: rotate(-4deg) translateY(-5%); }
-  50% { transform: rotate(0deg) translateY(0); }
-  75% { transform: rotate(4deg) translateY(-5%); }
+/* The moonwalk: he glides in backwards while each foot slides back flat, then lifts and comes forward */
+@keyframes moonwalk { from { transform: translateX(270%); } }
+@keyframes step-l {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-5%, 0) rotate(0deg); }
+  30% { transform: translate(-4%, -1.5%) rotate(10deg); }
+  70% { transform: translate(4%, -1.5%) rotate(10deg); }
+  78% { transform: translate(5%, 0) rotate(0deg); }
+}
+@keyframes step-r {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-5%, 0) rotate(0deg); }
+  30% { transform: translate(-4%, -3%) rotate(11deg); }
+  70% { transform: translate(4%, -3%) rotate(11deg); }
+  78% { transform: translate(5%, 0) rotate(0deg); }
 }
 @keyframes reel { to { transform: translateX(-14%); } }
 @keyframes rise { from { opacity: 0; translate: 0 36px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1 mark { animation: swipe 0.8s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
-  .stage { animation: walk-in 1.8s cubic-bezier(0.25, 0.6, 0.35, 1) both; }
-  .stage img { animation: waddle 0.6s 3 ease-in-out; }
+  .hero h1 mark, .post-head h1 mark { animation: swipe 0.8s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .stage { animation: moonwalk 2.45s cubic-bezier(0.3, 0.25, 0.55, 1) both; }
+  .stage .m-leg-l { animation: step-l 0.7s 3 linear; }
+  .stage .m-leg-r { animation: step-r 0.7s 0.35s 3 linear; }
   @supports (animation-timeline: view()) {
     .reel-track { animation: reel linear both; animation-timeline: view(); animation-range: cover; }
     .section h2 mark { background: linear-gradient(var(--pop), var(--pop)) no-repeat 0 0 / 100% 100%; animation: swipe linear both; animation-timeline: view(); animation-range: entry 60% cover 40%; }
-    .feature-copy, .feature .shot, .extras .card, .steps li, .checks li, .install-grid .card, .code-block, .ticket {
+    .feature-copy, .feature .shot, .extras .card, .steps li, .checks li, .install-grid .card, .code-block, .ticket,
+    .post-list li, .related li, .author-box {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 80%;
     }
   }
@@ -345,8 +359,30 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 .foot :focus-visible { outline-color: var(--pop); }
 
 /* Blog */
-.post-head { background: var(--pop); padding: clamp(36px, 6vw, 72px) 0 clamp(32px, 5vw, 56px); }
+.post-head { position: relative; isolation: isolate; background: var(--pop); padding: clamp(36px, 6vw, 72px) 0 clamp(32px, 5vw, 56px); overflow: hidden; overflow: clip; }
 .post-head h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; max-width: 22ch; }
+.post-head h1 mark { background: linear-gradient(#fff, #fff) no-repeat 0 0 / 100% 100%; }
+/* The mascot on stage beside the title, with the same rays as the home page */
+.post-head-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(20px, 4vw, 44px);
+  grid-template-areas: 'crumbs spot' 'title spot' 'byline spot';
+}
+.post-head-inner .crumbs { grid-area: crumbs; }
+.post-head-inner h1 { grid-area: title; }
+.post-head-inner .byline { grid-area: byline; }
+.spot { --m: clamp(96px, 13vw, 136px); grid-area: spot; position: relative; width: var(--m); }
+.spot::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 1600px; height: 1600px; left: calc(50% - 800px); top: calc(45% - 800px);
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.34) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 12deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.7) 18%, transparent 55%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.7) 18%, transparent 55%);
+}
+.spot .stage { position: relative; top: auto; right: auto; }
+@media (max-width: 600px) {
+  .post-head-inner { grid-template-areas: 'crumbs spot' 'title title' 'byline byline'; align-items: end; }
+  .spot { --m: 80px; margin-bottom: 14px; }
+}
 .crumbs { font-size: 0.95rem; margin-bottom: 18px; color: var(--ink); }
 .crumbs a { font-weight: 500; }
 .byline { margin-top: 18px; color: var(--ink); font-size: 0.98rem; max-width: 62ch; }
@@ -391,13 +427,18 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 .related ul, .post-list { list-style: none; margin: 0; padding: 0; }
 .related li { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 4px; }
 .related li a { font-weight: 600; }
+/* A highlighter swipe on post titles, like the marks on the home page */
+.post-list h2 a, .related li a {
+  text-decoration: none; background: linear-gradient(var(--pop), var(--pop)) no-repeat 0 90% / 0% 0.42em;
+  transition: background-size 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.post-list h2 a:hover, .post-list h2 a:focus-visible, .related li a:hover, .related li a:focus-visible { background-size: 100% 0.42em; }
+@media (prefers-reduced-motion: reduce) { .post-list h2 a, .related li a { transition: none; } }
 .related li span { color: var(--muted); font-size: 0.95rem; }
 .post-list { padding: clamp(28px, 5vw, 48px) 0 clamp(48px, 7vw, 88px); }
 .post-list li { border-bottom: 1px solid var(--line); padding: 26px 0; }
 .post-list li:first-child { padding-top: 0; }
 .post-list h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.2; }
-.post-list h2 a { text-decoration: none; }
-.post-list h2 a:hover { text-decoration: underline; }
 .post-list p { margin-top: 8px; }
 .post-list .meta { color: var(--muted); font-size: 0.92rem; }
 @media (max-width: 600px) {
