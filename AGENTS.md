@@ -83,17 +83,13 @@ page. These limits are enforced in the database, so they apply to every app with
 
 ## Step 2. Install the SDK
 
-Until the package is published to npm, install it from GitHub:
-
 ```bash
-# Copy the SDK source into the app (works with Expo and bare React Native, no native build step)
-npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
-npm install ./vendor/playback-react-native
+npm install @playback-ux/react-native
 npm install @react-native-async-storage/async-storage   # if not already installed
 ```
 
-(If it has been published, `npm install @playback-ux/react-native` instead.) The SDK is pure TypeScript with
-no native modules, so no `pod install` or prebuild is needed beyond what the app already does.
+The SDK is pure TypeScript with no native modules, so it works with Expo and bare React Native, and no
+`pod install` or prebuild is needed beyond what the app already does.
 
 Put the keys in the app's normal config. For Expo, use `EXPO_PUBLIC_` env vars:
 
@@ -324,7 +320,7 @@ option table.
      data-exclude-paths="/account,/admin"
      data-recordings="true"></script>
    ```
-   With a bundler: `npm install github:Scylark/playback#v2.0.0` (it installs as `playback-ux` and brings `rrweb@2.2.2`)
+   With a bundler: `npm install playback-ux` (it brings `rrweb@2.2.2`)
    and call, once at start-up,
    `Playback.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate, excludePaths } })`
    with `import { record } from 'rrweb'`. Importing the module starts nothing until `init()`.

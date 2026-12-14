@@ -26,6 +26,15 @@ Recordings and screen pictures are images of the screen. The keyboard pause cove
 that shows its value once the keyboard closes is visible in them unless it is inside `<PlaybackPrivate>`, so
 wrap forms, account pages and anything else showing personal details.
 
+## Install
+
+```bash
+npm install @playback-ux/react-native @react-native-async-storage/async-storage
+```
+
+AsyncStorage keeps the upload queue across restarts. Screen pictures and recordings also need
+`react-native-view-shot` ([AGENTS.md](../AGENTS.md), Step 3).
+
 ## Expo Router
 
 Name screens by route pattern rather than by address. `usePathname()` gives the real address, such as

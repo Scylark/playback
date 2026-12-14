@@ -46,5 +46,8 @@
   "homepage": "https://github.com/Scylark/playback/tree/main/sdk-react-native#readme",
   "bugs": {
     "url": "https://github.com/Scylark/playback/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

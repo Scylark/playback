@@ -280,9 +280,8 @@ stop for that session, so mark large parts `data-playback-private`. Recordings n
 
 ### With a bundler
 
-`npm install github:Scylark/playback#v2.0.0` (which installs rrweb 2.2.2 with it). It installs as `playback-ux`, the
-package's name. Importing the
-module starts nothing until you call `Playback.init()`:
+`npm install playback-ux` (which installs rrweb 2.2.2 with it). Importing the module starts nothing until you call
+`Playback.init()`:
 
 ```js
 import Playback from 'playback-ux';
@@ -337,13 +336,13 @@ Update the tag's address, version and `integrity` hash (above): the files are no
   `data-recap-private` and `data-recap-mask` markers, `class="recap-private"`, `?recap=on` and what browsers saved
   under the old names (the session, the anonymous id and above all an opt-out) all still work. Use the new names
   in new code.
-- With a bundler the package is now `playback-ux`: `npm install github:Scylark/playback#v2.0.0`, then
+- With a bundler the package is now `playback-ux`: `npm install playback-ux`, then
   `import Playback from 'playback-ux'`. To keep `import Recap from 'recap-ux'` for now, install it under the old name:
-  `npm install recap-ux@github:Scylark/playback#v2.0.0`. The old export names are still there.
+  `npm install recap-ux@npm:playback-ux`. The old export names are still there.
 - React Native: the package is now `@playback-ux/react-native`, with `PlaybackProvider`, `playback.track()` and so on. The old
   names are still exported, and the queue, install id and opt-out saved under the old name carry over. To keep
   importing from `@recap-ux/react-native`, keep that as the dependency's name:
-  `npm install @recap-ux/react-native@file:./vendor/recap-react-native` (or wherever the SDK's copy is).
+  `npm install @recap-ux/react-native@npm:@playback-ux/react-native`.
 - Shopify: paste the new checkout pixel from the dashboard's Install page. The old one still honours opt-outs,
   but its checkout steps show as a separate session.
 - The database is unchanged: its `recap_` tables and functions keep their names, and there is no SQL to run.
