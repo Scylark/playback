@@ -264,15 +264,18 @@ const footer = `
 </html>
 `;
 
-// The popcorn mascot on stage, as on the home page: four layers so main.js and the stylesheet can make
-// him moonwalk on and pop popcorn when he's clicked.
+// The popcorn mascot on stage, as on the home page: in layers so main.js and the stylesheet can make him
+// moonwalk on and pop popcorn when he's clicked.
 const stage = `
         <div class="spot">
           <div class="stage" data-stage>
             <img class="m-shadow" src="/img/mascot-shadow.png" alt="" width="420" height="527" />
             <div class="dancer">
-              <img class="m-leg m-leg-r" src="/img/mascot-leg-r.png" alt="" width="420" height="527" />
-              <img class="m-leg m-leg-l" src="/img/mascot-leg-l.png" alt="" width="420" height="527" />
+              <img src="/img/mascot-edge.png" alt="" width="420" height="527" />
+              <img class="m-shin-r" src="/img/mascot-shin-r.png" alt="" width="420" height="527" />
+              <img class="m-foot-r" src="/img/mascot-foot-r.png" alt="" width="420" height="527" />
+              <img class="m-shin-l" src="/img/mascot-shin-l.png" alt="" width="420" height="527" />
+              <img class="m-foot-l" src="/img/mascot-foot-l.png" alt="" width="420" height="527" />
               <img class="m-body" src="/img/mascot-body.png" alt="" width="420" height="527" />
             </div>
           </div>

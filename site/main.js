@@ -38,7 +38,7 @@ if (stage) {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const figure = stage.parentElement;
   const body = stage.querySelector('.dancer');
-  const legs = [...stage.querySelectorAll('.m-leg')];
+  const parts = [...body.querySelectorAll('img')];
   let flying = 0;
 
   const pop = (count) => {
@@ -91,13 +91,13 @@ if (stage) {
     );
   };
 
-  // The stylesheet's moonwalk steps, kept so he can do a step in place when the pointer comes near.
-  const steps = legs.flatMap((leg) =>
-    leg.getAnimations().map((a) => ({ leg, keyframes: a.effect.getKeyframes(), timing: a.effect.getTiming() })),
-  );
-  const shuffle = () => {
-    if (calm.matches || !steps.length || legs.some((leg) => leg.getAnimations().length)) return;
-    for (const { leg, keyframes, timing } of steps) leg.animate(keyframes, { duration: timing.duration, delay: timing.delay, easing: 'linear' });
+  // Up on his toes for a moment when the pointer comes near, once he has moonwalked on.
+  let down;
+  const tiptoe = () => {
+    if (calm.matches || parts.some((part) => part.getAnimations().some((a) => a.animationName))) return;
+    stage.classList.add('toes');
+    clearTimeout(down);
+    down = setTimeout(() => stage.classList.remove('toes'), 420);
   };
 
   stage.setAttribute('role', 'button');
@@ -107,7 +107,7 @@ if (stage) {
     hop();
     pop(10);
   });
-  stage.addEventListener('pointerenter', shuffle);
+  stage.addEventListener('pointerenter', tiptoe);
   stage.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();

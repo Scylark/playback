@@ -13,7 +13,7 @@ all served from here.
 | `blog/`, `feed.xml`, `sitemap.xml`, `llms.txt`, `llms-full.txt` | Written from `posts/` by `scripts/build-site.mjs`; don't edit them by hand |
 | `404.html`, `robots.txt` | The rest of a small site |
 | `58b7456da904620c38c3ea4f00c66ec4.txt` | The IndexNow key (`scripts/indexnow.mjs`) |
-| `img/` | Mascot and icons from `dashboard/public/`; the mascot again in four layers so he can moonwalk (`mascot-body.png`, `mascot-leg-l.png`, `mascot-leg-r.png`, `mascot-shadow.png`, cut from the licensed artwork, which stays out of the repo, so they're the stock mascot too); the popcorn kernel and film sprocket (`kernel.svg`, `sprocket.svg`, drawn for the site and not part of the stock mascot), the social image from `assets/launch/`, the demo loop made from `assets/playback-demo.gif`, and screenshots of the live demo |
+| `img/` | Mascot and icons from `dashboard/public/`; the mascot again in seven layers so he can moonwalk (`mascot-shadow.png`, `mascot-edge.png`, a shin and a shoe for each leg in `mascot-shin-l.png`, `mascot-shin-r.png`, `mascot-foot-l.png` and `mascot-foot-r.png`, and `mascot-body.png`, cut from the licensed artwork, which stays out of the repo, so they're the stock mascot too); the popcorn kernel and film sprocket (`kernel.svg`, `sprocket.svg`, drawn for the site and not part of the stock mascot), the social image from `assets/launch/`, the demo loop made from `assets/playback-demo.gif`, and screenshots of the live demo |
 | `fonts/` | Young Serif, Inter and IBM Plex Mono (SIL Open Font Licence, files alongside), the same faces as the dashboard |
 
 The script tag on the page must match the current release. When the tag changes in the README, change it
