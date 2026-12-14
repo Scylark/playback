@@ -126,7 +126,25 @@ h1 mark, h2 mark { display: inline-block; line-height: 1; padding: 0.04em 0.14em
   mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.7) 22%, transparent 62%);
 }
 .stage { position: absolute; z-index: 2; top: 0; right: 7%; width: var(--m); }
-.stage img { width: 100%; transform-origin: 50% 96%; }
+/* The mascot in layers on one canvas: his shadow on the floor, then from the back the strip of the bucket's
+   white edge that the legs hang in front of, each leg (shin, then shoe and sock), and the bucket over the
+   tops of the legs. Each shoe turns on its ankle; each leg lifts as its shoe turns, so the shoe stays on
+   the floor. */
+.stage img { display: block; width: 100%; }
+.stage img:not(.m-body) { position: absolute; left: 0; top: 0; }
+.stage .m-body { position: relative; }
+.dancer { position: relative; transform-origin: 50% 96%; }
+.m-foot-l { transform-origin: 33.6% 80.7%; }
+.m-foot-r { transform-origin: 59% 84%; }
+/* Standing, the right shoe sits flat on the floor (the drawing has it toe up, mid-step) */
+.m-shin-r { transform: translate(0, -2.47%); }
+.m-foot-r { transform: translate(0, -2.47%) rotate(42deg); }
+/* Up on his toes when the pointer comes near (main.js adds the class) */
+.stage.toes .dancer { transform: translateY(-2%); }
+.stage.toes .m-shin-l { transform: translate(0, -0.09%); }
+.stage.toes .m-foot-l { transform: translate(0, -0.09%) rotate(-18deg); }
+.stage.toes .m-shin-r { transform: translate(0, -2.08%); }
+.stage.toes .m-foot-r { transform: translate(0, -2.08%) rotate(62deg); }
 .stage[role='button'] { cursor: pointer; border-radius: 12px; }
 .kernel { position: absolute; z-index: 3; width: 30px; height: auto; pointer-events: none; }
 .frame {
@@ -267,11 +285,8 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 
 /* Closing call to action */
 .cta { background: var(--pop); padding: clamp(48px, 7vw, 80px) 0; }
-.cta-inner { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 56px); align-items: center; }
-.cta-inner img { width: clamp(96px, 14vw, 140px); }
 .cta p { color: var(--ink); max-width: 56ch; margin-top: 14px; font-size: 1.1rem; }
 .cta .actions { margin-top: 22px; }
-@media (max-width: 560px) { .cta-inner { grid-template-columns: 1fr; } }
 
 .ticket {
   --pad: clamp(22px, 4vw, 40px);
@@ -313,23 +328,126 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 
 /* Motion: all of it is decoration, and none of it runs for people who ask for less */
 @keyframes swipe { from { background-size: 0% 100%; } }
-@keyframes walk-in { from { transform: translateX(270%); } }
-@keyframes waddle {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  25% { transform: rotate(-4deg) translateY(-5%); }
-  50% { transform: rotate(0deg) translateY(0); }
-  75% { transform: rotate(4deg) translateY(-5%); }
+/* The moonwalk, four steps. One shoe slides back flat while the other is up on its toes and comes
+   forward; halfway through a step they swap. He glides back exactly as fast as the toes come forward, so the
+   toes stay put on the floor. Then both shoes come down flat. The percentages are of 3.1s: four steps of
+   0.7s, then 0.3s to settle. */
+@keyframes moonwalk {
+  from { transform: translateX(62.22%); opacity: 0; }
+  11.29% { opacity: 1; }
+  90.32% { transform: translateX(0); }
+}
+@keyframes shin-r {
+  0% { transform: translate(0%, -2.47%); }
+  5.08% { transform: translate(-3.5%, -2.47%); }
+  6.21% { transform: translate(-3.5%, -4.08%); }
+  16.37% { transform: translate(3.5%, -4.08%); }
+  17.5% { transform: translate(3.5%, -2.47%); }
+  22.58% { transform: translate(0%, -2.47%); }
+  27.66% { transform: translate(-3.5%, -2.47%); }
+  28.79% { transform: translate(-3.5%, -4.08%); }
+  38.95% { transform: translate(3.5%, -4.08%); }
+  40.08% { transform: translate(3.5%, -2.47%); }
+  45.16% { transform: translate(0%, -2.47%); }
+  50.24% { transform: translate(-3.5%, -2.47%); }
+  51.37% { transform: translate(-3.5%, -4.08%); }
+  61.53% { transform: translate(3.5%, -4.08%); }
+  62.66% { transform: translate(3.5%, -2.47%); }
+  67.74% { transform: translate(0%, -2.47%); }
+  72.82% { transform: translate(-3.5%, -2.47%); }
+  73.95% { transform: translate(-3.5%, -4.08%); }
+  84.11% { transform: translate(3.5%, -4.08%); }
+  85.24% { transform: translate(3.5%, -2.47%); }
+  90.32% { transform: translate(0%, -2.47%); }
+  100% { transform: translate(0%, -2.47%); }
+}
+@keyframes foot-r {
+  0% { transform: translate(0%, -2.47%) rotate(42deg); }
+  5.08% { transform: translate(-3.5%, -2.47%) rotate(42deg); }
+  6.21% { transform: translate(-3.5%, -4.08%) rotate(62deg); }
+  16.37% { transform: translate(3.5%, -4.08%) rotate(62deg); }
+  17.5% { transform: translate(3.5%, -2.47%) rotate(42deg); }
+  22.58% { transform: translate(0%, -2.47%) rotate(42deg); }
+  27.66% { transform: translate(-3.5%, -2.47%) rotate(42deg); }
+  28.79% { transform: translate(-3.5%, -4.08%) rotate(62deg); }
+  38.95% { transform: translate(3.5%, -4.08%) rotate(62deg); }
+  40.08% { transform: translate(3.5%, -2.47%) rotate(42deg); }
+  45.16% { transform: translate(0%, -2.47%) rotate(42deg); }
+  50.24% { transform: translate(-3.5%, -2.47%) rotate(42deg); }
+  51.37% { transform: translate(-3.5%, -4.08%) rotate(62deg); }
+  61.53% { transform: translate(3.5%, -4.08%) rotate(62deg); }
+  62.66% { transform: translate(3.5%, -2.47%) rotate(42deg); }
+  67.74% { transform: translate(0%, -2.47%) rotate(42deg); }
+  72.82% { transform: translate(-3.5%, -2.47%) rotate(42deg); }
+  73.95% { transform: translate(-3.5%, -4.08%) rotate(62deg); }
+  84.11% { transform: translate(3.5%, -4.08%) rotate(62deg); }
+  85.24% { transform: translate(3.5%, -2.47%) rotate(42deg); }
+  90.32% { transform: translate(0%, -2.47%) rotate(42deg); }
+  100% { transform: translate(0%, -2.47%) rotate(42deg); }
+}
+@keyframes shin-l {
+  0% { transform: translate(1.75%, -2.09%); }
+  5.08% { transform: translate(5.25%, -2.09%); }
+  6.21% { transform: translate(5.25%, 0%); }
+  16.37% { transform: translate(-1.75%, 0%); }
+  17.5% { transform: translate(-1.75%, -2.09%); }
+  22.58% { transform: translate(1.75%, -2.09%); }
+  27.66% { transform: translate(5.25%, -2.09%); }
+  28.79% { transform: translate(5.25%, 0%); }
+  38.95% { transform: translate(-1.75%, 0%); }
+  40.08% { transform: translate(-1.75%, -2.09%); }
+  45.16% { transform: translate(1.75%, -2.09%); }
+  50.24% { transform: translate(5.25%, -2.09%); }
+  51.37% { transform: translate(5.25%, 0%); }
+  61.53% { transform: translate(-1.75%, 0%); }
+  62.66% { transform: translate(-1.75%, -2.09%); }
+  67.74% { transform: translate(1.75%, -2.09%); }
+  72.82% { transform: translate(5.25%, -2.09%); }
+  73.95% { transform: translate(5.25%, 0%); }
+  84.11% { transform: translate(-1.75%, 0%); }
+  85.24% { transform: translate(-1.75%, -2.09%); }
+  90.32% { transform: translate(1.75%, -2.09%); }
+  100% { transform: translate(0%, 0%); }
+}
+@keyframes foot-l {
+  0% { transform: translate(1.75%, -2.09%) rotate(-18deg); }
+  5.08% { transform: translate(5.25%, -2.09%) rotate(-18deg); }
+  6.21% { transform: translate(5.25%, 0%) rotate(0deg); }
+  16.37% { transform: translate(-1.75%, 0%) rotate(0deg); }
+  17.5% { transform: translate(-1.75%, -2.09%) rotate(-18deg); }
+  22.58% { transform: translate(1.75%, -2.09%) rotate(-18deg); }
+  27.66% { transform: translate(5.25%, -2.09%) rotate(-18deg); }
+  28.79% { transform: translate(5.25%, 0%) rotate(0deg); }
+  38.95% { transform: translate(-1.75%, 0%) rotate(0deg); }
+  40.08% { transform: translate(-1.75%, -2.09%) rotate(-18deg); }
+  45.16% { transform: translate(1.75%, -2.09%) rotate(-18deg); }
+  50.24% { transform: translate(5.25%, -2.09%) rotate(-18deg); }
+  51.37% { transform: translate(5.25%, 0%) rotate(0deg); }
+  61.53% { transform: translate(-1.75%, 0%) rotate(0deg); }
+  62.66% { transform: translate(-1.75%, -2.09%) rotate(-18deg); }
+  67.74% { transform: translate(1.75%, -2.09%) rotate(-18deg); }
+  72.82% { transform: translate(5.25%, -2.09%) rotate(-18deg); }
+  73.95% { transform: translate(5.25%, 0%) rotate(0deg); }
+  84.11% { transform: translate(-1.75%, 0%) rotate(0deg); }
+  85.24% { transform: translate(-1.75%, -2.09%) rotate(-18deg); }
+  90.32% { transform: translate(1.75%, -2.09%) rotate(-18deg); }
+  100% { transform: translate(0%, 0%) rotate(0deg); }
 }
 @keyframes reel { to { transform: translateX(-14%); } }
 @keyframes rise { from { opacity: 0; translate: 0 36px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1 mark { animation: swipe 0.8s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
-  .stage { animation: walk-in 1.8s cubic-bezier(0.25, 0.6, 0.35, 1) both; }
-  .stage img { animation: waddle 0.6s 3 ease-in-out; }
+  .hero h1 mark, .post-head h1 mark { animation: swipe 0.8s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .stage { animation: moonwalk 3.1s linear both; }
+  .stage .m-shin-l { animation: shin-l 3.1s linear; }
+  .stage .m-foot-l { animation: foot-l 3.1s linear; }
+  .stage .m-shin-r { animation: shin-r 3.1s linear; }
+  .stage .m-foot-r { animation: foot-r 3.1s linear; }
+  .dancer, .dancer img { transition: transform 0.22s ease-in-out; }
   @supports (animation-timeline: view()) {
     .reel-track { animation: reel linear both; animation-timeline: view(); animation-range: cover; }
     .section h2 mark { background: linear-gradient(var(--pop), var(--pop)) no-repeat 0 0 / 100% 100%; animation: swipe linear both; animation-timeline: view(); animation-range: entry 60% cover 40%; }
-    .feature-copy, .feature .shot, .extras .card, .steps li, .checks li, .install-grid .card, .code-block, .ticket {
+    .feature-copy, .feature .shot, .extras .card, .steps li, .checks li, .install-grid .card, .code-block, .ticket,
+    .post-list li, .related li, .author-box {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 80%;
     }
   }
@@ -345,8 +463,30 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 .foot :focus-visible { outline-color: var(--pop); }
 
 /* Blog */
-.post-head { background: var(--pop); padding: clamp(36px, 6vw, 72px) 0 clamp(32px, 5vw, 56px); }
+.post-head { position: relative; isolation: isolate; background: var(--pop); padding: clamp(36px, 6vw, 72px) 0 clamp(32px, 5vw, 56px); overflow: hidden; overflow: clip; }
 .post-head h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; max-width: 22ch; }
+.post-head h1 mark { background: linear-gradient(#fff, #fff) no-repeat 0 0 / 100% 100%; }
+/* The mascot on stage beside the title, with the same rays as the home page */
+.post-head-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(20px, 4vw, 44px);
+  grid-template-areas: 'crumbs spot' 'title spot' 'byline spot';
+}
+.post-head-inner .crumbs { grid-area: crumbs; }
+.post-head-inner h1 { grid-area: title; }
+.post-head-inner .byline { grid-area: byline; }
+.spot { --m: clamp(96px, 13vw, 136px); grid-area: spot; position: relative; width: var(--m); }
+.spot::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 1600px; height: 1600px; left: calc(50% - 800px); top: calc(45% - 800px);
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.34) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 12deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.7) 18%, transparent 55%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.7) 18%, transparent 55%);
+}
+.spot .stage { position: relative; top: auto; right: auto; }
+@media (max-width: 600px) {
+  .post-head-inner { grid-template-areas: 'crumbs spot' 'title title' 'byline byline'; align-items: end; }
+  .spot { --m: 80px; margin-bottom: 14px; }
+}
 .crumbs { font-size: 0.95rem; margin-bottom: 18px; color: var(--ink); }
 .crumbs a { font-weight: 500; }
 .byline { margin-top: 18px; color: var(--ink); font-size: 0.98rem; max-width: 62ch; }
@@ -391,13 +531,18 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 .related ul, .post-list { list-style: none; margin: 0; padding: 0; }
 .related li { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 4px; }
 .related li a { font-weight: 600; }
+/* A highlighter swipe on post titles, like the marks on the home page */
+.post-list h2 a, .related li a {
+  text-decoration: none; background: linear-gradient(var(--pop), var(--pop)) no-repeat 0 90% / 0% 0.42em;
+  transition: background-size 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.post-list h2 a:hover, .post-list h2 a:focus-visible, .related li a:hover, .related li a:focus-visible { background-size: 100% 0.42em; }
+@media (prefers-reduced-motion: reduce) { .post-list h2 a, .related li a { transition: none; } }
 .related li span { color: var(--muted); font-size: 0.95rem; }
 .post-list { padding: clamp(28px, 5vw, 48px) 0 clamp(48px, 7vw, 88px); }
 .post-list li { border-bottom: 1px solid var(--line); padding: 26px 0; }
 .post-list li:first-child { padding-top: 0; }
 .post-list h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.2; }
-.post-list h2 a { text-decoration: none; }
-.post-list h2 a:hover { text-decoration: underline; }
 .post-list p { margin-top: 8px; }
 .post-list .meta { color: var(--muted); font-size: 0.92rem; }
 @media (max-width: 600px) {

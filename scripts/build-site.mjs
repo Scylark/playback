@@ -264,6 +264,51 @@ const footer = `
 </html>
 `;
 
+// The popcorn mascot on stage, as on the home page: in layers so main.js and the stylesheet can make him
+// moonwalk on and pop popcorn when he's clicked.
+const stage = `
+        <div class="spot">
+          <div class="stage" data-stage>
+            <img class="m-shadow" src="/img/mascot-shadow.png" alt="" width="420" height="527" />
+            <div class="dancer">
+              <img src="/img/mascot-edge.png" alt="" width="420" height="527" />
+              <img class="m-shin-r" src="/img/mascot-shin-r.png" alt="" width="420" height="527" />
+              <img class="m-foot-r" src="/img/mascot-foot-r.png" alt="" width="420" height="527" />
+              <img class="m-shin-l" src="/img/mascot-shin-l.png" alt="" width="420" height="527" />
+              <img class="m-foot-l" src="/img/mascot-foot-l.png" alt="" width="420" height="527" />
+              <img class="m-body" src="/img/mascot-body.png" alt="" width="420" height="527" />
+            </div>
+          </div>
+        </div>`;
+
+// The film strip under the header. Decoration on the blog, so it's hidden from screen readers and snippets.
+const REEL = ['Session replay', 'Tap heatmaps', 'Journeys', 'Funnels', 'Retention', 'Custom events', 'AI-ready summaries', 'Web, iOS and Android', 'Your own Supabase', 'MIT licence'];
+const reel = (indent) => {
+  const list = `${indent}    <ul class="reel-list">\n${REEL.map((r) => `${indent}      <li>${r}</li>`).join('\n')}\n${indent}    </ul>`;
+  return `${indent}<div class="reel" aria-hidden="true" data-nosnippet>\n${indent}  <div class="reel-track">\n${list}\n${list}\n${indent}  </div>\n${indent}</div>`;
+};
+
+// The closing call to action, an admit-one ticket like the home page's.
+const ticket = `    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap">
+        <div class="ticket">
+          <img class="ticket-mascot" src="/img/mascot.png" alt="" width="420" height="527" loading="lazy" />
+          <div class="ticket-main">
+            <h2 id="cta-title">Try Playback on your own data</h2>
+            <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+            <div class="actions">
+              <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+              <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+            </div>
+          </div>
+          <div class="ticket-stub" aria-hidden="true">
+            <span class="stub-big">Admit one</span>
+            <span class="stub-small">No sign-up</span>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
 const publisher = { '@type': 'Organization', name: 'Playback', url: `${ORIGIN}/`, logo: { '@type': 'ImageObject', url: `${ORIGIN}/img/apple-touch-icon.png` } };
 const person = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url };
 
@@ -318,12 +363,13 @@ ${header}
   <main id="main">
     <article class="post">
       <header class="post-head">
-        <div class="wrap narrow">
+        <div class="wrap narrow post-head-inner">
           <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
           <h1>${inline(p.title)}</h1>
-          <p class="byline">By <a href="${AUTHOR.url}" rel="author">${AUTHOR.name}</a>, who maintains Playback · ${dates} · ${p.minutes} min read</p>
+          <p class="byline">By <a href="${AUTHOR.url}" rel="author">${AUTHOR.name}</a>, who maintains Playback · ${dates} · ${p.minutes} min read</p>${stage.replace(/\n {8}/g, '\n          ')}
         </div>
       </header>
+${reel('      ')}
       <div class="wrap narrow post-body">
         <aside class="answer" aria-label="Short answer">
           <p class="answer-label">Short answer</p>
@@ -347,19 +393,7 @@ ${related.length ? `        <nav class="related" aria-label="More from the blog"
 ` : ''}      </div>
     </article>
 
-    <section class="cta" aria-labelledby="cta-title">
-      <div class="wrap cta-inner">
-        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
-        <div>
-          <h2 id="cta-title">Try Playback on your own data</h2>
-          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
-          <div class="actions">
-            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
-            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
-          </div>
-        </div>
-      </div>
-    </section>
+${ticket}
   </main>
 ${footer}`;
 }
@@ -393,12 +427,13 @@ function indexPage(posts) {
 ${header}
   <main id="main">
     <header class="post-head">
-      <div class="wrap narrow">
+      <div class="wrap narrow post-head-inner">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a></nav>
-        <h1>The Playback blog</h1>
-        <p class="byline">Guides to session replay, heatmaps and product analytics for websites and React Native apps: how they work, what they cost and how to keep them private.</p>
+        <h1>The Playback <mark>blog</mark></h1>
+        <p class="byline">Guides to session replay, heatmaps and product analytics for websites and React Native apps: how they work, what they cost and how to keep them private.</p>${stage}
       </div>
     </header>
+${reel('    ')}
     <div class="wrap narrow">
       <ul class="post-list">
 ${posts.map((p) => `        <li>
@@ -408,6 +443,8 @@ ${posts.map((p) => `        <li>
         </li>`).join('\n')}
       </ul>
     </div>
+
+${ticket}
   </main>
 ${footer}`;
 }

@@ -1,5 +1,5 @@
 // The site works without this file. It adds a pause button to the demo loop, a copy button to the script tag,
-// and lets the popcorn mascot pop some popcorn.
+// and lets the popcorn mascot moonwalk and pop some popcorn.
 
 const video = document.getElementById('demo-video');
 const toggle = document.querySelector('[data-video-toggle]');
@@ -37,7 +37,8 @@ const stage = document.querySelector('[data-stage]');
 if (stage) {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const figure = stage.parentElement;
-  const body = stage.querySelector('img');
+  const body = stage.querySelector('.dancer');
+  const parts = [...body.querySelectorAll('img')];
   let flying = 0;
 
   const pop = (count) => {
@@ -90,18 +91,13 @@ if (stage) {
     );
   };
 
-  const waddle = () => {
-    if (calm.matches || body.getAnimations().length) return;
-    body.animate(
-      [
-        { transform: 'rotate(0deg) translateY(0)' },
-        { transform: 'rotate(-4deg) translateY(-5%)' },
-        { transform: 'rotate(0deg) translateY(0)' },
-        { transform: 'rotate(4deg) translateY(-5%)' },
-        { transform: 'rotate(0deg) translateY(0)' },
-      ],
-      { duration: 600, easing: 'ease-in-out' },
-    );
+  // Up on his toes for a moment when the pointer comes near, once he has moonwalked on.
+  let down;
+  const tiptoe = () => {
+    if (calm.matches || parts.some((part) => part.getAnimations().some((a) => a.animationName))) return;
+    stage.classList.add('toes');
+    clearTimeout(down);
+    down = setTimeout(() => stage.classList.remove('toes'), 420);
   };
 
   stage.setAttribute('role', 'button');
@@ -111,7 +107,7 @@ if (stage) {
     hop();
     pop(10);
   });
-  stage.addEventListener('pointerenter', waddle);
+  stage.addEventListener('pointerenter', tiptoe);
   stage.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -120,7 +116,7 @@ if (stage) {
   });
   // On a phone he's below the fold at first, so hold his entrance until he's on screen.
   if ('IntersectionObserver' in window) {
-    const entrance = [...stage.getAnimations(), ...body.getAnimations()];
+    const entrance = stage.getAnimations({ subtree: true });
     if (entrance.length && stage.getBoundingClientRect().top > window.innerHeight * 0.75) {
       entrance.forEach((a) => a.pause());
       const watch = new IntersectionObserver(
@@ -134,8 +130,10 @@ if (stage) {
       watch.observe(figure);
     }
   }
-  // When he has walked on, he pops a few to say hello.
+  // When he has moonwalked on, he hops and pops a few to say hello.
   stage.addEventListener('animationend', (event) => {
-    if (event.animationName === 'walk-in') pop(6);
+    if (event.animationName !== 'moonwalk') return;
+    hop();
+    pop(6);
   });
 }
