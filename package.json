@@ -1,9 +1,9 @@
 {
   "name": "playback-ux",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Open-source session replay, heatmaps and product analytics for websites and React Native apps, running in your own Supabase. Without a database it keeps data in the browser, for testing prototypes.",
   "type": "module",
-  "main": "./dist/playback.cjs.js",
+  "main": "./dist/playback.cjs",
   "module": "./dist/playback.esm.js",
   "browser": "./dist/playback.min.js",
   "types": "./dist/index.d.ts",
@@ -11,13 +11,13 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/playback.esm.js",
-      "require": "./dist/playback.cjs.js",
+      "require": "./dist/playback.cjs",
       "default": "./dist/playback.min.js"
     },
     "./react": {
       "types": "./dist/react.d.ts",
       "import": "./dist/react.esm.js",
-      "require": "./dist/react.cjs.js"
+      "require": "./dist/react.cjs"
     }
   },
   "files": [

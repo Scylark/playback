@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   PLACEHOLDER_KEY,
   PLACEHOLDER_URL,
-  PLAYBACK_WEB,
   agentPrompt,
   cleanAppId,
   hostsValue,
@@ -247,7 +246,7 @@ export function Install({ appId }: { appId: string }) {
             ))}
             <details>
               <summary>React, Next.js, Vue or another app with a bundler</summary>
-              <pre className="code">{`npm install github:Scylark/playback#v${PLAYBACK_WEB.version}
+              <pre className="code">{`npm install playback-ux
 
 // once, when the app starts (in the browser)
 import Playback from 'playback-ux';

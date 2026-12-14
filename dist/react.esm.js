@@ -1,5 +1,5 @@
 import { useEffect as a } from "react";
-import { Playback as o } from "./index.js";
+import { Playback as o } from "playback-ux";
 function p({ onExport: n, ...t }) {
   return a(() => (o.init(t), () => {
     o.destroy();

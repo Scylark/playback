@@ -4,9 +4,9 @@ import { BRAND } from './brand';
 
 /** The web script this dashboard hands out. Keep in step with README.md (a test checks). */
 export const PLAYBACK_WEB = {
-  version: '2.0.0',
-  src: 'https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.0/dist/playback.min.js',
-  integrity: 'sha384-ie/RojtE2DMjs5WiRn43gXwEp5fX21J9Z1+v9XsnQzu5QSGqCCEGl9k5UsNT/I7/',
+  version: '2.0.1',
+  src: 'https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.1/dist/playback.min.js',
+  integrity: 'sha384-uNs8nT2do5tAh/tuPMK6BlvNeLdUt4jEYROolHqEGPzBFkl8cOMbVeiiFMVC5DSB',
 };
 
 export const PLACEHOLDER_URL = 'https://YOUR-PROJECT.supabase.co';

@@ -3,7 +3,7 @@ import { resolve } from 'path';
 import { BRAND } from './src/brand';
 
 // Separate build config for the React wrapper sub-export (playback-ux/react).
-// Produces dist/playback-react.esm.js and dist/playback-react.cjs.js.
+// Produces dist/react.esm.js and dist/react.cjs.
 // No UMD — React consumers always use a bundler.
 export default defineConfig({
   build: {
@@ -11,7 +11,7 @@ export default defineConfig({
       entry: resolve(__dirname, 'src/react.tsx'),
       name: `${BRAND.global}React`,
       formats: ['es', 'cjs'],
-      fileName: (format) => (format === 'es' ? 'react.esm.js' : 'react.cjs.js'),
+      fileName: (format) => (format === 'es' ? 'react.esm.js' : 'react.cjs'),
     },
     emptyOutDir: false, // Don't wipe the main build output
     rollupOptions: {
@@ -19,9 +19,12 @@ export default defineConfig({
       // The paths map rewrites it to 'playback-ux' in the output so consumers
       // resolve it correctly from the installed package.
       external: ['react', 'react-dom', './index.js'],
+      // Keep the rewritten 'playback-ux' as a package import instead of turning it back into a relative path.
+      makeAbsoluteExternalsRelative: false,
       output: {
         exports: 'named',
-        paths: { './index.js': BRAND.package },
+        // Rollup hands paths() the resolved (absolute) id, so match on the file name, not './index.js'.
+        paths: (id) => (/[\\/]index(\.js|\.ts)?$/.test(id) ? BRAND.package : id),
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',

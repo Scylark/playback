@@ -633,8 +633,8 @@ function pauseNavigationCapture() {
 function resumeNavigationCapture() {
   _paused = false;
 }
-const _originalPushState = history.pushState.bind(history);
-const _originalReplaceState = history.replaceState.bind(history);
+let _originalPushState = null;
+let _originalReplaceState = null;
 function emit(from, to, method) {
   if (!_handler || _paused) return;
   try {
@@ -694,16 +694,20 @@ function initNavigationCapture(handler, stripQuery = true) {
   _stripQuery = stripQuery;
   _currentUrl = location.href;
   emit("", pageName(location.href, _stripQuery), "pageload");
-  history.pushState = patchHistoryMethod(_originalPushState, "pushState");
-  history.replaceState = patchHistoryMethod(_originalReplaceState, "replaceState");
+  _originalPushState ?? (_originalPushState = history.pushState.bind(history));
+  _originalReplaceState ?? (_originalReplaceState = history.replaceState.bind(history));
+  const pushState = _originalPushState;
+  const replaceState = _originalReplaceState;
+  history.pushState = patchHistoryMethod(pushState, "pushState");
+  history.replaceState = patchHistoryMethod(replaceState, "replaceState");
   window.addEventListener("popstate", onPopState);
   window.addEventListener("hashchange", onHashChange);
   _cleanupFns = [
     () => window.removeEventListener("popstate", onPopState),
     () => window.removeEventListener("hashchange", onHashChange),
     () => {
-      history.pushState = _originalPushState;
-      history.replaceState = _originalReplaceState;
+      history.pushState = pushState;
+      history.replaceState = replaceState;
     }
   ];
   return () => {

@@ -1,0 +1,1 @@
+"use strict";Object.defineProperties(exports,{__esModule:{value:!0},[Symbol.toStringTag]:{value:"Module"}});const o=require("react"),t=require("playback-ux");function e({onExport:a,...n}){return o.useEffect(()=>(t.Playback.init(n),()=>{t.Playback.destroy()}),[]),null}exports.Playback=e;exports.PlaybackComponent=e;exports.Recap=e;exports.RecapComponent=e;exports.default=e;

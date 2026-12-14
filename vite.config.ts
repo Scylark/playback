@@ -89,7 +89,7 @@ export default defineConfig(({ command, mode }) => {
         fileName: (format) => {
           if (format === 'umd') return `${SLUG}.min.js`;
           if (format === 'es') return `${SLUG}.esm.js`;
-          return `${SLUG}.cjs.js`;
+          return `${SLUG}.cjs`;
         },
       },
       rollupOptions: {

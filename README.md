@@ -128,8 +128,8 @@ logs an error and sends nothing.
 
 ```html
 <script defer
-  src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.0/dist/playback.min.js"
-  integrity="sha384-ie/RojtE2DMjs5WiRn43gXwEp5fX21J9Z1+v9XsnQzu5QSGqCCEGl9k5UsNT/I7/" crossorigin="anonymous"
+  src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.1/dist/playback.min.js"
+  integrity="sha384-uNs8nT2do5tAh/tuPMK6BlvNeLdUt4jEYROolHqEGPzBFkl8cOMbVeiiFMVC5DSB" crossorigin="anonymous"
   data-app-id="my-site"
   data-supabase-url="https://your-project.supabase.co"
   data-supabase-key="sb_publishable_…"
@@ -280,9 +280,8 @@ stop for that session, so mark large parts `data-playback-private`. Recordings n
 
 ### With a bundler
 
-`npm install github:Scylark/playback#v2.0.0` (which installs rrweb 2.2.2 with it). It installs as `playback-ux`, the
-package's name. Importing the
-module starts nothing until you call `Playback.init()`:
+`npm install playback-ux` (which installs rrweb 2.2.2 with it). Importing the module starts nothing until you call
+`Playback.init()`:
 
 ```js
 import Playback from 'playback-ux';
@@ -327,6 +326,17 @@ in your own script:
 The same pattern passes `screenName` or RegExp `excludePaths`.
 
 <!-- rename:keep-start -->
+### Upgrading to 2.0.1
+
+Update the tag's version and its `integrity` hash (above); self-hosted, copy `playback.min.js` from the release
+(`playback-rrweb.min.js` is unchanged). Playback is on npm from this release: `npm install playback-ux`.
+
+- Fixed: importing `playback-ux` where there is no browser, such as server rendering in Next.js, threw
+  `history is not defined`. It now loads anywhere, and nothing runs until `init()`.
+- Fixed: `require('playback-ux')` failed, because Node read the CommonJS build as an ES module. The builds are
+  now `dist/playback.cjs` and `dist/react.cjs`.
+- Fixed: `playback-ux/react` imported a file the package doesn't have. It now imports `playback-ux`.
+
 ### Upgrading to 2.0.0: Recap is now Playback
 
 Update the tag's address, version and `integrity` hash (above): the files are now `playback.min.js` and
@@ -337,13 +347,13 @@ Update the tag's address, version and `integrity` hash (above): the files are no
   `data-recap-private` and `data-recap-mask` markers, `class="recap-private"`, `?recap=on` and what browsers saved
   under the old names (the session, the anonymous id and above all an opt-out) all still work. Use the new names
   in new code.
-- With a bundler the package is now `playback-ux`: `npm install github:Scylark/playback#v2.0.0`, then
+- With a bundler the package is now `playback-ux`: `npm install playback-ux`, then
   `import Playback from 'playback-ux'`. To keep `import Recap from 'recap-ux'` for now, install it under the old name:
-  `npm install recap-ux@github:Scylark/playback#v2.0.0`. The old export names are still there.
+  `npm install recap-ux@npm:playback-ux`. The old export names are still there.
 - React Native: the package is now `@playback-ux/react-native`, with `PlaybackProvider`, `playback.track()` and so on. The old
   names are still exported, and the queue, install id and opt-out saved under the old name carry over. To keep
   importing from `@recap-ux/react-native`, keep that as the dependency's name:
-  `npm install @recap-ux/react-native@file:./vendor/recap-react-native` (or wherever the SDK's copy is).
+  `npm install @recap-ux/react-native@npm:@playback-ux/react-native`.
 - Shopify: paste the new checkout pixel from the dashboard's Install page. The old one still honours opt-outs,
   but its checkout steps show as a separate session.
 - The database is unchanged: its `recap_` tables and functions keep their names, and there is no SQL to run.
@@ -419,8 +429,8 @@ recorder is now checked against a hash built into `recap.min.js`, and an older o
 Add one line to any prototype:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.0/dist/playback.min.js"
-  integrity="sha384-ie/RojtE2DMjs5WiRn43gXwEp5fX21J9Z1+v9XsnQzu5QSGqCCEGl9k5UsNT/I7/" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.1/dist/playback.min.js"
+  integrity="sha384-uNs8nT2do5tAh/tuPMK6BlvNeLdUt4jEYROolHqEGPzBFkl8cOMbVeiiFMVC5DSB" crossorigin="anonymous"></script>
 ```
 
 That's it. Playback starts recording silently. When you're ready to review, press `Alt+Shift+Y` to open the researcher panel.

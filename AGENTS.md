@@ -83,17 +83,13 @@ page. These limits are enforced in the database, so they apply to every app with
 
 ## Step 2. Install the SDK
 
-Until the package is published to npm, install it from GitHub:
-
 ```bash
-# Copy the SDK source into the app (works with Expo and bare React Native, no native build step)
-npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
-npm install ./vendor/playback-react-native
+npm install @playback-ux/react-native
 npm install @react-native-async-storage/async-storage   # if not already installed
 ```
 
-(If it has been published, `npm install @playback-ux/react-native` instead.) The SDK is pure TypeScript with
-no native modules, so no `pod install` or prebuild is needed beyond what the app already does.
+The SDK is pure TypeScript with no native modules, so it works with Expo and bare React Native, and no
+`pod install` or prebuild is needed beyond what the app already does.
 
 Put the keys in the app's normal config. For Expo, use `EXPO_PUBLIC_` env vars:
 
@@ -315,8 +311,8 @@ option table.
    `data-app-id` from the mobile app:
    ```html
    <script defer
-     src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.0/dist/playback.min.js"
-     integrity="sha384-ie/RojtE2DMjs5WiRn43gXwEp5fX21J9Z1+v9XsnQzu5QSGqCCEGl9k5UsNT/I7/" crossorigin="anonymous"
+     src="https://cdn.jsdelivr.net/gh/Scylark/playback@v2.0.1/dist/playback.min.js"
+     integrity="sha384-uNs8nT2do5tAh/tuPMK6BlvNeLdUt4jEYROolHqEGPzBFkl8cOMbVeiiFMVC5DSB" crossorigin="anonymous"
      data-app-id="my-site-web"
      data-supabase-url="https://abcd1234.supabase.co"
      data-supabase-key="sb_publishable_…"
@@ -324,7 +320,7 @@ option table.
      data-exclude-paths="/account,/admin"
      data-recordings="true"></script>
    ```
-   With a bundler: `npm install github:Scylark/playback#v2.0.0` (it installs as `playback-ux` and brings `rrweb@2.2.2`)
+   With a bundler: `npm install playback-ux` (it brings `rrweb@2.2.2`)
    and call, once at start-up,
    `Playback.init({ appId, supabase: { url, anonKey }, hosts, excludePaths, recordings: { record, sampleRate, excludePaths } })`
    with `import { record } from 'rrweb'`. Importing the module starts nothing until `init()`.

@@ -16,9 +16,10 @@ let _paused = false;
 export function pauseNavigationCapture(): void { _paused = true; }
 export function resumeNavigationCapture(): void { _paused = false; }
 
-// Keep original references
-const _originalPushState = history.pushState.bind(history);
-const _originalReplaceState = history.replaceState.bind(history);
+// The browser's own history methods, kept the first time capture starts rather than on import, so the
+// module can be imported where there is no `history` (server-side rendering, Node tests).
+let _originalPushState: History['pushState'] | null = null;
+let _originalReplaceState: History['replaceState'] | null = null;
 
 function emit(from: string, to: string, method: NavigationEvent['method']): void {
   if (!_handler || _paused) return;
@@ -100,8 +101,12 @@ export function initNavigationCapture(handler: NavHandler, stripQuery = true): (
   emit('', sanitizeUrl(location.href, _stripQuery), 'pageload');
 
   // Patch history methods
-  history.pushState = patchHistoryMethod(_originalPushState, 'pushState');
-  history.replaceState = patchHistoryMethod(_originalReplaceState, 'replaceState');
+  _originalPushState ??= history.pushState.bind(history);
+  _originalReplaceState ??= history.replaceState.bind(history);
+  const pushState = _originalPushState;
+  const replaceState = _originalReplaceState;
+  history.pushState = patchHistoryMethod(pushState, 'pushState');
+  history.replaceState = patchHistoryMethod(replaceState, 'replaceState');
 
   window.addEventListener('popstate', onPopState);
   window.addEventListener('hashchange', onHashChange);
@@ -110,8 +115,8 @@ export function initNavigationCapture(handler: NavHandler, stripQuery = true): (
     () => window.removeEventListener('popstate', onPopState),
     () => window.removeEventListener('hashchange', onHashChange),
     () => {
-      history.pushState = _originalPushState;
-      history.replaceState = _originalReplaceState;
+      history.pushState = pushState;
+      history.replaceState = replaceState;
     },
   ];
 

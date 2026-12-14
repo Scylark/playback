@@ -16,12 +16,17 @@ describe('install page helpers', () => {
     expect(readme).toContain(`src="${PLAYBACK_WEB.src}"`);
     expect(readme).toContain(`integrity="${PLAYBACK_WEB.integrity}"`);
     expect(PLAYBACK_WEB.src).toContain(`@v${PLAYBACK_WEB.version}/`);
-    // Every copy of the script tag, and every "install it from GitHub" line, names this release.
+    // Every copy of the script tag names this release, and bundler installs come from npm.
     const agents = readFileSync(join(path!, '..', 'AGENTS.md'), 'utf8');
     for (const doc of [readme, agents]) {
       for (const [, v] of doc.matchAll(/Scylark\/playback[@#]v(\d+\.\d+\.\d+)/g)) expect(v).toBe(PLAYBACK_WEB.version);
-      expect(doc).toContain(`npm install github:Scylark/playback#v${PLAYBACK_WEB.version}`);
+      expect(doc).toContain('npm install playback-ux');
+      expect(doc).not.toContain('npm install github:');
     }
+    // The npm package is the release the script tag points at.
+    const pkg = JSON.parse(readFileSync(join(path!, '..', 'package.json'), 'utf8'));
+    expect(pkg.name).toBe('playback-ux');
+    expect(pkg.version).toBe(PLAYBACK_WEB.version);
     // The website (site/) shows the same tag.
     const site = readFileSync(join(path!, '..', 'site', 'index.html'), 'utf8');
     expect(site).toContain(`src="${PLAYBACK_WEB.src}"`);

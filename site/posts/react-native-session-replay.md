@@ -3,6 +3,7 @@ title: Session replay for React Native and Expo: how it works and which tool to 
 seo_title: React Native and Expo session replay: tools compared
 description: How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.
 date: 2026-12-14
+updated: 2026-12-14
 summary: React Native session replay records pictures of the screen or the app's native layout, because an app has no web page to copy. Most replay SDKs include native code, so they need an Expo development build and won't run in Expo Go. Free options include Microsoft Clarity, the free tiers of PostHog, Sentry and LogRocket, and open-source Playback, which stores everything in your own Supabase.
 keywords: react native session replay, expo session replay, react native session recording, react native heatmap, mobile app session replay
 related: what-is-session-replay, expo-analytics, is-session-replay-gdpr-compliant
@@ -95,8 +96,7 @@ Those sizes are estimates. Playback's recordings haven't yet been measured on a 
 Playback needs a Supabase project (the free plan is enough) with Playback's tables in it. The first step of [AGENTS.md](https://github.com/Scylark/playback/blob/main/AGENTS.md) walks through it, and a coding agent can follow the whole file for you. Then install the SDK:
 
 ```bash
-npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
-npm install ./vendor/playback-react-native
+npm install @playback-ux/react-native
 npx expo install @react-native-async-storage/async-storage react-native-view-shot
 ```
 
