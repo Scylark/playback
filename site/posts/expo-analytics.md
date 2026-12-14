@@ -3,6 +3,7 @@ title: How to add analytics to an Expo app (Expo Go or development build)
 seo_title: How to add analytics to an Expo app (Expo Go or dev build)
 description: Which analytics tools run in Expo Go and which need a development build, what each collects, and a step-by-step setup with screen tracking, events and consent.
 date: 2026-12-14
+updated: 2026-12-14
 summary: Pick a tool by whether it has to run in Expo Go. Expo's own guide marks Aptabase, Astrolytics and PostHog as working there. Firebase Analytics, Amplitude and most session replay SDKs need a development build. Playback, which adds replays and heatmaps and stores data in your own Supabase, also runs in Expo Go. Name screens by route pattern, not address, and update your store privacy answers.
 keywords: expo analytics, how to add analytics to expo app, expo go analytics, expo router analytics, react native analytics
 related: react-native-session-replay, is-session-replay-gdpr-compliant, what-is-session-replay
@@ -64,8 +65,7 @@ insert into public.recap_members (email, role) values ('you@example.com', 'admin
 ### 2. Install the SDK
 
 ```bash
-npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
-npm install ./vendor/playback-react-native
+npm install @playback-ux/react-native
 npx expo install @react-native-async-storage/async-storage
 ```
 

@@ -92,8 +92,7 @@ Those sizes are estimates. Playback's recordings haven't yet been measured on a 
 Playback needs a Supabase project (the free plan is enough) with Playback's tables in it. The first step of [AGENTS.md](https://github.com/Scylark/playback/blob/main/AGENTS.md) walks through it, and a coding agent can follow the whole file for you. Then install the SDK:
 
 ```bash
-npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
-npm install ./vendor/playback-react-native
+npm install @playback-ux/react-native
 npx expo install @react-native-async-storage/async-storage react-native-view-shot
 ```
 

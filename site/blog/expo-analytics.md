@@ -61,8 +61,7 @@ insert into public.recap_members (email, role) values ('you@example.com', 'admin
 ### 2. Install the SDK
 
 ```bash
-npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
-npm install ./vendor/playback-react-native
+npm install @playback-ux/react-native
 npx expo install @react-native-async-storage/async-storage
 ```
 
