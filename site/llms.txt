@@ -24,6 +24,7 @@ Facts about Playback, checked against its repository in December 2026:
 
 ## Blog
 
+- [Case study: Playback on WattPlan, a live cycling coach app](https://playbackux.com/blog/wattplan-case-study.md): How a cycling coach app added session replay, heatmaps and analytics with Playback: where personal data hid, what recordings cost, and what changed as a result.
 - [Free Hotjar alternatives in 2026: what's actually free, and what you give up](https://playbackux.com/blog/free-hotjar-alternatives.md): Hotjar no longer takes new sign-ups. Free alternatives compared on session limits, retention, mobile apps and who holds the data: Clarity, PostHog and more.
 - [How to add analytics to an Expo app (Expo Go or development build)](https://playbackux.com/blog/expo-analytics.md): Which analytics tools run in Expo Go and which need a development build, what each collects, and a step-by-step setup with screen tracking, events and consent.
 - [Is session replay GDPR compliant? What the CNIL, EDPB and ICO say](https://playbackux.com/blog/is-session-replay-gdpr-compliant.md): Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist.

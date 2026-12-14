@@ -12,6 +12,7 @@ all served from here.
 | `posts/` | The blog's sources: one Markdown file per post, and `_llms.md` for `llms.txt`. Not deployed |
 | `blog/`, `feed.xml`, `sitemap.xml`, `llms.txt`, `llms-full.txt` | Written from `posts/` by `scripts/build-site.mjs`; don't edit them by hand |
 | `404.html`, `robots.txt` | The rest of a small site |
+| `58b7456da904620c38c3ea4f00c66ec4.txt` | The IndexNow key (`scripts/indexnow.mjs`) |
 | `img/` | Mascot and icons from `dashboard/public/`, the social image from `assets/launch/`, the demo loop made from `assets/playback-demo.gif`, and screenshots of the live demo |
 | `fonts/` | Young Serif, Inter and IBM Plex Mono (SIL Open Font Licence, files alongside), the same faces as the dashboard |
 
@@ -54,8 +55,13 @@ scripts/deploy-site.sh          # a preview address
 scripts/deploy-site.sh --prod   # the live site
 ```
 
+After a production deploy that adds or changes pages, run `node scripts/indexnow.mjs` to tell Bing and the
+other IndexNow search engines (`<key>.txt` at the root is its public key; keep it). Google finds changes
+through the sitemap in Search Console.
+
 The site lives at https://playbackux.com (registered at IONOS, DNS there: `A` records for `@` and `www`
-to Vercel's 76.76.21.21). `vercel.json` sends www and playback-ux.vercel.app to it. The address also
+to Vercel's 76.76.21.21, and a `TXT` record `google-site-verification=…` that keeps the Search Console
+domain property verified; don't delete it). `vercel.json` sends www and playback-ux.vercel.app to it. The address also
 appears in `index.html` (canonical and social tags), `robots.txt`, `sitemap.xml`, the README and
 `package.json`.
 

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case study: Playback on WattPlan's web and phone app</title>
+  <meta name="description" content="How a cycling coach app added session replay, heatmaps and analytics with Playback: where personal data hid, what recordings cost, and what changed as a result." />
+  <link rel="canonical" href="https://playbackux.com/blog/wattplan-case-study" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="Case study: Playback on WattPlan's web and phone app" />
+  <meta property="og:description" content="How a cycling coach app added session replay, heatmaps and analytics with Playback: where personal data hid, what recordings cost, and what changed as a result." />
+  <meta property="og:url" content="https://playbackux.com/blog/wattplan-case-study" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/wattplan-case-study.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/wattplan-case-study#article","headline":"Case study: Playback on WattPlan, a live cycling coach app","description":"How a cycling coach app added session replay, heatmaps and analytics with Playback: where personal data hid, what recordings cost, and what changed as a result.","abstract":"WattPlan, a cycling coach app with a website and a Capacitor phone app, was Playback's first production install, in November 2026. Recording every web visit costs about 1 to 2 MB a visit and about 15 MB a day. Four places leaked other people's ids or names into recordings before launch, and were fixed. Every gap WattPlan hit became a fix in Playback, and its own loader shrank from 497 lines to about 220.","url":"https://playbackux.com/blog/wattplan-case-study","mainEntityOfPage":"https://playbackux.com/blog/wattplan-case-study","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"session replay case study, playback wattplan, capacitor session replay, session replay storage size, session replay privacy","wordCount":1886,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"Case study: Playback on WattPlan, a live cycling coach app","item":"https://playbackux.com/blog/wattplan-case-study"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much storage does session replay use?","acceptedAnswer":{"@type":"Answer","text":"On WattPlan's multi-page website, each page's full snapshot was 130 to 200 KB, or up to about 730 KB for a page with hundreds of inline SVGs. A typical five-page visit came to 1 to 2 MB, and recording every visit used about 15 MB a day. A single-page app sends one snapshot and then small changes, so it uses less."}},{"@type":"Question","name":"Does session replay work in a Capacitor app?","acceptedAnswer":{"@type":"Answer","text":"Yes. Capacitor apps serve their pages from localhost, so add localhost to Playback's hosts only when running inside the app. Give the app its own appId so web and app sessions stay separate. WattPlan's phone app counts screens and taps; turning on recordings also changes its App Store and Google Play privacy answers."}},{"@type":"Question","name":"What personal data can leak into a session recording?","acceptedAnswer":{"@type":"Answer","text":"Anything in the page, visible or not. WattPlan found account ids in an image address, a data-* attribute and a query string, and ride names in aria-labels. Form fields are always masked, but you have to record your own visits and look for the rest."}},{"@type":"Question","name":"Should I record every session?","acceptedAnswer":{"@type":"Answer","text":"On a small app, yes: one tab in ten gave WattPlan 2 replays from 17 visits. Leave out long, constantly changing screens such as video or workout players, and sample once traffic grows."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>Case study: Playback on WattPlan, a live cycling coach app</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 8 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>WattPlan, a cycling coach app with a website and a Capacitor phone app, was Playback's first production install, in November 2026. Recording every web visit costs about 1 to 2 MB a visit and about 15 MB a day. Four places leaked other people's ids or names into recordings before launch, and were fixed. Every gap WattPlan hit became a fix in Playback, and its own loader shrank from 497 lines to about 220.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#at-a-glance">At a glance</a></li><li><a href="#how-it-was-set-up">How it was set up</a></li><li><a href="#deciding-what-s-private">Deciding what's private</a></li><li><a href="#where-personal-data-hid">Where personal data hid</a></li><li><a href="#what-recordings-cost">What recordings cost</a></li><li><a href="#some-pages-aren-t-worth-recording">Some pages aren't worth recording</a></li><li><a href="#sampling-and-what-a-session-is">Sampling, and what a session is</a></li><li><a href="#heatmaps-on-a-real-website">Heatmaps on a real website</a></li><li><a href="#custom-events">Custom events</a></li><li><a href="#the-phone-app-counted-not-recorded">The phone app: counted, not recorded</a></li><li><a href="#what-changed-in-playback-because-of-wattplan">What changed in Playback because of WattPlan</a></li><li><a href="#lessons-for-your-own-install">Lessons for your own install</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p><a href="https://wattplan.cc">WattPlan</a> is a cycling coach: training plans, ride analysis and a coach you can chat with, on the web and as an iPhone and Android app. Manual Focus, my studio, works on it. In November 2026 it became the first live product to run Playback, which was still called Recap then.</p>
+<p>This is what happened, with the measurements. Most of it applies to any site or app that shows people their own data.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">WattPlan</th></tr></thead><tbody><tr><th scope="row">Product</th><td>WattPlan, a cycling coach</td></tr><tr><th scope="row">Website</th><td>Static pages with no build step, on Firebase Hosting</td></tr><tr><th scope="row">Phone app</th><td>The same pages in a Capacitor app, on iOS and Android</td></tr><tr><th scope="row">Playback</th><td>Recap 1.3 (the same software, renamed Playback in 2.0), copied into the site</td></tr><tr><th scope="row">Data</th><td>A separate Supabase project in London, kept for 90 days</td></tr><tr><th scope="row">Collected on the web</th><td>Screens, taps, scroll depth, six custom events, and a replay of every visit</td></tr><tr><th scope="row">Collected in the app</th><td>Screens, taps, scroll depth and events; no recordings</td></tr><tr><th scope="row">Live</th><td>Website on 27 November 2026, with the privacy policy that describes it</td></tr></tbody></table></div>
+<h2 id="how-it-was-set-up">How it was set up</h2>
+<ul><li><strong>A separate Supabase project.</strong> Riders' accounts and training data stay in Firebase. Playback's project holds only visit records, so its free 500 MB is all Playback's. It's in London because the riders mostly are.</li><li><strong>The script copied into the site, not loaded from a CDN.</strong> WattPlan has no build step and its phone app must work offline. A local copy also needs no change to the Content Security Policy. Both files' sha384 hashes are pinned in a test, so an accidental change fails the build.</li><li><strong>Web and app as separate apps</strong> in one dashboard. The phone app serves its pages from Capacitor's <code>localhost</code>, so it passes <code>hosts: ['localhost']</code> only when running natively.</li><li><strong>One name per screen.</strong> <code>/app/ride-review</code>, <code>/ride_review.html</code> and the phone app's copy were the same screen under three addresses. A <code>screenName</code> function folds them into <code>/ride_review</code>, so funnels and heatmaps add up.</li><li><strong>A switch for riders.</strong> Account &amp; data → Usage analytics calls <code>optOut()</code>. It stops counting and recording at once, deletes anything not yet sent, and stops every other open WattPlan tab too. It also sets the flag Google Analytics already read, so one switch turns off both.</li></ul>
+<h2 id="deciding-what-s-private">Deciding what's private</h2>
+<p>Before writing any code, WattPlan looked at real screens and decided what could be recorded. A rider's own data could be: training, rides, coach conversations, notes, account and subscription screens. Recordings show those as the rider saw them. Typing never shows, because Playback masks every form field.</p>
+<p>The rule that came out of it is short: <strong>hide other people's information</strong>. That meant:</p>
+<ul><li>the coach area, where a coach looks at their riders</li><li>notifications, which can name other riders</li><li>an admin's alerts</li><li>the rider's own photo, for a reason the next section explains</li></ul>
+<p>Payments happen in the App Store and Google Play sheets, outside the app's pages, so card details are never on a recorded screen.</p>
+<h2 id="where-personal-data-hid">Where personal data hid</h2>
+<p>A recording is a copy of the page, so things nobody sees on screen end up in it too. We recorded our own visits and read them, and found four:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Where</th><th scope="col">What was in it</th><th scope="col">Fix</th></tr></thead><tbody><tr><th scope="row">An image address</th><td>The profile photo's URL included the account's id</td><td><code>data-playback-private</code> on every avatar, which shows as a blank box in replays</td></tr><tr><th scope="row">A <code>data-*</code> attribute</th><td>Buttons on the My coach screen carried the coach's account id</td><td>Buttons now carry a row number, and the ids stay in the script</td></tr><tr><th scope="row">A query string</th><td>A coach's page was <code>coach-rider.html?rider=&lt;id&gt;</code>, so recording it would have stored another rider's id</td><td>Playback now strips the query and <code>#fragment</code> from every recorded address</td></tr><tr><th scope="row"><code>aria-label</code></th><td>Plan calendar days were labelled with ride and event names</td><td><code>labels: 'none'</code>, plus a fixed <code>data-ut-label=&quot;Calendar day&quot;</code></td></tr></tbody></table></div>
+<p>None of these would have shown up in a design review. They only turn up when you record a visit and look at what was captured.</p>
+<h2 id="what-recordings-cost">What recordings cost</h2>
+<p>These are web recordings, measured on WattPlan's live pages on 27 November 2026. A multi-page site sends a full snapshot of each page as it loads, then small changes:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Page</th><th scope="col">Full snapshot</th><th scope="col">Of which inlined CSS</th></tr></thead><tbody><tr><th scope="row">Metrics</th><td>130 KB</td><td>76 KB</td></tr><tr><th scope="row">Rides</th><td>150 KB</td><td>74 KB</td></tr><tr><th scope="row">Today</th><td>177 KB</td><td>82 KB</td></tr><tr><th scope="row">Ride review (two-hour ride with a map)</th><td>178 KB</td><td>91 KB</td></tr><tr><th scope="row">Progress</th><td>195 KB</td><td>78 KB</td></tr><tr><th scope="row">Plan (280 inline SVGs)</th><td>642 to 732 KB</td><td>80 KB</td></tr></tbody></table></div>
+<ul><li><strong>Inlined CSS is about 75 to 90 KB of every page.</strong> It's what makes a replay look right months later, after the stylesheet has changed.</li><li><strong>Scrolling and taps add a few KB a minute</strong> after the snapshot.</li><li><strong>Charts drawn on <code>&lt;canvas&gt;</code> need <code>recordings.canvas</code>.</strong> The ride review's charts added about 250 KB of pictures in the first second (about 25 KB each), then nothing while they stayed still. A ride review page view came to about 500 KB.</li><li><strong>A typical five-page visit is 1 to 2 MB.</strong> Recording every visit came to about 15 MB a day at late-November traffic.</li></ul>
+<p>At that rate the default 300 MB recordings limit fills in about three weeks. New recordings then wait for the 90-day clean-up to free space, so raise the limit or keep recordings for less time before that happens. That's why Playback has limits for recordings separate from visit counts: new recordings stop at 300 MB in all and at 10 MB per visit, while visits keep being counted.</p>
+<h2 id="some-pages-aren-t-worth-recording">Some pages aren't worth recording</h2>
+<p>The workout player runs for an hour or more while the trainer's numbers change every second. It was 2 of the first 10 recorded visits, but 12.2 MB of the first 19.5 MB of recordings. One visit hit the 10 MB cap in 15 minutes, which also left the rest of that visit unrecorded.</p>
+<p>Nobody watches an hour of numbers ticking over. WattPlan now counts visits to the player but doesn't record them, and the page with the Start button is still recorded. That became Playback's <code>data-record-exclude-paths</code> option (1.3.2). It's different from <code>excludePaths</code>, which stops a page being counted at all.</p>
+<h2 id="sampling-and-what-a-session-is">Sampling, and what a session is</h2>
+<ul><li><strong>Recording one tab in ten was too few at WattPlan's size.</strong> After a day there were 2 replays from 17 visits. WattPlan moved to recording every visit on 28 November. Playback's free limits cover a small app recording everything; a busy one should sample.</li><li><strong>The sampling decision sticks to a tab.</strong> Playback decides once per tab whether to record, so raising the rate doesn't change tabs already open. WattPlan's loader clears the old decision once the rate is 1.</li><li><strong>An open tab isn't one long visit.</strong> The dashboard showed visits of 4, 6 and 28 hours: a few minutes of use, then a tab left open overnight. Website sessions now end after 30 minutes without activity (1.3.3), as in most analytics tools.</li></ul>
+<h2 id="heatmaps-on-a-real-website">Heatmaps on a real website</h2>
+<p>WattPlan's first web heatmaps came out in a phone-sized frame with no scrolling. That was Playback treating a web page like an app screen. The fixes:</p>
+<ul><li>Taps are placed where they were on the page, not in the window. A heatmap shows the whole length of the page.</li><li>Depth is kept in CSS pixels. A desktop tap at 3,000 px had been landing at 4,000 px on a wider recording.</li><li>Pages that load their content after signing in looked blank under the taps. The dashboard now applies the page's changes up to the first tap, or 10 seconds.</li></ul>
+<p>The details are in <a href="https://github.com/Scylark/playback/blob/main/docs/heatmaps.md">heatmaps.md</a>.</p>
+<h2 id="custom-events">Custom events</h2>
+<p>WattPlan tracks six moments: finishing onboarding, each onboarding step, connecting Strava, Garmin or Wahoo, creating a plan, finishing a workout and tapping upgrade.</p>
+<p>Every event and property comes from a fixed list, and anything else is dropped or becomes <code>other</code>. The tests feed names and emails into <code>track()</code> to prove they never get through. Onboarding keeps its answers on the device until the last step, so the step event is the only record of where riders stop.</p>
+<p>Rides synced from Strava or Garmin arrive through server webhooks while the app may be closed, so they can't be browser events. WattPlan counts rides recorded in the app instead.</p>
+<h2 id="the-phone-app-counted-not-recorded">The phone app: counted, not recorded</h2>
+<p>The phone app counts screens, taps and scrolls but records nothing. That's deliberate. Its store answers declare <strong>Product Interaction</strong> for analytics, not linked to the rider and not used for tracking.</p>
+<p>Recording the app's screens would change those answers. Replays would show the rider's name and email, so the data would be linked to them. Every kind of data a recorded screen shows (fitness, health, location, messages, purchases) would need Analytics added as a purpose, on both the App Store and Google Play. If WattPlan turns recordings on in the app, it will be in the same build that publishes those answers.</p>
+<h2 id="what-changed-in-playback-because-of-wattplan">What changed in Playback because of WattPlan</h2>
+<p>Every gap became a fix in Playback rather than code in WattPlan. WattPlan's loader went from 497 lines to about 220, most of it comments. Playback now does all of this itself:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Before, in WattPlan's loader</th><th scope="col">Now in Playback</th></tr></thead><tbody><tr><th scope="row">Checks for frames, Global Privacy Control and secret keys</th><td>Defaults for a live site when sending data</td></tr><tr><th scope="row">Its own host and admin-page checks</th><td><code>hosts</code> and <code>excludePaths</code></td></tr><tr><th scope="row">Its own <code>?recap=</code> test switch</th><td><code>?playback=on / record / off / auto</code> and <code>Playback.status()</code></td></tr><tr><th scope="row">Loading the recorder for sampled tabs</th><td>The recorder loads only in tabs being recorded, checked against its hash</td></tr><tr><th scope="row">A wrapper stripping queries from recorded addresses</th><td>Query and hash stripped from every recorded address</td></tr><tr><th scope="row">Deleting local data on opt-out</th><td>Opt-out deletes what wasn't sent and stops every open tab</td></tr><tr><th scope="row">Not there before</th><td>Canvas charts in replays, one private marker, recording limits, record-exclude paths, a 30-minute session timeout</td></tr></tbody></table></div>
+<h2 id="lessons-for-your-own-install">Lessons for your own install</h2>
+<ol><li>Use a separate Supabase project, in your users' region, and say where it is in your privacy policy.</li><li>Decide what's private with whoever owns the product before writing code. &quot;Other people's information&quot; is a good starting rule.</li><li>Record your own visit with <code>?playback=record</code> and read it, looking for ids in image addresses, <code>data-*</code> attributes and labels.</li><li>Measure your pages' snapshot sizes and set the recording limits before you go live.</li><li>Exclude long, busy screens from recording, but keep counting them.</li><li>Fire events where the outcome is certain (after the save succeeds), from a fixed list, and test that personal data is dropped.</li><li>Ship the privacy policy in the same release as Playback, and update the app store answers in the same build that adds recordings.</li></ol>
+<p>The full notes are in <a href="https://github.com/Scylark/playback/blob/main/docs/learnings.md">docs/learnings.md</a>. <a href="https://github.com/Scylark/playback/blob/main/AGENTS.md">AGENTS.md</a> walks a coding agent through the install.</p>
+<h2 id="questions">Questions</h2>
+<h3 id="how-much-storage-does-session-replay-use">How much storage does session replay use?</h3>
+<p>On WattPlan's multi-page website, each page's full snapshot was 130 to 200 KB, or up to about 730 KB for a page with hundreds of inline SVGs. A typical five-page visit came to 1 to 2 MB, and recording every visit used about 15 MB a day. A single-page app sends one snapshot and then small changes, so it uses less.</p>
+<h3 id="does-session-replay-work-in-a-capacitor-app">Does session replay work in a Capacitor app?</h3>
+<p>Yes. Capacitor apps serve their pages from <code>localhost</code>, so add <code>localhost</code> to Playback's <code>hosts</code> only when running inside the app. Give the app its own <code>appId</code> so web and app sessions stay separate. WattPlan's phone app counts screens and taps; turning on recordings also changes its App Store and Google Play privacy answers.</p>
+<h3 id="what-personal-data-can-leak-into-a-session-recording">What personal data can leak into a session recording?</h3>
+<p>Anything in the page, visible or not. WattPlan found account ids in an image address, a <code>data-*</code> attribute and a query string, and ride names in <code>aria-label</code>s. Form fields are always masked, but you have to record your own visits and look for the rest.</p>
+<h3 id="should-i-record-every-session">Should I record every session?</h3>
+<p>On a small app, yes: one tab in ten gave WattPlan 2 replays from 17 visits. Leave out long, constantly changing screens such as video or workout players, and sample once traffic grows.</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant? What the CNIL, EDPB and ICO say</a><span>Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist.</span></li><li><a href="/blog/react-native-session-replay">Session replay for React Native and Expo: how it works and which tool to use</a><span>How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.</span></li><li><a href="/blog/what-is-session-replay">What is session replay? How it works, what it records, and when to use it</a><span>How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>
