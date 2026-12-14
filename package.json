@@ -58,7 +58,7 @@
   "bugs": {
     "url": "https://github.com/Scylark/playback/issues"
   },
-  "homepage": "https://github.com/Scylark/playback#readme",
+  "homepage": "https://playbackux.com",
   "engines": {
     "node": ">=18"
   },
