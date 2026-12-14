@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   PLACEHOLDER_KEY,
   PLACEHOLDER_URL,
-  PLAYBACK_WEB,
   agentPrompt,
   cleanAppId,
   hostsValue,

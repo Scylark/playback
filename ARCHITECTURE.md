@@ -85,8 +85,8 @@ Two Vite configs produce six output files:
 
 | Config | Output |
 |--------|--------|
-| `vite.config.ts` | `dist/playback.esm.js`, `dist/playback.cjs.js`; `--mode script-tag`: `dist/playback.min.js` (UMD); `--mode rrweb`: `dist/playback-rrweb.min.js` (rrweb's `record` as a plain script, loaded on demand) |
-| `vite.react.config.ts` | `dist/react.esm.js`, `dist/react.cjs.js` |
+| `vite.config.ts` | `dist/playback.esm.js`, `dist/playback.cjs`; `--mode script-tag`: `dist/playback.min.js` (UMD); `--mode rrweb`: `dist/playback-rrweb.min.js` (rrweb's `record` as a plain script, loaded on demand) |
+| `vite.react.config.ts` | `dist/react.esm.js`, `dist/react.cjs` |
 
 TypeScript declarations are emitted separately via `tsc --emitDeclarationOnly` after both Vite builds complete (to avoid Vite's `emptyOutDir` deleting the generated `.d.ts` files).
 
