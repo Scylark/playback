@@ -242,3 +242,64 @@ details p { padding: 0 0 22px; max-width: 64ch; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0; padding: 0; }
 .foot .small { font-size: 0.88rem; color: #bdb9b0; }
 .foot :focus-visible { outline-color: var(--pop); }
+
+/* Blog */
+.post-head { background: var(--pop); padding: clamp(36px, 6vw, 72px) 0 clamp(32px, 5vw, 56px); }
+.post-head h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; max-width: 22ch; }
+.crumbs { font-size: 0.95rem; margin-bottom: 18px; color: var(--ink); }
+.crumbs a { font-weight: 500; }
+.byline { margin-top: 18px; color: var(--ink); font-size: 0.98rem; max-width: 62ch; }
+.post-body { padding: clamp(32px, 5vw, 56px) 0 clamp(48px, 7vw, 88px); }
+.answer { background: var(--paper); border: 1px solid var(--line); border-left: 6px solid var(--pop); border-radius: var(--radius); padding: 22px 26px; }
+.answer p { color: var(--ink); font-size: 1.1rem; }
+.answer-label, .toc-label { font: 600 0.8rem/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.answer .answer-label { font-size: 0.8rem; color: var(--muted); }
+.toc { margin-top: 28px; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 26px; }
+.toc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.prose { margin-top: 36px; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; margin-top: 1.9em; }
+.prose h3 { font-size: 1.3rem; margin-top: 1.5em; }
+.prose h4 { font: 600 1.05rem/1.3 var(--sans); color: var(--ink); margin-top: 1.4em; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.6em; }
+.prose p { margin-bottom: 0; }
+.prose ul, .prose ol { padding-left: 1.4em; margin-bottom: 0; }
+.prose li + li { margin-top: 0.35em; }
+.prose li::marker { color: var(--muted); }
+.prose code { font-family: var(--mono); font-size: 0.88em; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 0.05em 0.35em; }
+.prose .code-block code { background: none; border: 0; padding: 0; font-size: 0.84rem; }
+.prose blockquote { margin-inline: 0; padding: 4px 0 4px 20px; border-left: 4px solid var(--pop); color: var(--ink); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 2em; }
+.prose img { border-radius: var(--radius); border: 1px solid var(--line); }
+.prose figure { margin-inline: 0; }
+.prose figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+.prose :target { scroll-margin-top: 90px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.table-wrap:focus-visible { outline-offset: 2px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.prose thead th { background: var(--paper); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.prose tbody th { font-weight: 600; color: var(--ink); }
+.prose tbody tr:last-child > * { border-bottom: 0; }
+.author-box { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; margin-top: 48px; padding: 22px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+.author-box img { width: 48px; }
+.related { margin-top: 48px; }
+.related h2 { font-size: 1.6rem; margin-bottom: 14px; }
+.related ul, .post-list { list-style: none; margin: 0; padding: 0; }
+.related li { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 4px; }
+.related li a { font-weight: 600; }
+.related li span { color: var(--muted); font-size: 0.95rem; }
+.post-list { padding: clamp(28px, 5vw, 48px) 0 clamp(48px, 7vw, 88px); }
+.post-list li { border-bottom: 1px solid var(--line); padding: 26px 0; }
+.post-list li:first-child { padding-top: 0; }
+.post-list h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.2; }
+.post-list h2 a { text-decoration: none; }
+.post-list h2 a:hover { text-decoration: underline; }
+.post-list p { margin-top: 8px; }
+.post-list .meta { color: var(--muted); font-size: 0.92rem; }
+@media (max-width: 600px) {
+  .answer, .toc { padding: 18px 20px; }
+  .prose th, .prose td { padding: 8px 10px; }
+}

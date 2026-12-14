@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to add analytics to an Expo app (Expo Go or dev build)</title>
+  <meta name="description" content="Which analytics tools run in Expo Go and which need a development build, what each collects, and a step-by-step setup with screen tracking, events and consent." />
+  <link rel="canonical" href="https://playbackux.com/blog/expo-analytics" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="How to add analytics to an Expo app (Expo Go or dev build)" />
+  <meta property="og:description" content="Which analytics tools run in Expo Go and which need a development build, what each collects, and a step-by-step setup with screen tracking, events and consent." />
+  <meta property="og:url" content="https://playbackux.com/blog/expo-analytics" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/expo-analytics.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/expo-analytics#article","headline":"How to add analytics to an Expo app (Expo Go or development build)","description":"Which analytics tools run in Expo Go and which need a development build, what each collects, and a step-by-step setup with screen tracking, events and consent.","abstract":"Pick a tool by whether it has to run in Expo Go. Expo's own guide marks Aptabase, Astrolytics and PostHog as working there. Firebase Analytics, Amplitude and most session replay SDKs need a development build. Playback, which adds replays and heatmaps and stores data in your own Supabase, also runs in Expo Go. Name screens by route pattern, not address, and update your store privacy answers.","url":"https://playbackux.com/blog/expo-analytics","mainEntityOfPage":"https://playbackux.com/blog/expo-analytics","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"expo analytics, how to add analytics to expo app, expo go analytics, expo router analytics, react native analytics","wordCount":1229,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"How to add analytics to an Expo app (Expo Go or development build)","item":"https://playbackux.com/blog/expo-analytics"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does analytics work in Expo Go?","acceptedAnswer":{"@type":"Answer","text":"Only with SDKs that have no native code of their own. Expo's guide marks Aptabase, Astrolytics and PostHog as working in Expo Go, and Playback runs there too. Firebase Analytics through React Native Firebase needs a development build, as do most session replay SDKs."}},{"@type":"Question","name":"Is expo-firebase-analytics still supported?","acceptedAnswer":{"@type":"Answer","text":"No. Expo's Firebase guide points former users of expo-firebase-analytics to React Native Firebase, which needs a development build rather than Expo Go."}},{"@type":"Question","name":"Can I get heatmaps or session replay in an Expo app?","acceptedAnswer":{"@type":"Answer","text":"Yes. PostHog, Microsoft Clarity, LogRocket and Sentry offer React Native replay, all needing a development build. Playback's tap heatmaps and screenshot-based replays run in Expo Go. See Session replay for React Native and Expo."}},{"@type":"Question","name":"What should I track first?","acceptedAnswer":{"@type":"Answer","text":"Screens, by route pattern, and the three to five moments that define success in your app, such as sign-up, the first key action and purchase. Name your main buttons. Add more events only when you have a question they'd answer."}},{"@type":"Question","name":"Do I need a consent screen for analytics in my app?","acceptedAnswer":{"@type":"Answer","text":"In the EU, collecting analytics from a device generally needs consent unless it's strictly necessary. Session replay needs it in France, according to the CNIL. The UK's 2026 rules allow some aggregate analytics without consent if you give clear information and a simple way to object. Whatever the rules, give users a switch to turn analytics off."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>How to add analytics to an Expo app (Expo Go or development build)</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 5 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>Pick a tool by whether it has to run in Expo Go. Expo's own guide marks Aptabase, Astrolytics and PostHog as working there. Firebase Analytics, Amplitude and most session replay SDKs need a development build. Playback, which adds replays and heatmaps and stores data in your own Supabase, also runs in Expo Go. Name screens by route pattern, not address, and update your store privacy answers.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#first-decision-expo-go-or-a-development-build">First decision: Expo Go or a development build?</a></li><li><a href="#expo-analytics-options-compared">Expo analytics options compared</a></li><li><a href="#step-by-step-analytics-in-an-expo-app-with-playback">Step by step: analytics in an Expo app with Playback</a></li><li><a href="#screen-names-in-expo-router-patterns-not-addresses">Screen names in Expo Router: patterns, not addresses</a></li><li><a href="#privacy-and-store-labels">Privacy and store labels</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p>Adding analytics to an Expo app takes an afternoon. Most of the decisions that matter come before you write any code:</p>
+<ul><li>whether the tool can run in Expo Go</li><li>how you'll name screens</li><li>what you're allowed to collect without asking</li></ul>
+<p>This guide covers those decisions, then sets up analytics step by step.</p>
+<p>I maintain <a href="/">Playback</a>, which I use for the walkthrough. The decisions apply whichever tool you pick, and the comparison links to the others' own setup guides.</p>
+<h2 id="first-decision-expo-go-or-a-development-build">First decision: Expo Go or a development build?</h2>
+<p><a href="https://expo.dev/go">Expo Go</a> is a ready-made app with a fixed set of native libraries. It's the fastest way to try your app on a phone, but it can't load native code that isn't already inside it. Any analytics SDK with its own iOS or Android code needs a <a href="https://docs.expo.dev/develop/development-builds/introduction/">development build</a>, made with EAS Build or <code>npx expo run:ios</code> and <code>run:android</code>.</p>
+<p>That isn't a problem if your team already uses development builds; most production apps do. It matters when:</p>
+<ul><li>you're early on and still test everything in Expo Go</li><li>you want analytics in internal test builds shared through Expo Go</li><li>you're running user tests on people's own phones with Expo Go</li></ul>
+<h2 id="expo-analytics-options-compared">Expo analytics options compared</h2>
+<p>Expo's <a href="https://docs.expo.dev/guides/using-analytics/">analytics guide</a> lists Firebase Analytics, Segment, Amplitude, AWS Amplify, Aptabase, Astrolytics, PostHog and Dreambase. It marks Aptabase, Astrolytics and PostHog as working in Expo Go. Here are the most common choices, checked on 14 December 2026:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Tool</th><th scope="col">Runs in Expo Go</th><th scope="col">What you get</th><th scope="col">Open source</th><th scope="col">Where data lives</th></tr></thead><tbody><tr><th scope="row"><a href="https://docs.expo.dev/guides/using-posthog/">PostHog</a></th><td>Analytics yes; <a href="https://posthog.com/docs/session-replay/installation/react-native">session replay needs a development build</a></td><td>Events, funnels, retention, feature flags, surveys, replay</td><td>MIT</td><td>PostHog's US or EU cloud</td></tr><tr><th scope="row"><a href="https://aptabase.com/">Aptabase</a></th><td>Yes, per Expo's guide</td><td>Simple, privacy-first event counts; no device or advertising IDs</td><td>SDKs MIT, server AGPL-3.0</td><td>Aptabase's cloud, or self-hosted</td></tr><tr><th scope="row">Firebase Analytics (<a href="https://docs.expo.dev/guides/using-firebase/">React Native Firebase</a>)</th><td>No, needs a development build</td><td>Google Analytics events and audiences</td><td>No</td><td>Google</td></tr><tr><th scope="row"><a href="https://docs.expo.dev/guides/using-analytics/">Amplitude</a></th><td>Not marked as working in Expo Go</td><td>Events, funnels, cohorts; replay on mobile</td><td>No</td><td>Amplitude</td></tr><tr><th scope="row"><a href="https://github.com/Scylark/playback">Playback</a></th><td>Yes, no native modules</td><td>Screens, taps, scroll depth, custom events, trends, funnels, retention, tap heatmaps, optional replays</td><td>MIT</td><td>Your own Supabase project</td></tr></tbody></table></div>
+<p><strong>On Firebase:</strong> Expo's Firebase guide says that people who used the old <code>expo-firebase-analytics</code> package can move to React Native Firebase, which needs a development build.</p>
+<p><strong>How to choose:</strong></p>
+<ul><li><strong>You want simple, private counts:</strong> Aptabase.</li><li><strong>You want product analytics with flags and experiments, hosted:</strong> PostHog.</li><li><strong>You already live in Google's tools:</strong> Firebase.</li><li><strong>You want heatmaps and replays as well, with the data in your own database:</strong> Playback.</li></ul>
+<h2 id="step-by-step-analytics-in-an-expo-app-with-playback">Step by step: analytics in an Expo app with Playback</h2>
+<h3 id="1-create-the-database">1. Create the database</h3>
+<p>Playback stores everything in your own Supabase project, and the free plan is enough. Sign up at <a href="https://supabase.com">supabase.com</a> and create a project. Then open SQL Editor, paste Playback's <a href="https://github.com/Scylark/playback/blob/main/supabase/setup.sql"><code>supabase/setup.sql</code></a> and press Run. Add yourself as the first dashboard admin:</p>
+<div class="code-block"><div class="code-head"><span>SQL</span></div><pre tabindex="0"><code>insert into public.recap_members (email, role) values ('you@example.com', 'admin');</code></pre></div>
+<p>(The table keeps the name from before Playback's rename.) From Project Settings → API, copy the project URL and the anon public key. The anon key can only add data, never read it, so it's safe inside the app. Never put the <code>service_role</code> key in an app.</p>
+<h3 id="2-install-the-sdk">2. Install the SDK</h3>
+<div class="code-block"><div class="code-head"><span>Terminal</span></div><pre tabindex="0"><code>npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
+npm install ./vendor/playback-react-native
+npx expo install @react-native-async-storage/async-storage</code></pre></div>
+<p>Put the two values in <code>.env</code> as <code>EXPO_PUBLIC_PLAYBACK_SUPABASE_URL</code> and <code>EXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY</code>.</p>
+<h3 id="3-add-the-provider-and-screen-tracking">3. Add the provider and screen tracking</h3>
+<p>In <code>app/_layout.tsx</code>:</p>
+<div class="code-block"><div class="code-head"><span>TypeScript (React)</span></div><pre tabindex="0"><code>import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Stack, useSegments } from 'expo-router';
+import { PlaybackProvider, usePlaybackScreen } from '@playback-ux/react-native';
+
+function ScreenTracker() {
+  const segments = useSegments();
+  usePlaybackScreen('/' + segments.join('/')); // &quot;/orders/[id]&quot;, never &quot;/orders/8812&quot;
+  return null;
+}
+
+export default function RootLayout() {
+  return (
+    &lt;PlaybackProvider
+      config={{
+        appId: 'my-app',
+        supabase: {
+          url: process.env.EXPO_PUBLIC_PLAYBACK_SUPABASE_URL!,
+          anonKey: process.env.EXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY!,
+        },
+        storage: AsyncStorage,
+      }}
+    &gt;
+      &lt;ScreenTracker /&gt;
+      &lt;Stack /&gt;
+    &lt;/PlaybackProvider&gt;
+  );
+}</code></pre></div>
+<p>If you use React Navigation instead of Expo Router, pass your <code>navigationRef</code> to <code>PlaybackProvider</code> and screens are tracked for you.</p>
+<h3 id="4-name-buttons-and-track-the-moments-that-matter">4. Name buttons and track the moments that matter</h3>
+<div class="code-block"><div class="code-head"><span>TypeScript (React)</span></div><pre tabindex="0"><code>import { playback, playbackPress, usePlaybackScroll } from '@playback-ux/react-native';
+
+// A tap the dashboard can name: &quot;Tapped Add to basket&quot;
+&lt;Pressable onPress={playbackPress('Add to basket', addToBasket)} /&gt;
+
+// How far people scroll on long screens
+const onScroll = usePlaybackScroll();
+&lt;ScrollView onScroll={onScroll} scrollEventThrottle={250}&gt;{/* … */}&lt;/ScrollView&gt;
+
+// Key moments, for funnels and retention
+playback.track('checkout_completed', { items: 3 });</code></pre></div>
+<p>Keep names and properties free of personal data: no names, emails or order numbers.</p>
+<h3 id="5-consent-and-opt-out">5. Consent and opt-out</h3>
+<p>If you need consent first, for example because you have EU or UK users and no other lawful basis, set <code>requireConsent: true</code> and call <code>playback.optIn()</code> when the user agrees. Either way, add a settings switch that calls <code>playback.optOut()</code>. It stops collection and deletes anything not yet uploaded.</p>
+<h3 id="6-check-it-works">6. Check it works</h3>
+<p>Set <code>debug: true</code> in the config and move between a few screens in Expo Go. Within about ten seconds the logs show <code>[Playback] uploaded N events</code>. Sign in to the <a href="https://github.com/Scylark/playback/blob/main/AGENTS.md#step-6-deploy-the-dashboard">dashboard</a> and the session appears under Sessions, with your screens and events under Analytics. Remove <code>debug: true</code> afterwards.</p>
+<p>For tap heatmaps over real screen pictures, and optional replays, see the <a href="/blog/react-native-session-replay#how-to-add-session-replay-to-an-expo-app-with-playback">React Native session replay guide</a>.</p>
+<h2 id="screen-names-in-expo-router-patterns-not-addresses">Screen names in Expo Router: patterns, not addresses</h2>
+<p>This is the mistake that ruins the most Expo analytics setups. <code>usePathname()</code> returns the real address, such as <code>/orders/8812</code> or <code>/user/jane</code>. Using it as the screen name:</p>
+<ul><li>puts order numbers and names into your analytics</li><li>splits one screen into thousands of rows</li><li>makes funnels impossible to build</li></ul>
+<p><code>useSegments()</code> keeps dynamic segments as written, so every order page is <code>/orders/[id]</code>. The same applies to any tool: whatever you pass as the screen name should be the route pattern.</p>
+<h2 id="privacy-and-store-labels">Privacy and store labels</h2>
+<p>Analytics on taps and screens is <strong>Product Interaction</strong> in Apple's <a href="https://developer.apple.com/app-store/app-privacy-details/">App Privacy details</a> and <strong>App interactions</strong> in Google Play's <a href="https://support.google.com/googleplay/android-developer/answer/10787469">Data safety form</a>. You have to declare what third-party SDKs collect.</p>
+<p>If you call <code>setUserId</code>, the data is linked to the user. It isn't tracking in Apple's sense unless you combine it with other companies' data for advertising or share it with data brokers, so first-party analytics doesn't need the App Tracking Transparency prompt.</p>
+<p>Playback's <a href="https://github.com/Scylark/playback/blob/main/docs/mobile-privacy.md">mobile privacy notes</a> have the exact answers and an <code>ios.privacyManifests</code> block for <code>app.json</code>. For session replay, consent rules in the EU are stricter: see <a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant?</a></p>
+<h2 id="questions">Questions</h2>
+<h3 id="does-analytics-work-in-expo-go">Does analytics work in Expo Go?</h3>
+<p>Only with SDKs that have no native code of their own. Expo's guide marks Aptabase, Astrolytics and PostHog as working in Expo Go, and Playback runs there too. Firebase Analytics through React Native Firebase needs a development build, as do most session replay SDKs.</p>
+<h3 id="is-expo-firebase-analytics-still-supported">Is expo-firebase-analytics still supported?</h3>
+<p>No. Expo's Firebase guide points former users of <code>expo-firebase-analytics</code> to React Native Firebase, which needs a development build rather than Expo Go.</p>
+<h3 id="can-i-get-heatmaps-or-session-replay-in-an-expo-app">Can I get heatmaps or session replay in an Expo app?</h3>
+<p>Yes. PostHog, Microsoft Clarity, LogRocket and Sentry offer React Native replay, all needing a development build. Playback's tap heatmaps and screenshot-based replays run in Expo Go. See <a href="/blog/react-native-session-replay">Session replay for React Native and Expo</a>.</p>
+<h3 id="what-should-i-track-first">What should I track first?</h3>
+<p>Screens, by route pattern, and the three to five moments that define success in your app, such as sign-up, the first key action and purchase. Name your main buttons. Add more events only when you have a question they'd answer.</p>
+<h3 id="do-i-need-a-consent-screen-for-analytics-in-my-app">Do I need a consent screen for analytics in my app?</h3>
+<p>In the EU, collecting analytics from a device generally needs consent unless it's strictly necessary. Session replay needs it in France, according to the CNIL. The UK's 2026 rules allow some aggregate analytics without consent if you give clear information and a simple way to object. Whatever the rules, give users a switch to turn analytics off.</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/react-native-session-replay">Session replay for React Native and Expo: how it works and which tool to use</a><span>How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.</span></li><li><a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant? What the CNIL, EDPB and ICO say</a><span>Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist.</span></li><li><a href="/blog/what-is-session-replay">What is session replay? How it works, what it records, and when to use it</a><span>How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>
