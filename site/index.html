@@ -70,6 +70,9 @@
           <p class="note">The demo has sample data and needs no <span class="nowrap">sign-up</span>.</p>
         </div>
         <figure class="hero-media">
+          <div class="stage" data-stage>
+            <img src="/img/mascot.png" alt="" width="420" height="527" />
+          </div>
           <div class="frame">
             <video id="demo-video" src="/img/demo.mp4" poster="/img/demo-poster.webp" width="800" height="500" autoplay muted loop playsinline preload="metadata" aria-describedby="demo-caption"></video>
             <button class="video-toggle" type="button" data-video-toggle hidden>Pause</button>
@@ -78,6 +81,35 @@
         </figure>
       </div>
     </section>
+
+    <div class="reel">
+      <div class="reel-track">
+        <ul class="reel-list" aria-label="What's in Playback">
+          <li>Session replay</li>
+          <li>Tap heatmaps</li>
+          <li>Journeys</li>
+          <li>Funnels</li>
+          <li>Retention</li>
+          <li>Custom events</li>
+          <li>AI-ready summaries</li>
+          <li>Web, iOS and Android</li>
+          <li>Your own Supabase</li>
+          <li>MIT licence</li>
+        </ul>
+        <ul class="reel-list" aria-hidden="true">
+          <li>Session replay</li>
+          <li>Tap heatmaps</li>
+          <li>Journeys</li>
+          <li>Funnels</li>
+          <li>Retention</li>
+          <li>Custom events</li>
+          <li>AI-ready summaries</li>
+          <li>Web, iOS and Android</li>
+          <li>Your own Supabase</li>
+          <li>MIT licence</li>
+        </ul>
+      </div>
+    </div>
 
     <section id="features" class="section" aria-labelledby="features-title">
       <div class="wrap">
@@ -236,14 +268,20 @@
     </section>
 
     <section class="cta" aria-labelledby="cta-title">
-      <div class="wrap cta-inner">
-        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
-        <div>
-          <h2 id="cta-title">Have a look around</h2>
-          <p>The demo is the whole dashboard with sample data from a made-up shop app and website. Nothing you do there is saved.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
-            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+      <div class="wrap">
+        <div class="ticket">
+          <img class="ticket-mascot" src="/img/mascot.png" alt="" width="420" height="527" loading="lazy" />
+          <div class="ticket-main">
+            <h2 id="cta-title">Have a look around</h2>
+            <p>The demo is the whole dashboard with sample data from a made-up shop app and website. Nothing you do there is saved.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+              <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+            </div>
+          </div>
+          <div class="ticket-stub" aria-hidden="true">
+            <span class="stub-big">Admit one</span>
+            <span class="stub-small">No sign-up</span>
           </div>
         </div>
       </div>
