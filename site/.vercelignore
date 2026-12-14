@@ -1,2 +1,4 @@
-# Notes for people editing the site, not pages to serve.
+# Notes for people editing the site, and the blog's Markdown sources: not pages to serve.
+# (The built posts, including their Markdown copies, are in blog/.)
 README.md
+posts

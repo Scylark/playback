@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What is session replay? How it works and when to use it</title>
+  <meta name="description" content="How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using." />
+  <link rel="canonical" href="https://playbackux.com/blog/what-is-session-replay" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="What is session replay? How it works and when to use it" />
+  <meta property="og:description" content="How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using." />
+  <meta property="og:url" content="https://playbackux.com/blog/what-is-session-replay" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/what-is-session-replay.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/what-is-session-replay#article","headline":"What is session replay? How it works, what it records, and when to use it","description":"How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using.","abstract":"Session replay records what a person does on a website or app, such as page changes, clicks, taps and scrolls, and rebuilds it so you can watch their visit. On a website it records changes to the page, not a video. In an app it takes pictures of the screen or reads its layout. A well-set-up tool masks typed text and personal details before anything leaves the device.","url":"https://playbackux.com/blog/what-is-session-replay","mainEntityOfPage":"https://playbackux.com/blog/what-is-session-replay","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"what is session replay, session recording, session replay vs heatmaps, how session replay works","wordCount":1346,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"What is session replay? How it works, what it records, and when to use it","item":"https://playbackux.com/blog/what-is-session-replay"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is session replay the same as session recording?","acceptedAnswer":{"@type":"Answer","text":"Mostly, yes. \"Session recording\" is the capture and \"session replay\" is watching it back, but vendors use the two terms for the same feature."}},{"@type":"Question","name":"Does session replay record what people type?","acceptedAnswer":{"@type":"Answer","text":"It shouldn't. Reputable tools mask form fields by default, and most never send passwords at all. Check the defaults in any tool you use, and test them on your own forms before going live."}},{"@type":"Question","name":"Is session replay a video?","acceptedAnswer":{"@type":"Answer","text":"On websites, no. The page structure and its changes are recorded and rebuilt in the player. On mobile, many tools do record images of the screen, but as small still frames rather than continuous video."}},{"@type":"Question","name":"Does session replay slow a site or app down?","acceptedAnswer":{"@type":"Answer","text":"It adds some work on the device, mostly when a page changes a lot or when an app takes screenshots. Tools keep this down by batching uploads, skipping unchanged frames and recording only a sample of sessions. Measure it on your slowest supported device before rolling it out."}},{"@type":"Question","name":"Can I use session replay for free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Microsoft Clarity is free and hosted by Microsoft. Several tools have free tiers with monthly limits. Open-source tools, including Playback, are free to run on your own infrastructure. Free Hotjar alternatives compares what each free option gives up."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>What is session replay? How it works, what it records, and when to use it</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 6 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>Session replay records what a person does on a website or app, such as page changes, clicks, taps and scrolls, and rebuilds it so you can watch their visit. On a website it records changes to the page, not a video. In an app it takes pictures of the screen or reads its layout. A well-set-up tool masks typed text and personal details before anything leaves the device.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#how-session-replay-works-on-a-website">How session replay works on a website</a></li><li><a href="#how-session-replay-works-in-a-mobile-app">How session replay works in a mobile app</a></li><li><a href="#what-session-replay-records-and-what-it-should-never-record">What session replay records, and what it should never record</a></li><li><a href="#session-replay-vs-heatmaps">Session replay vs heatmaps</a></li><li><a href="#session-replay-vs-funnels-and-journeys">Session replay vs funnels and journeys</a></li><li><a href="#when-session-replay-is-worth-it-and-when-it-isn-t">When session replay is worth it, and when it isn't</a></li><li><a href="#privacy-and-consent">Privacy and consent</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p>Session replay is the closest you can get to looking over someone's shoulder without being in the room. You see where they paused, what they tapped twice, and the moment they gave up. This guide explains how it works under the hood, because that decides what it can show you, what it can leak, and what it costs to run.</p>
+<p>I build <a href="/">Playback</a>, an open-source session replay tool, so I'll use it as an example where it helps. The explanations apply to any tool.</p>
+<h2 id="how-session-replay-works-on-a-website">How session replay works on a website</h2>
+<p>A website replay is not a screen recording. The recording script takes one snapshot of the page's structure (the HTML elements and their styles) when the visit starts. After that it records each change: an element added, a class switched, text updated, the page scrolled, the pointer moved, a link clicked. The player rebuilds the first snapshot in a sandboxed frame and applies the changes in order, at the speed they happened.</p>
+<p>Many tools, including Playback, PostHog and Sentry, build on <a href="https://github.com/rrweb-io/rrweb">rrweb</a>, an MIT-licensed library that does exactly this. Recording changes rather than pixels has three consequences:</p>
+<ul><li><strong>It's small.</strong> A few minutes of browsing is usually far smaller than the same minutes as video, because most of a page doesn't change.</li><li><strong>Text stays text.</strong> The tool can mask it before it's sent, rather than trying to blur pixels afterwards.</li><li><strong>Some things don't come through.</strong> Content drawn on a canvas, video players, and frames loaded from another site need extra options or aren't recorded at all. If a page builds its layout from stylesheets the player can't load later, the replay can look broken even though the visit was fine.</li></ul>
+<h2 id="how-session-replay-works-in-a-mobile-app">How session replay works in a mobile app</h2>
+<p>An app has no page structure to copy, so mobile tools use one of three methods:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">How it works</th><th scope="col">Good at</th><th scope="col">Watch out for</th></tr></thead><tbody><tr><th scope="row">Screenshots</th><td>The SDK takes a small picture of the screen at intervals, and after taps or scrolls</td><td>Looks exactly like the app, including custom drawing</td><td>Masking has to cover the right pixels; pictures cost more data</td></tr><tr><th scope="row">Layout (wireframe)</th><td>The SDK reads the native view tree and redraws it as boxes and text</td><td>Small, and sensitive views can be dropped by type</td><td>Looks like a sketch of the app, not the app</td></tr><tr><th scope="row">Hybrid</th><td>Screenshots, with the layout used to find and black out sensitive views</td><td>Real look, with masks placed by view type</td><td>Text drawn by graphics libraries can slip past the masks</td></tr></tbody></table></div>
+<p>Sentry's React Native replay, for example, <a href="https://docs.sentry.io/platforms/react-native/guides/expo/session-replay/">takes screenshots and uses the view hierarchy to place masks</a>. Datadog's mobile replay <a href="https://docs.datadoghq.com/session_replay/mobile/">redraws wireframes</a>.</p>
+<p>Playback's React Native SDK is screenshot-based. It takes a small JPEG about once a second, plus two quick extra frames after a tap, scroll or screen change, and skips frames where nothing moved. It stops after 600 frames, about ten minutes, and pauses entirely while the keyboard is open or a screen marked private is showing. Those moments appear as &quot;Hidden for privacy&quot; in the replay. One limit applies to every screenshot-based React Native tool: a native modal opens its own window, which a capture of the app's main view can't see.</p>
+<h2 id="what-session-replay-records-and-what-it-should-never-record">What session replay records, and what it should never record</h2>
+<p>What's recorded varies by tool, but a typical web or app session contains:</p>
+<ul><li>the pages or screens visited, in order, with timings</li><li>clicks and taps, with their position and, where known, the element's name</li><li>scrolling, and how far down each page or list the person got</li><li>the device type, screen size, operating system, language and app version</li><li>custom events your own code sends, such as <code>checkout_completed</code></li></ul>
+<p>Debugging tools also record console errors and network requests. UX tools usually don't.</p>
+<p>What should never leave the device:</p>
+<ul><li>passwords, card numbers and one-time codes</li><li>anything typed into a form, unless you have a specific reason and a lawful basis</li><li>personal details shown on screen: names, addresses, order histories, messages, health information</li></ul>
+<p>Good tools mask form fields by default. Playback always masks form fields on websites, never sends typed text from apps, and leaves out anything you mark private. Defaults only go so far, though. The most common leak is ordinary text on the page, such as &quot;Hello, Sarah&quot; in a header or an order list on an account page. Mark those parts private before you turn recording on.</p>
+<h2 id="session-replay-vs-heatmaps">Session replay vs heatmaps</h2>
+<p>They answer different questions, and the best results come from using them together.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">Session replay</th><th scope="col">Heatmap</th></tr></thead><tbody><tr><th scope="row">Question it answers</th><td>What did this person do, and why did it go wrong?</td><td>Where do people click or tap, and how far do they scroll?</td></tr><tr><th scope="row">Unit</th><td>One visit</td><td>Every visit to one page or screen, added up</td></tr><tr><th scope="row">Time to read</th><td>Minutes per session</td><td>Seconds per page</td></tr><tr><th scope="row">Best for</th><td>Finding the cause of a problem</td><td>Spotting where a problem is</td></tr><tr><th scope="row">Privacy risk</th><td>Higher: it shows one person's whole visit</td><td>Lower: positions are pooled across visits</td></tr></tbody></table></div>
+<p>A heatmap shows that half your visitors tap a picture that isn't a link. A replay shows one of them tapping it three times, waiting, and leaving. Use the heatmap to find the problem and the replay to understand it.</p>
+<h2 id="session-replay-vs-funnels-and-journeys">Session replay vs funnels and journeys</h2>
+<p>Funnels and journeys count. They tell you, for example, that a third of the people who open the basket never reach payment, and which screen they go to instead. Replays don't count anything, but they explain. Use the funnel to find the step where people drop out, then watch replays of people who dropped out at that step. Watching replays at random wastes time, because most sessions are uneventful.</p>
+<h2 id="when-session-replay-is-worth-it-and-when-it-isn-t">When session replay is worth it, and when it isn't</h2>
+<p>It earns its keep when:</p>
+<ul><li>a customer reports a bug and you can't reproduce it</li><li>a funnel step loses people and the numbers can't tell you why</li><li>you've shipped a redesign and want to see real people use it within a day</li><li>support needs to see what a person saw, with their permission</li></ul>
+<p>It's the wrong tool when:</p>
+<ul><li>you need a number. Five replays of confused people don't mean most people are confused.</li><li>you'd have to watch everything. Filter by behaviour (rage taps, dead clicks, people who left at one step) and watch those.</li><li>the screens are mostly personal data. A banking or health app may get more from anonymous analytics than from recordings it has to mask almost entirely.</li></ul>
+<h2 id="privacy-and-consent">Privacy and consent</h2>
+<p>In the EU and UK, session replay usually needs the visitor's consent before it starts, and France's data protection authority published a recommendation specifically about it in 2026. In the US, replay tools have been the target of wiretap lawsuits. Read <a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant?</a> for what the regulators say and a checklist.</p>
+<p>Where the recordings are stored matters too. With most tools they sit on the vendor's servers. With self-hosted or own-database tools, such as Playback, they stay in a database you control. That doesn't remove the need for consent, but it does remove a third party. <a href="/blog/open-source-session-replay">Open-source and self-hosted session replay</a> compares the options.</p>
+<h2 id="questions">Questions</h2>
+<h3 id="is-session-replay-the-same-as-session-recording">Is session replay the same as session recording?</h3>
+<p>Mostly, yes. &quot;Session recording&quot; is the capture and &quot;session replay&quot; is watching it back, but vendors use the two terms for the same feature.</p>
+<h3 id="does-session-replay-record-what-people-type">Does session replay record what people type?</h3>
+<p>It shouldn't. Reputable tools mask form fields by default, and most never send passwords at all. Check the defaults in any tool you use, and test them on your own forms before going live.</p>
+<h3 id="is-session-replay-a-video">Is session replay a video?</h3>
+<p>On websites, no. The page structure and its changes are recorded and rebuilt in the player. On mobile, many tools do record images of the screen, but as small still frames rather than continuous video.</p>
+<h3 id="does-session-replay-slow-a-site-or-app-down">Does session replay slow a site or app down?</h3>
+<p>It adds some work on the device, mostly when a page changes a lot or when an app takes screenshots. Tools keep this down by batching uploads, skipping unchanged frames and recording only a sample of sessions. Measure it on your slowest supported device before rolling it out.</p>
+<h3 id="can-i-use-session-replay-for-free">Can I use session replay for free?</h3>
+<p>Yes. Microsoft Clarity is free and hosted by Microsoft. Several tools have free tiers with monthly limits. Open-source tools, including Playback, are free to run on your own infrastructure. <a href="/blog/free-hotjar-alternatives">Free Hotjar alternatives</a> compares what each free option gives up.</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/react-native-session-replay">Session replay for React Native and Expo: how it works and which tool to use</a><span>How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.</span></li><li><a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant? What the CNIL, EDPB and ICO say</a><span>Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist.</span></li><li><a href="/blog/open-source-session-replay">Open-source and self-hosted session replay: what you actually have to run</a><span>Open-source and self-hosted session replay compared on licence, the servers each needs, mobile support and support status: PostHog, OpenReplay, rrweb and more.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>

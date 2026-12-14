@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: The website's blog pages match their sources
+        run: node ../scripts/build-site.mjs --check
 
   database:
     runs-on: ubuntu-latest

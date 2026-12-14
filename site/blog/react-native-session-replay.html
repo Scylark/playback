@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>React Native and Expo session replay: tools compared</title>
+  <meta name="description" content="How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes." />
+  <link rel="canonical" href="https://playbackux.com/blog/react-native-session-replay" />
+  <meta name="theme-color" content="#ffd43b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Playback" />
+  <meta property="og:title" content="React Native and Expo session replay: tools compared" />
+  <meta property="og:description" content="How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes." />
+  <meta property="og:url" content="https://playbackux.com/blog/react-native-session-replay" />
+  <meta property="og:image" content="https://playbackux.com/img/og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta property="article:modified_time" content="2026-12-14" />
+  <meta property="article:author" content="https://manual-focus.co.uk" />
+  <link rel="alternate" type="text/markdown" href="/blog/react-native-session-replay.md" title="This post as Markdown" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://playbackux.com/blog/react-native-session-replay#article","headline":"Session replay for React Native and Expo: how it works and which tool to use","description":"How React Native and Expo session replay works without a DOM, which tools need a development build, what they cost and mask, and where your data goes.","abstract":"React Native session replay records pictures of the screen or the app's native layout, because an app has no web page to copy. Most replay SDKs include native code, so they need an Expo development build and won't run in Expo Go. Free options include Microsoft Clarity, the free tiers of PostHog, Sentry and LogRocket, and open-source Playback, which stores everything in your own Supabase.","url":"https://playbackux.com/blog/react-native-session-replay","mainEntityOfPage":"https://playbackux.com/blog/react-native-session-replay","datePublished":"2026-12-14","dateModified":"2026-12-14","inLanguage":"en-GB","image":"https://playbackux.com/img/og.png","author":{"@type":"Person","name":"James Vickers","url":"https://manual-focus.co.uk"},"publisher":{"@type":"Organization","name":"Playback","url":"https://playbackux.com/","logo":{"@type":"ImageObject","url":"https://playbackux.com/img/apple-touch-icon.png"}},"keywords":"react native session replay, expo session replay, react native session recording, react native heatmap, mobile app session replay","wordCount":1654,"isPartOf":{"@type":"Blog","name":"The Playback blog","url":"https://playbackux.com/blog"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Playback","item":"https://playbackux.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://playbackux.com/blog"},{"@type":"ListItem","position":3,"name":"Session replay for React Native and Expo: how it works and which tool to use","item":"https://playbackux.com/blog/react-native-session-replay"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does React Native session replay work in Expo Go?","acceptedAnswer":{"@type":"Answer","text":"Only if the SDK has no native code of its own. PostHog, LogRocket, Microsoft Clarity, UXCam and Amplitude say they need a development build. Playback is pure TypeScript and uses react-native-view-shot, which Expo Go includes, so it runs there."}},{"@type":"Question","name":"Is there a free React Native session replay tool?","acceptedAnswer":{"@type":"Answer","text":"Yes. Microsoft Clarity is free with no traffic limits. PostHog includes 2,500 mobile recordings a month, Sentry 50 replays and LogRocket 1,000 sessions. Playback is free and open source, and you pay only if your own Supabase project outgrows its free plan."}},{"@type":"Question","name":"Can I self-host React Native session replay?","acceptedAnswer":{"@type":"Answer","text":"Yes. OpenReplay's mobile support (in beta) and Sentry's source-available server can both be self-hosted. PostHog can be too, though its docs say self-hosting is unsupported. Playback has no server to host: the app writes to your Supabase project and the dashboard is a static site."}},{"@type":"Question","name":"Why don't modals show up in my replays?","acceptedAnswer":{"@type":"Answer","text":"A React Native \u003cModal> is a separate native window, so screen capture of the app's main view can't see it. With Playback, use PlaybackModal in its place, or draw sheets inside the app's own view."}},{"@type":"Question","name":"Does session replay record what users type?","acceptedAnswer":{"@type":"Answer","text":"Good tools don't. PostHog always masks password fields, and Playback never sends typed text and pauses recording while the keyboard is open. Check the defaults of any tool on your own forms before you go live."}}]}]}</script>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Playback blog" />
+  <link rel="icon" href="/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="Playback home">
+        <img src="/img/mascot.png" alt="" width="34" height="43" />
+        <span>Playback</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="nav-extra"><a href="/#features">Features</a></li>
+          <li class="nav-extra"><a href="/#install">Install</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a class="btn btn-small" href="https://github.com/Scylark/playback">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post">
+      <header class="post-head">
+        <div class="wrap narrow">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Playback</a> <span aria-hidden="true">/</span> <a href="/blog">Blog</a></nav>
+          <h1>Session replay for React Native and Expo: how it works and which tool to use</h1>
+          <p class="byline">By <a href="https://manual-focus.co.uk" rel="author">James Vickers</a>, who maintains Playback · <time datetime="2026-12-14">14 December 2026</time> · 7 min read</p>
+        </div>
+      </header>
+      <div class="wrap narrow post-body">
+        <aside class="answer" aria-label="Short answer">
+          <p class="answer-label">Short answer</p>
+          <p>React Native session replay records pictures of the screen or the app's native layout, because an app has no web page to copy. Most replay SDKs include native code, so they need an Expo development build and won't run in Expo Go. Free options include Microsoft Clarity, the free tiers of PostHog, Sentry and LogRocket, and open-source Playback, which stores everything in your own Supabase.</p>
+        </aside>
+        <nav class="toc" aria-label="In this post">
+          <p class="toc-label">In this post</p>
+          <ol><li><a href="#how-react-native-session-replay-works">How React Native session replay works</a></li><li><a href="#does-session-replay-work-in-expo-go">Does session replay work in Expo Go?</a></li><li><a href="#react-native-session-replay-tools-compared">React Native session replay tools compared</a></li><li><a href="#what-s-masked-by-default">What's masked by default</a></li><li><a href="#heatmaps-for-react-native-apps">Heatmaps for React Native apps</a></li><li><a href="#performance-and-data-costs">Performance and data costs</a></li><li><a href="#how-to-add-session-replay-to-an-expo-app-with-playback">How to add session replay to an Expo app with Playback</a></li><li><a href="#which-should-you-choose">Which should you choose?</a></li><li><a href="#questions">Questions</a></li></ol>
+        </nav>
+        <div class="prose">
+<p>Session replay on a website is a solved problem: record the page's structure and its changes, then rebuild it in a player. React Native apps have no page structure to record, so every mobile tool makes trade-offs. They differ in how they capture the screen, whether they run in Expo Go, what they mask, and where the recordings end up.</p>
+<p>This guide compares the main options as they stand in December 2026. I maintain <a href="/">Playback</a>, one of the tools in the table. It's listed with the same columns as the others, and there's a section on when not to use it.</p>
+<h2 id="how-react-native-session-replay-works">How React Native session replay works</h2>
+<p>A React Native app draws native views, not HTML, so there's nothing for a web-style recorder to copy. Mobile replay SDKs use one of three methods:</p>
+<ul><li><strong>Screenshots.</strong> The SDK takes small pictures of the screen at intervals and after interactions. The replay looks exactly like the app, but masking has to cover the right pixels.</li><li><strong>Layout (wireframes).</strong> The SDK reads the native view tree and redraws it as shapes and text. Recordings are small, but they look like a sketch of the app. <a href="https://docs.datadoghq.com/session_replay/mobile/">Datadog's mobile replay</a> works this way.</li><li><strong>Hybrid.</strong> Screenshots, with the view tree used to find sensitive views and black them out. <a href="https://docs.sentry.io/platforms/react-native/session-replay/">Sentry's React Native replay</a> works this way.</li></ul>
+<p>Three problems are specific to React Native:</p>
+<ol><li><strong>Modals.</strong> A React Native <code>&lt;Modal&gt;</code> opens a separate native window, which a capture of the app's main view can't see. Replays show the screen underneath, and taps inside the modal can go missing.</li><li><strong>Custom drawing.</strong> Text drawn with SVG, Skia or a canvas isn't a native text view, so masking that looks for text views can miss it.</li><li><strong>Screen names.</strong> A heatmap or replay is only as useful as the screen names behind it. Tools need to know that <code>/orders/8812</code> and <code>/orders/9120</code> are the same screen.</li></ol>
+<p>For the general picture, including how website replay works, see <a href="/blog/what-is-session-replay">What is session replay?</a>.</p>
+<h2 id="does-session-replay-work-in-expo-go">Does session replay work in Expo Go?</h2>
+<p>Usually not. Expo Go is a ready-made app that contains a fixed set of native libraries. An SDK with its own native code can't run in it. You need a <a href="https://docs.expo.dev/develop/development-builds/introduction/">development build</a> (made with EAS Build or <code>npx expo run:ios</code> and <code>run:android</code>) or a store build.</p>
+<p>That rules out almost every replay SDK in Expo Go. Their own docs say so:</p>
+<ul><li><a href="https://posthog.com/docs/session-replay/installation/react-native">PostHog</a> lists Expo Go as unsupported for replay.</li><li><a href="https://docs.logrocket.com/reference/expo">LogRocket</a> needs its config plugin and a build.</li><li><a href="https://learn.microsoft.com/en-us/clarity/mobile-sdk/react-native-sdk">Microsoft Clarity</a> points you to EAS Build.</li><li><a href="https://uxcam.com/blog/react-native-session-recording-replay-tool/">UXCam</a> and <a href="https://amplitude.com/build/react-native-session-replay">Amplitude</a> also say it won't run in Expo Go.</li><li>Sentry's docs don't say either way.</li></ul>
+<p>The exception is an SDK written entirely in JavaScript or TypeScript. Playback's SDK has no native modules. It takes its screen pictures with <code>react-native-view-shot</code>, which Expo Go already includes, so it runs in Expo Go.</p>
+<h2 id="react-native-session-replay-tools-compared">React Native session replay tools compared</h2>
+<p>Checked against each vendor's own pricing pages and docs on 14 December 2026. &quot;Not stated&quot; means the vendor's docs didn't say. Prices change, so follow the links before you decide.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Tool</th><th scope="col">Runs in Expo Go</th><th scope="col">How it captures</th><th scope="col">Free allowance</th><th scope="col">Paid from</th><th scope="col">Open source / self-host</th></tr></thead><tbody><tr><th scope="row"><a href="https://sentry.io/pricing/">Sentry</a></th><td>Not stated</td><td>Screenshots, view tree used for masks</td><td>50 replays a month (Developer plan)</td><td>$0.00375 per extra replay</td><td>Source-available (<a href="https://develop.sentry.dev/self-hosted/">FSL</a>), self-hostable</td></tr><tr><th scope="row"><a href="https://posthog.com/pricing">PostHog</a></th><td>No, needs a development build</td><td>Not described in the install guide</td><td>2,500 mobile recordings a month</td><td>$0.01 per recording after that</td><td>MIT; <a href="https://posthog.com/docs/self-host">self-hosting is unsupported</a></td></tr><tr><th scope="row"><a href="https://logrocket.com/pricing">LogRocket</a></th><td>No, config plugin and build</td><td>Not described</td><td>1,000 sessions a month</td><td>$83 a month (annual) for 10,000 sessions</td><td>No</td></tr><tr><th scope="row"><a href="https://learn.microsoft.com/en-us/clarity/faq">Microsoft Clarity</a></th><td>No, use EAS Build</td><td>Not described</td><td>Free, no traffic limits; recordings kept 30 days</td><td>Free</td><td>No, hosted by Microsoft</td></tr><tr><th scope="row"><a href="https://uxcam.com/plans/">UXCam</a></th><td>No, per UXCam's guide</td><td>Not described</td><td>No free plan; 14-day trial</td><td>Quote only</td><td>No</td></tr><tr><th scope="row"><a href="https://github.com/openreplay/openreplay">OpenReplay</a></th><td>Not stated</td><td>Not checked</td><td>Free when self-hosted</td><td>Paid cloud and enterprise editions</td><td>AGPLv3 (enterprise parts excluded); mobile in beta</td></tr><tr><th scope="row"><a href="https://github.com/Scylark/playback">Playback</a></th><td>Yes, no native modules</td><td>Screenshots, about one a second plus after taps</td><td>Free; limited only by your Supabase plan</td><td>Free</td><td>MIT; data in your own Supabase</td></tr></tbody></table></div>
+<p>Mixpanel, Amplitude and Datadog also offer React Native replay as part of larger analytics or monitoring products. If you already pay for one of them, start there.</p>
+<h2 id="what-s-masked-by-default">What's masked by default</h2>
+<p>The defaults decide what leaks on the day someone forgets to configure them:</p>
+<ul><li><strong>Sentry</strong> masks text, images and vectors by default, on a best-effort basis (<a href="https://docs.sentry.io/platforms/react-native/session-replay/">docs</a>).</li><li><strong>PostHog</strong> masks text inputs and images by default, and always masks password fields (<a href="https://posthog.com/docs/session-replay/installation/react-native">docs</a>).</li><li><strong>Playback</strong> never sends typed text. It pauses recording entirely while the keyboard is open, on screens you list in <code>exclude</code>, and while any <code>&lt;PlaybackPrivate&gt;</code> view is on screen. A paused moment shows in the replay as &quot;Hidden for privacy&quot;.</li></ul>
+<p>Whatever you use, open every screen that shows a name, address, order, message or health detail in a development build. Then watch the replay before you ship. Check modals and bottom sheets in particular.</p>
+<h2 id="heatmaps-for-react-native-apps">Heatmaps for React Native apps</h2>
+<p>A mobile heatmap records where people tap on each screen and draws the taps over a picture of that screen. It's accurate only if three things hold:</p>
+<ul><li><strong>The screen is named by its pattern.</strong> <code>/orders/[id]</code> makes every order page one heatmap. <code>/orders/8812</code> makes thousands of tiny ones, and puts order numbers in your analytics. In Expo Router, build the name from <code>useSegments()</code> rather than <code>usePathname()</code>.</li><li><strong>The picture matches the layout people saw.</strong> A heatmap drawn over last month's design misleads. Playback takes one screen picture per app version, and by default only from your own test phone, so pictures of real users' screens are never taken.</li><li><strong>Scrolling is accounted for.</strong> A tap halfway down a long list lands at a different spot on a fixed screenshot. Scroll-depth tracking tells you how far people actually got.</li></ul>
+<p><a href="https://learn.microsoft.com/en-us/clarity/mobile-sdk/sdk-heatmaps-overview">Microsoft Clarity's mobile heatmaps</a> separate dead taps (nothing happened) and rage taps (repeated quickly), which are the two most useful signals.</p>
+<p>If you searched for &quot;react native heatmap&quot; and wanted a calendar-style chart component, you want a charting library instead. Those are a different thing entirely.</p>
+<h2 id="performance-and-data-costs">Performance and data costs</h2>
+<p>Screenshot-based replay costs pictures, which cost upload data and storage. Playback's frames are small JPEGs, about 10 to 25 KB each, and frames where nothing changed are skipped. A session stops recording after 600 frames, about ten minutes.</p>
+<p>Those sizes are estimates. Playback's recordings haven't yet been measured on a real phone, so check battery and data use on your own devices. The same advice applies to every tool:</p>
+<ul><li>Record a share of sessions on a busy app. Sampling 10–20% still shows you every common problem.</li><li>Cap the length of each recording.</li><li>Leave out screens where nothing useful happens, such as a video player or a long-running workout screen.</li></ul>
+<h2 id="how-to-add-session-replay-to-an-expo-app-with-playback">How to add session replay to an Expo app with Playback</h2>
+<p>Playback needs a Supabase project (the free plan is enough) with Playback's tables in it. The first step of <a href="https://github.com/Scylark/playback/blob/main/AGENTS.md">AGENTS.md</a> walks through it, and a coding agent can follow the whole file for you. Then install the SDK:</p>
+<div class="code-block"><div class="code-head"><span>Terminal</span></div><pre tabindex="0"><code>npx degit Scylark/playback/sdk-react-native vendor/playback-react-native
+npm install ./vendor/playback-react-native
+npx expo install @react-native-async-storage/async-storage react-native-view-shot</code></pre></div>
+<p>Add the provider once, in <code>app/_layout.tsx</code>:</p>
+<div class="code-block"><div class="code-head"><span>TypeScript (React)</span></div><pre tabindex="0"><code>import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Stack, useSegments } from 'expo-router';
+import { captureRef } from 'react-native-view-shot';
+import { PlaybackProvider, usePlaybackScreen } from '@playback-ux/react-native';
+
+function ScreenTracker() {
+  const segments = useSegments();
+  usePlaybackScreen('/' + segments.join('/')); // &quot;/orders/[id]&quot;, never &quot;/orders/8812&quot;
+  return null;
+}
+
+export default function RootLayout() {
+  return (
+    &lt;PlaybackProvider
+      captureRef={captureRef}
+      config={{
+        appId: 'my-app',
+        supabase: {
+          url: process.env.EXPO_PUBLIC_PLAYBACK_SUPABASE_URL!,
+          anonKey: process.env.EXPO_PUBLIC_PLAYBACK_SUPABASE_ANON_KEY!,
+        },
+        storage: AsyncStorage,
+        screenshots: __DEV__,
+        recordings: { sampleRate: 0.2, exclude: ['/account', '/checkout'] },
+      }}
+    &gt;
+      &lt;ScreenTracker /&gt;
+      &lt;Stack /&gt;
+    &lt;/PlaybackProvider&gt;
+  );
+}</code></pre></div>
+<p>Then wrap anything that shows personal details in <code>&lt;PlaybackPrivate&gt;</code>, and swap React Native's <code>Modal</code> for <code>PlaybackModal</code> (same props) so modals appear in replays. Name your important buttons with <code>playbackPress('Add to basket', handler)</code> so the replay and the heatmap say &quot;Tapped Add to basket&quot; instead of giving coordinates. Before you ship, update your privacy policy and your App Store and Google Play answers. <a href="https://github.com/Scylark/playback/blob/main/docs/mobile-privacy.md">docs/mobile-privacy.md</a> has the wording.</p>
+<h2 id="which-should-you-choose">Which should you choose?</h2>
+<ul><li><strong>You mostly need to debug crashes and errors:</strong> Sentry. Its replays are linked to the error that ended the session.</li><li><strong>You want free and hosted, and can do an EAS Build:</strong> Microsoft Clarity, if you're comfortable with data going to Microsoft and 30-day recordings.</li><li><strong>You want product analytics, flags and replay in one hosted product:</strong> PostHog, within its free monthly allowance.</li><li><strong>You want the data in your own database, or need Expo Go:</strong> Playback.</li></ul>
+<p>When not to pick Playback:</p>
+<ul><li>You have a native Swift or Kotlin app, or Flutter. They aren't supported.</li><li>You need a vendor's support contract, an SLA or a SOC 2 report.</li><li>Your team can't look after a Supabase project.</li><li>You need it proven at scale today. Playback is new (version 2.0.0, December 2026). It has run on Android in Expo Go, but not yet on an iPhone, and its on-device recordings are still to be measured.</li></ul>
+<h2 id="questions">Questions</h2>
+<h3 id="does-react-native-session-replay-work-in-expo-go">Does React Native session replay work in Expo Go?</h3>
+<p>Only if the SDK has no native code of its own. PostHog, LogRocket, Microsoft Clarity, UXCam and Amplitude say they need a development build. Playback is pure TypeScript and uses <code>react-native-view-shot</code>, which Expo Go includes, so it runs there.</p>
+<h3 id="is-there-a-free-react-native-session-replay-tool">Is there a free React Native session replay tool?</h3>
+<p>Yes. Microsoft Clarity is free with no traffic limits. PostHog includes 2,500 mobile recordings a month, Sentry 50 replays and LogRocket 1,000 sessions. Playback is free and open source, and you pay only if your own Supabase project outgrows its free plan.</p>
+<h3 id="can-i-self-host-react-native-session-replay">Can I self-host React Native session replay?</h3>
+<p>Yes. OpenReplay's mobile support (in beta) and Sentry's source-available server can both be self-hosted. PostHog can be too, though its docs say self-hosting is unsupported. Playback has no server to host: the app writes to your Supabase project and the dashboard is a static site.</p>
+<h3 id="why-don-t-modals-show-up-in-my-replays">Why don't modals show up in my replays?</h3>
+<p>A React Native <code>&lt;Modal&gt;</code> is a separate native window, so screen capture of the app's main view can't see it. With Playback, use <code>PlaybackModal</code> in its place, or draw sheets inside the app's own view.</p>
+<h3 id="does-session-replay-record-what-users-type">Does session replay record what users type?</h3>
+<p>Good tools don't. PostHog always masks password fields, and Playback never sends typed text and pauses recording while the keyboard is open. Check the defaults of any tool on your own forms before you go live.</p>
+        </div>
+        <aside class="author-box" aria-label="About the author">
+          <img src="/img/mascot.png" alt="" width="56" height="70" loading="lazy" />
+          <p><strong>James Vickers</strong> builds and maintains <a href="/">Playback</a>, free and open-source session replay that runs in your own Supabase. Corrections are welcome as <a href="https://github.com/Scylark/playback/issues">GitHub issues</a>.</p>
+        </aside>
+        <nav class="related" aria-label="More from the blog">
+          <h2>Read next</h2>
+          <ul><li><a href="/blog/what-is-session-replay">What is session replay? How it works, what it records, and when to use it</a><span>How session replay works on websites and in mobile apps, what it records and must never record, how it differs from heatmaps, and when it's worth using.</span></li><li><a href="/blog/expo-analytics">How to add analytics to an Expo app (Expo Go or development build)</a><span>Which analytics tools run in Expo Go and which need a development build, what each collects, and a step-by-step setup with screen tracking, events and consent.</span></li><li><a href="/blog/is-session-replay-gdpr-compliant">Is session replay GDPR compliant? What the CNIL, EDPB and ICO say</a><span>Session replay can be lawful in the EU and UK, but usually needs consent first. What the CNIL's 2026 recommendation, the EDPB and the ICO say, plus a checklist.</span></li></ul>
+        </nav>
+      </div>
+    </article>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <img src="/img/mascot.png" alt="" width="140" height="176" loading="lazy" />
+        <div>
+          <h2 id="cta-title">Try Playback on your own data</h2>
+          <p>Free and MIT-licensed. Replays, heatmaps and funnels for websites and React Native apps, stored in your own Supabase.</p>
+          <div class="actions">
+            <a class="btn" href="https://playback-dashboard-demo.vercel.app">Open the live demo</a>
+            <a class="btn btn-secondary" href="https://github.com/Scylark/playback">Get it on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>Playback is free and MIT-licensed, maintained by <a href="https://manual-focus.co.uk">James Vickers</a>.</p>
+      <ul class="foot-links">
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="https://github.com/Scylark/playback">GitHub</a></li>
+        <li><a href="https://playback-dashboard-demo.vercel.app">Live demo</a></li>
+        <li><a href="/feed.xml">Feed</a></li>
+        <li><a href="https://github.com/Scylark/playback/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p class="small">The popcorn mascot is licensed stock art and isn't covered by the MIT licence. This site sets no cookies and loads nothing from anywhere else.</p>
+    </div>
+  </footer>
+</body>
+</html>
