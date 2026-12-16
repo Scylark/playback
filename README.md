@@ -1,3 +1,5 @@
+<p align="center"><a href="README.md">English</a> | <a href="README.ar.md">العربية</a></p>
+
 <div align="center">
   <img src="./assets/playback-logo.png" alt="Playback: a striped popcorn bucket walking and waving, above the word Playback" width="280" />
   <h1>Playback</h1>
